@@ -3,9 +3,9 @@
 #[cfg(test)]
 mod common;
 
+use ricemath_combinatorics::Error;
 use ricemath_combinatorics::combination::{combination_rank, combination_unrank, next_combination};
 use ricemath_combinatorics::gray::{gray_decode, gray_encode};
-use ricemath_combinatorics::Error;
 
 #[test]
 fn rank_and_unrank_replay_the_fixtures() {

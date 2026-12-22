@@ -119,20 +119,16 @@ pub fn next_combination(n: usize, items: &mut [usize]) -> bool {
         return false;
     }
     let k = items.len();
-    let step = items
-        .iter()
-        .enumerate()
-        .rposition(|(i, &c)| c < n - k + i);
+    let step = items.iter().enumerate().rposition(|(i, &c)| c < n - k + i);
     let Some(i) = step else {
         for (j, slot) in items.iter_mut().enumerate() {
             *slot = j;
         }
         return false;
     };
-    let mut value = items.get(i).map_or(0, |&c| c + 1);
-    for slot in items.iter_mut().skip(i) {
+    let start = items.get(i).map_or(0, |&c| c + 1);
+    for (value, slot) in (start..).zip(items.iter_mut().skip(i)) {
         *slot = value;
-        value += 1;
     }
     true
 }
