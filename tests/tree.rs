@@ -86,6 +86,13 @@ fn invalid_trees_codes_and_buffers_name_the_argument() {
         ));
         assert_eq!(out, [99; 8]);
     }
+    assert_eq!(out, [99; 8]);
+}
+
+#[test]
+fn short_buffers_name_the_argument_and_preserve_output() {
+    let mut work = [0; 5];
+    let mut out = [99; 8];
     for len in 0..3 {
         assert!(matches!(
             prufer_decode(&[0], &mut work[..len], &mut out),

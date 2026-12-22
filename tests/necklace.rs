@@ -98,6 +98,10 @@ fn invalid_inputs_and_count_boundaries() {
         next_necklace(0, &mut []),
         Err(Error::InvalidInput { name: "k", .. })
     ));
+}
+
+#[test]
+fn count_boundaries() {
     for count in [necklace_count, bracelet_count] {
         assert!(matches!(
             count(1, 0),
@@ -114,6 +118,10 @@ fn invalid_inputs_and_count_boundaries() {
         ));
         assert_eq!(count(1, usize::MAX), Ok(usize::MAX as u128));
     }
+}
+
+#[test]
+fn empty_and_long_periodic_rotations() {
     let word = vec![7; 100_000];
     assert_eq!(least_rotation(&word), 0);
     assert_eq!(least_rotation::<usize>(&[]), 0);
