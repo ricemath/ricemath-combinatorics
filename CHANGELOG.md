@@ -4,6 +4,7 @@
 
 - Add `python/`: the typed `pyrmathcombinatorics` package over the C library.
   Bundle the library in a wheel. Replay fixtures, examples, errors and four threads offline.
+  Declare public exports. Share Gray code calls and partition iterator logic.
 
 - Add `wasm/`: a WebAssembly module and the ES module `@ricemath/combinatorics` with types.
   The gate builds the module and replays the fixtures under Node.

@@ -8,8 +8,44 @@ overflow raises CombinatoricsOverflowError.
 
 import ctypes as c
 import sys
-from collections.abc import Iterator, Sequence
+from collections.abc import Callable, Iterator, Sequence
 from pathlib import Path
+
+__all__ = [
+    "CombinatoricsError",
+    "CombinatoricsOverflowError",
+    "bracelet_count",
+    "combination_rank",
+    "combination_unrank",
+    "combinations",
+    "compose",
+    "cycle_type",
+    "gray_decode",
+    "gray_encode",
+    "integer_partitions",
+    "inverse",
+    "inversions",
+    "is_even",
+    "least_rotation",
+    "necklace_count",
+    "necklaces",
+    "next_combination",
+    "next_integer_partition",
+    "next_necklace",
+    "next_permutation",
+    "next_set_partition",
+    "order",
+    "permutation_rank",
+    "permutation_unrank",
+    "permutations",
+    "prufer_decode",
+    "prufer_encode",
+    "rank",
+    "set_partition_rank",
+    "set_partition_unrank",
+    "set_partitions",
+    "unrank",
+]
 
 
 class CombinatoricsError(ValueError):
@@ -78,15 +114,17 @@ _SIGNATURES = {
     "prufer_encode": [_S, _SP, _S, _SP, _S, _SP, _S],
     "prufer_decode": [_SP, _S, _SP, _S, _SP, _S],
 }
-for _name, _signature in _SIGNATURES.items():
-    _function = getattr(_lib, f"rm_combinatorics_{_name}")
-    _function.argtypes = [*_signature, c.POINTER(_Detail)]
-    _function.restype = _I
+_FUNCTIONS = {
+    name: c.CFUNCTYPE(_I, *signature, c.POINTER(_Detail))(
+        (f"rm_combinatorics_{name}", _lib),
+    )
+    for name, signature in _SIGNATURES.items()
+}
 
 
 def _call(function: str, *args: object) -> None:
     detail = _Detail()
-    status = getattr(_lib, f"rm_combinatorics_{function}")(*args, c.byref(detail))
+    status = _FUNCTIONS[function](*args, c.byref(detail))
     if status:
         kind = ("ok", "invalid_input", "length", "overflow", "null_pointer", "internal")[status]
         error = CombinatoricsOverflowError if status == 3 else CombinatoricsError
@@ -247,6 +285,12 @@ def combination_unrank(n: int, rank: int, k: int) -> list[int]:
     return list(out)
 
 
+def _gray(function: str, name: str, value: int) -> int:
+    out = _U()
+    _call(function, _integer(name, value, 64), c.byref(out))
+    return out.value
+
+
 def gray_encode(value: int) -> int:
     """Encode an unsigned 64-bit integer as binary Gray code. Bad values raise an error.
 
@@ -255,9 +299,7 @@ def gray_encode(value: int) -> int:
     >>> gray_encode(3)
     2
     """
-    out = _U()
-    _call("gray_encode", _integer("value", value, 64), c.byref(out))
-    return out.value
+    return _gray("gray_encode", "value", value)
 
 
 def gray_decode(code: int) -> int:
@@ -268,9 +310,7 @@ def gray_decode(code: int) -> int:
     >>> gray_decode(2)
     3
     """
-    out = _U()
-    _call("gray_decode", _integer("code", code, 64), c.byref(out))
-    return out.value
+    return _gray("gray_decode", "code", code)
 
 
 def set_partition_rank(growth: Sequence[int]) -> int:
@@ -471,6 +511,16 @@ def combinations(n: int, items: Sequence[int]) -> Iterator[list[int]]:
         current = following
 
 
+def _walk(
+    items: Sequence[int], advance: Callable[[Sequence[int]], list[int] | None],
+) -> Iterator[list[int]]:
+    current: list[int] | None = list(items)
+    while current is not None:
+        following = advance(current)
+        yield current
+        current = following
+
+
 def set_partitions(growth: Sequence[int]) -> Iterator[list[int]]:
     """Yield a growth string and all later strings. Bad inputs raise an error.
 
@@ -479,11 +529,7 @@ def set_partitions(growth: Sequence[int]) -> Iterator[list[int]]:
     >>> list(set_partitions([0, 0]))
     [[0, 0], [0, 1]]
     """
-    current: list[int] | None = list(growth)
-    while current is not None:
-        following = next_set_partition(current)
-        yield current
-        current = following
+    return _walk(growth, next_set_partition)
 
 
 def integer_partitions(parts: Sequence[int]) -> Iterator[list[int]]:
@@ -494,11 +540,7 @@ def integer_partitions(parts: Sequence[int]) -> Iterator[list[int]]:
     >>> list(integer_partitions([3]))
     [[3], [2, 1], [1, 1, 1]]
     """
-    current: list[int] | None = list(parts)
-    while current is not None:
-        following = next_integer_partition(current)
-        yield current
-        current = following
+    return _walk(parts, next_integer_partition)
 
 
 def necklaces(k: int, items: Sequence[int]) -> Iterator[list[int]]:

@@ -28,6 +28,7 @@ class PackageTests(unittest.TestCase):
             for name in re.findall(r"^pub (?:const )?fn (\w+)", path.read_text(), re.MULTILINE):
                 function = getattr(rc, name)
                 assert callable(function), name
+                assert name in rc.__all__, name
                 hints = get_type_hints(function)
                 assert "return" in hints, name
                 for parameter in inspect.signature(function).parameters:
@@ -122,6 +123,8 @@ class PackageTests(unittest.TestCase):
             (rc.necklace_count, (256, 2), "overflow", "necklace_count"),
             (rc.gray_encode, (-1,), "invalid_input", "value"),
             (rc.gray_encode, (1 << 64,), "invalid_input", "value"),
+            (rc.gray_decode, (-1,), "invalid_input", "code"),
+            (rc.gray_decode, (1 << 64,), "invalid_input", "code"),
             (rc.rank, ([1.5],), "invalid_input", "permutation"),
         ):
             with self.subTest(name=name, kind=kind):
