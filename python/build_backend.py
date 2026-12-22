@@ -33,7 +33,7 @@ def build_wheel(
         raise RuntimeError(msg)
     subprocess.run(
         [
-            cargo,
+            "cargo",
             "build",
             "--offline",
             "--locked",
@@ -41,10 +41,11 @@ def build_wheel(
             "2",
             "--release",
             "--target-dir",
-            str(ROOT / "target"),
+            "target",
             "-p",
             "ricemath-combinatorics-capi",
         ],
+        executable=cargo,
         cwd=ROOT,
         check=True,
     )

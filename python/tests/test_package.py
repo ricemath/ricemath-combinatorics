@@ -9,7 +9,6 @@ from pathlib import Path
 from typing import get_type_hints
 
 import pyrmathcombinatorics as rc
-import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -65,6 +64,12 @@ class PackageTests(unittest.TestCase):
             n, items = args.split(";")
             assert rc.combination_unrank(int(n), int(value), len(numbers(items))) == numbers(items)
             return str(rc.combination_rank(int(n), numbers(items)))
+        if function == "prufer_encode":
+            return self.replay_tree(args)
+        return self.replay_other(function, args)
+
+    def replay_other(self, function: str, args: str) -> str:
+        """Replay walks, Gray codes, products and counts."""
         if function == "compose":
             p, q = args.split(";")
             return ",".join(map(str, rc.compose(numbers(p), numbers(q))))
@@ -83,17 +88,19 @@ class PackageTests(unittest.TestCase):
                 n, k = map(int, args.split(";"))
                 walk = rc.necklaces(k, [0] * n)
             return "|".join(",".join(map(str, items)) for items in walk)
-        if function == "prufer_encode":
-            n, edges = args.split(";")
-            result = rc.prufer_encode(int(n), numbers(edges))
-
-            def normalized(items: list[int]) -> list[list[int]]:
-                return sorted(sorted(items[i : i + 2]) for i in range(0, len(items), 2))
-
-            assert normalized(rc.prufer_decode(result)) == normalized(numbers(edges))
-            return ",".join(map(str, result))
         result = getattr(rc, function)(numbers(args))
         return ",".join(map(str, result)) if isinstance(result, list) else str(result)
+
+    def replay_tree(self, args: str) -> str:
+        """Check a tree code and its inverse edges."""
+        n, edges = args.split(";")
+        result = rc.prufer_encode(int(n), numbers(edges))
+
+        def normalized(items: list[int]) -> list[list[int]]:
+            return sorted(sorted(items[i : i + 2]) for i in range(0, len(items), 2))
+
+        assert normalized(rc.prufer_decode(result)) == normalized(numbers(edges))
+        return ",".join(map(str, result))
 
     def test_errors(self) -> None:
         """Rejected Rust inputs retain the error kind, name and reason."""
@@ -107,17 +114,24 @@ class PackageTests(unittest.TestCase):
             (rc.gray_encode, (1 << 64,), "invalid_input", "value"),
             (rc.rank, ([1.5],), "invalid_input", "permutation"),
         ]:
-            with self.subTest(name=name, kind=kind), pytest.raises(rc.CombinatoricsError) as ctx:
-                function(*args)
-            assert ctx.value.kind == kind
-            assert ctx.value.name == name
-            assert ctx.value.reason
-            assert isinstance(ctx.value, OverflowError if kind == "overflow" else ValueError)
+            with self.subTest(name=name, kind=kind):
+                try:
+                    function(*args)
+                except rc.CombinatoricsError as error:
+                    assert error.kind == kind
+                    assert error.name == name
+                    assert error.reason
+                    assert isinstance(error, OverflowError if kind == "overflow" else ValueError)
+                else:
+                    message = "expected a structured error"
+                    raise AssertionError(message)
 
     def test_threads(self) -> None:
         """Four threads replay the full fixture set with independent buffers."""
         with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
-            for result in pool.map(lambda _: self.test_fixtures(), range(4)):
+            for result in pool.map(
+                lambda _: PackageTests("test_fixtures").test_fixtures(), range(4)
+            ):
                 assert result is None
 
     def test_walks_and_boundaries(self) -> None:
