@@ -6,3 +6,4 @@ Will keep the work offline and leave the task plan unchanged.
 The first API and fixture tests fail because the package is absent. Added all C bindings, typed value wrappers and five iterators; the first fixture run is in progress.
 Fixture replay and four-thread replay pass. Replaced an incorrect overflow test with an overflowing necklace count. Added the offline wheel builder and user guide; checking strict lint before gate integration.
 All five Python tests pass from an extracted wheel in isolated Python, including the four-thread replay. Wheel records, licences and metadata pass. The gate now bundles the release C library and runs Python checks without network installs.
+The first full gate is running. Added explicit dimensionless units to each function docstring and checked empty objects, iterator independence and per-thread error details. Mypy is not installed; Ruff passes.

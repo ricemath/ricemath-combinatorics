@@ -28,10 +28,17 @@ class CombinatoricsOverflowError(CombinatoricsError, OverflowError):
 
 
 class _Wide(c.Structure):
+    lo: int
+    hi: int
+
     _fields_ = [("lo", c.c_uint64), ("hi", c.c_uint64)]
 
 
 class _Detail(c.Structure):
+    kind: int
+    name: bytes
+    reason: bytes
+
     _fields_ = [("kind", c.c_int32), ("name", c.c_char * 32), ("reason", c.c_char * 96)]
 
 
@@ -115,6 +122,8 @@ def _rank(function: str, name: str, items: Sequence[int], *prefix: int) -> int:
 def rank(permutation: Sequence[int]) -> int:
     """Return the zero-based lexicographic rank. Invalid permutations raise an error.
 
+    Units: dimensionless.
+
     >>> rank([2, 0, 1])
     4
     """
@@ -123,6 +132,8 @@ def rank(permutation: Sequence[int]) -> int:
 
 def unrank(rank: int, n: int) -> list[int]:
     """Return the permutation of n labels at rank. Bad ranks and overflow raise errors.
+
+    Units: dimensionless.
 
     >>> unrank(4, 3)
     [2, 0, 1]
@@ -139,6 +150,8 @@ permutation_unrank = unrank
 def inverse(p: Sequence[int]) -> list[int]:
     """Return the inverse permutation. Invalid permutations raise an error.
 
+    Units: dimensionless.
+
     >>> inverse([2, 0, 1])
     [1, 2, 0]
     """
@@ -149,6 +162,8 @@ def inverse(p: Sequence[int]) -> list[int]:
 
 def compose(p: Sequence[int], q: Sequence[int]) -> list[int]:
     """Return p[q[i]] for each index. Invalid permutations or lengths raise errors.
+
+    Units: dimensionless.
 
     >>> compose([1, 0], [1, 0])
     [0, 1]
@@ -161,6 +176,8 @@ def compose(p: Sequence[int], q: Sequence[int]) -> list[int]:
 def inversions(p: Sequence[int]) -> int:
     """Count inverted label pairs. Invalid permutations and overflow raise errors.
 
+    Units: dimensionless.
+
     >>> inversions([2, 0, 1])
     2
     """
@@ -171,6 +188,8 @@ def inversions(p: Sequence[int]) -> int:
 
 def is_even(p: Sequence[int]) -> bool:
     """Test for an even inversion count. Invalid permutations raise an error.
+
+    Units: dimensionless.
 
     >>> is_even([2, 0, 1])
     True
@@ -183,6 +202,8 @@ def is_even(p: Sequence[int]) -> bool:
 def cycle_type(p: Sequence[int]) -> list[int]:
     """Return cycle lengths, largest first. Invalid permutations raise an error.
 
+    Units: dimensionless.
+
     >>> cycle_type([1, 0, 2])
     [2, 1]
     """
@@ -194,6 +215,8 @@ def cycle_type(p: Sequence[int]) -> list[int]:
 def order(p: Sequence[int]) -> int:
     """Return the least positive power that is the identity. Bad inputs or overflow raise errors.
 
+    Units: dimensionless.
+
     >>> order([1, 0, 2])
     2
     """
@@ -203,6 +226,8 @@ def order(p: Sequence[int]) -> int:
 def combination_rank(n: int, items: Sequence[int]) -> int:
     """Rank an increasing subset of 0..n. Invalid labels or overflow raise errors.
 
+    Units: dimensionless.
+
     >>> combination_rank(4, [0, 2])
     1
     """
@@ -211,6 +236,8 @@ def combination_rank(n: int, items: Sequence[int]) -> int:
 
 def combination_unrank(n: int, rank: int, k: int) -> list[int]:
     """Return the k-subset at rank. Invalid sizes, ranks or overflow raise errors.
+
+    Units: dimensionless.
 
     >>> combination_unrank(4, 1, 2)
     [0, 2]
@@ -223,6 +250,8 @@ def combination_unrank(n: int, rank: int, k: int) -> list[int]:
 def gray_encode(value: int) -> int:
     """Encode an unsigned 64-bit integer as binary Gray code. Bad values raise an error.
 
+    Units: dimensionless.
+
     >>> gray_encode(3)
     2
     """
@@ -233,6 +262,8 @@ def gray_encode(value: int) -> int:
 
 def gray_decode(code: int) -> int:
     """Decode a 64-bit binary Gray code. Bad codes raise an error.
+
+    Units: dimensionless.
 
     >>> gray_decode(2)
     3
@@ -245,6 +276,8 @@ def gray_decode(code: int) -> int:
 def set_partition_rank(growth: Sequence[int]) -> int:
     """Rank a restricted growth string of at most 25 labels. Bad strings raise an error.
 
+    Units: dimensionless.
+
     >>> set_partition_rank([0, 0, 1])
     1
     """
@@ -253,6 +286,8 @@ def set_partition_rank(growth: Sequence[int]) -> int:
 
 def set_partition_unrank(rank: int, n: int) -> list[int]:
     """Return the growth string of n labels at rank. Bad ranks or sizes raise errors.
+
+    Units: dimensionless.
 
     >>> set_partition_unrank(1, 3)
     [0, 0, 1]
@@ -264,6 +299,8 @@ def set_partition_unrank(rank: int, n: int) -> list[int]:
 
 def least_rotation(items: Sequence[int]) -> int:
     """Return the zero-based start of the least rotation. Labels must fit u64.
+
+    Units: dimensionless.
 
     >>> least_rotation([2, 0, 1])
     1
@@ -282,6 +319,8 @@ def _count(function: str, n: int, k: int) -> int:
 def necklace_count(n: int, k: int) -> int:
     """Count length-n necklaces over k symbols. Invalid sizes or overflow raise errors.
 
+    Units: dimensionless.
+
     >>> necklace_count(3, 2)
     4
     """
@@ -290,6 +329,8 @@ def necklace_count(n: int, k: int) -> int:
 
 def bracelet_count(n: int, k: int) -> int:
     """Count length-n bracelets over k symbols. Invalid sizes or overflow raise errors.
+
+    Units: dimensionless.
 
     >>> bracelet_count(3, 2)
     4
@@ -307,6 +348,8 @@ def _next(function: str, name: str, items: Sequence[int], *prefix: int) -> list[
 def next_permutation(items: Sequence[int]) -> list[int] | None:
     """Return the next lexicographic permutation, or None. Labels must fit u64.
 
+    Units: dimensionless.
+
     >>> next_permutation([0, 1, 2])
     [0, 2, 1]
     """
@@ -318,6 +361,8 @@ def next_permutation(items: Sequence[int]) -> list[int] | None:
 def next_combination(n: int, items: Sequence[int]) -> list[int] | None:
     """Return the next subset, or None. Invalid increasing subsets raise an error.
 
+    Units: dimensionless.
+
     >>> next_combination(4, [0, 1])
     [0, 2]
     """
@@ -327,6 +372,8 @@ def next_combination(n: int, items: Sequence[int]) -> list[int] | None:
 def next_set_partition(growth: Sequence[int]) -> list[int] | None:
     """Return the next growth string, or None. Invalid growth strings raise an error.
 
+    Units: dimensionless.
+
     >>> next_set_partition([0, 0, 0])
     [0, 0, 1]
     """
@@ -335,6 +382,8 @@ def next_set_partition(growth: Sequence[int]) -> list[int] | None:
 
 def next_necklace(k: int, items: Sequence[int]) -> list[int] | None:
     """Return the next necklace over k symbols, or None. Invalid words raise an error.
+
+    Units: dimensionless.
 
     >>> next_necklace(2, [0, 0, 0])
     [0, 0, 1]
@@ -346,6 +395,8 @@ def next_integer_partition(parts: Sequence[int]) -> list[int] | None:
     """Return the next descending partition, or None. Invalid parts raise an error.
 
     The full input is active. The package supplies spare capacity.
+
+    Units: dimensionless.
 
     >>> next_integer_partition([4])
     [3, 1]
@@ -363,6 +414,8 @@ def prufer_encode(n: int, edges: Sequence[int]) -> list[int]:
 
     Invalid trees or vertex labels raise an error. Labels start at zero.
 
+    Units: dimensionless.
+
     >>> prufer_encode(3, [0, 1, 1, 2])
     [1]
     """
@@ -377,6 +430,8 @@ def prufer_decode(code: Sequence[int]) -> list[int]:
 
     The tree has len(code) + 2 vertices. Labels start at zero.
 
+    Units: dimensionless.
+
     >>> prufer_decode([1])
     [0, 1, 1, 2]
     """
@@ -388,6 +443,8 @@ def prufer_decode(code: Sequence[int]) -> list[int]:
 
 def permutations(items: Sequence[int]) -> Iterator[list[int]]:
     """Yield items and each later permutation. Input order selects the start.
+
+    Units: dimensionless.
 
     >>> list(permutations([0, 1]))
     [[0, 1], [1, 0]]
@@ -402,6 +459,8 @@ def permutations(items: Sequence[int]) -> Iterator[list[int]]:
 def combinations(n: int, items: Sequence[int]) -> Iterator[list[int]]:
     """Yield an increasing subset and all later subsets. Bad inputs raise an error.
 
+    Units: dimensionless.
+
     >>> list(combinations(3, [0, 1]))
     [[0, 1], [0, 2], [1, 2]]
     """
@@ -414,6 +473,8 @@ def combinations(n: int, items: Sequence[int]) -> Iterator[list[int]]:
 
 def set_partitions(growth: Sequence[int]) -> Iterator[list[int]]:
     """Yield a growth string and all later strings. Bad inputs raise an error.
+
+    Units: dimensionless.
 
     >>> list(set_partitions([0, 0]))
     [[0, 0], [0, 1]]
@@ -428,6 +489,8 @@ def set_partitions(growth: Sequence[int]) -> Iterator[list[int]]:
 def integer_partitions(parts: Sequence[int]) -> Iterator[list[int]]:
     """Yield a partition and all later descending partitions. Bad parts raise an error.
 
+    Units: dimensionless.
+
     >>> list(integer_partitions([3]))
     [[3], [2, 1], [1, 1, 1]]
     """
@@ -440,6 +503,8 @@ def integer_partitions(parts: Sequence[int]) -> Iterator[list[int]]:
 
 def necklaces(k: int, items: Sequence[int]) -> Iterator[list[int]]:
     """Yield a necklace and each later necklace over k symbols. Bad inputs raise an error.
+
+    Units: dimensionless.
 
     >>> list(necklaces(2, [0, 0]))
     [[0, 0], [0, 1], [1, 1]]

@@ -32,6 +32,7 @@ class PackageTests(unittest.TestCase):
                 assert "return" in hints, name
                 for parameter in inspect.signature(function).parameters:
                     assert parameter in hints, name
+                assert "Units: dimensionless." in (function.__doc__ or ""), name
                 assert ">>>" in (function.__doc__ or ""), name
                 found += 1
         assert found == 24
@@ -130,16 +131,31 @@ class PackageTests(unittest.TestCase):
     def test_threads(self) -> None:
         """Four threads replay the full fixture set with independent buffers."""
         with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
-            for result in pool.map(
-                lambda _: PackageTests("test_fixtures").test_fixtures(), range(4)
-            ):
+            for result in pool.map(self.replay_thread, range(4)):
                 assert result is None
+
+    def replay_thread(self, index: int) -> None:
+        """Replay valid and invalid calls with a separate test case in each thread."""
+        del index
+        case = PackageTests("test_fixtures")
+        case.test_fixtures()
+        case.test_errors()
 
     def test_walks_and_boundaries(self) -> None:
         """Walks terminate, inputs stay unchanged and wide values remain exact."""
         assert list(rc.combinations(4, [0, 1]))[-1] == [2, 3]
         assert list(rc.set_partitions([0, 0, 0]))[-1] == [0, 1, 2]
         assert rc.next_permutation([]) is None
+        assert rc.next_combination(0, []) is None
+        assert rc.next_set_partition([]) is None
+        assert rc.next_integer_partition([]) is None
+        assert rc.next_integer_partition([2, 1, 1]) == [1, 1, 1, 1]
+        assert rc.least_rotation([]) == 0
+        assert list(rc.necklaces(2, [])) == [[]]
+        iterator = rc.permutations([0, 1, 2])
+        first = next(iterator)
+        first[0] = 99
+        assert next(iterator) == [0, 2, 1]
         assert rc.unrank(0, 0) == []
         assert rc.prufer_decode([]) == [0, 1]
         items = [0, 1, 2]
