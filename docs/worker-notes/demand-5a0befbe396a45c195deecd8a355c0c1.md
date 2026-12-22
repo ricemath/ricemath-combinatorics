@@ -1,0 +1,4 @@
+Read the plan and source rules before implementation.
+Check the necklace and tree code against the work packet.
+Start missing behavior with a failing Rust test.
+Run focused tests and the repository gate. Keep fixtures unchanged.
