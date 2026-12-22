@@ -37,7 +37,7 @@ fn replay_arithmetic_fixtures() {
                     assert_eq!(is_even(&p), Ok(expected % 2 == 0));
                 }
                 "order" => assert_eq!(order(&p), Ok(row.value.parse().unwrap())),
-                _ => unreachable!(),
+                _ => panic!("unexpected fixture function: {name}"),
             }
         }
     }
@@ -77,7 +77,7 @@ fn assert_argument<T: core::fmt::Debug>(result: Result<T, Error>, expected: &str
     match result.unwrap_err() {
         Error::InvalidInput { name, reason } => {
             assert_eq!(name, expected);
-            assert!(!reason.is_empty());
+            assert_ne!(reason, "");
         }
         Error::Length { name, .. } => assert_eq!(name, expected),
         other => panic!("unexpected error: {other:?}"),
@@ -158,12 +158,11 @@ fn order_checks_overflow_of_coprime_cycle_lengths() {
         let start = p.len();
         p.extend((0..length).map(|i| start + (i + 1) % length));
         expected = expected.and_then(|v| v.checked_mul(length as u128));
-        match expected {
-            Some(value) => assert_eq!(order(&p), Ok(value)),
-            None => {
-                assert_eq!(order(&p), Err(Error::Overflow { function: "order" }));
-                return;
-            }
+        if let Some(value) = expected {
+            assert_eq!(order(&p), Ok(value));
+        } else {
+            assert_eq!(order(&p), Err(Error::Overflow { function: "order" }));
+            return;
         }
     }
     panic!("test did not reach overflow");
