@@ -1,0 +1,142 @@
+# C API
+
+Build the library and link a C99 program:
+
+```sh
+cargo build --offline --locked --release -p ricemath-combinatorics-capi
+cc -std=c99 -I capi/include capi/tests/example.c \
+  target/release/libricemath_combinatorics_capi.a -ldl -lpthread -lm -o target/release/c-example
+target/release/c-example
+```
+
+The crate also builds a shared library and an rlib. The crate is not published.
+Include `ricemath_combinatorics.h`. Generate the header with
+`python3 -I tools/gen_capi.py`. The gate checks that it matches the exports.
+
+## Types and buffers
+
+All function names start with `rm_combinatorics_`. Each returns an `int32_t`
+status. The tables below omit the prefix. Counts, lengths, ranks, labels and
+indices have no physical unit. Ranks and indices start at zero.
+
+A slice uses a pointer and a length in elements. Lengths and labels use `size_t`.
+A pointer may be null when its slice length is zero. Each other pointer must be
+aligned and valid for its full length. Writable buffers must not overlap each
+other or input buffers. Scalar output pointers must not be null.
+The optional last `detail` pointer may be null.
+
+`rm_combinatorics_u128` has two `uint64_t` fields, `lo` and `hi`.
+Its value is `hi * 2^64 + lo`. Pass both fields for a rank input.
+The generic Rust functions `next_permutation` and `least_rotation` use
+`uint64_t` items in C. Boolean results use `int32_t`: zero is false, one is true.
+
+The caller owns all buffers. The exports allocate no memory and use no
+thread-local state. No Rust panic crosses the C boundary. An error leaves
+result buffers unchanged. Work buffers are scratch space and may change.
+Error text goes in the caller's fixed-size detail struct. There is no variable
+text result in this API. `name[32]` and `reason[96]` include a final zero byte.
+
+## Functions
+
+A permutation of length n contains each label from zero through n - 1 once.
+A subset contains strictly rising labels below n.
+A restricted growth string starts at zero. Each later label is at most one
+plus the largest earlier label. Set partitions support at most 25 items.
+
+| Function | Inputs and buffer sizes | Result on success |
+|---|---|---|
+| `permutation_rank` | `p`, `p_len`: a permutation | `out`: 128-bit lexicographic rank |
+| `permutation_unrank` | 128-bit `rank`; `out_len` is n | `out`: the permutation of that rank |
+| `next_permutation` | mutable `uint64_t` items | Next lexicographic arrangement; `has_next` indicates a successor. The last arrangement resets to the first. |
+| `inverse` | permutation `p`; `out_len` at least `p_len` | `out[p[i]] = i` |
+| `compose` | permutations `p` and `q` of equal length; `out_len` at least `p_len` | `out[i] = p[q[i]]` |
+| `inversions` | permutation `p` | `uint64_t` count of pairs i < j with p[i] > p[j] |
+| `is_even` | permutation `p` | One if the inversion count is even, else zero |
+| `cycle_type` | permutation `p`; `out_len` at least `p_len` | Cycle lengths in descending order; `count` is the number written |
+| `order` | permutation `p` | 128-bit least positive power that gives the identity |
+| `combination_rank` | n and a subset `items` | 128-bit lexicographic rank |
+| `combination_unrank` | n, 128-bit `rank`; `out_len` is subset size | `out`: the subset of that rank |
+| `next_combination` | n and mutable subset `items` | Next subset; `has_next` is zero at the last subset |
+| `gray_encode` | `uint64_t value` | `out = value XOR (value >> 1)` |
+| `gray_decode` | `uint64_t code` | Original binary value in `out` |
+| `set_partition_rank` | restricted growth string `growth` | 128-bit lexicographic rank |
+| `set_partition_unrank` | 128-bit `rank`; `out_len` is set size | Restricted growth string in `out` |
+| `next_set_partition` | mutable restricted growth string | Next string; `has_next` is zero at the last string |
+| `next_integer_partition` | descending positive `parts`; `len` active entries; `parts_len` is capacity | Next descending partition; `has_next` indicates success and `new_len` gives its active size. At the last partition `new_len` stays unchanged. |
+| `least_rotation` | `uint64_t items` | Start index of the least lexicographic rotation; zero for empty input |
+| `next_necklace` | positive alphabet size k; mutable least-rotation word `items` with labels below k | Next necklace; `has_next` is zero at the last word |
+| `necklace_count` | length n and positive alphabet size k | 128-bit count up to rotation |
+| `bracelet_count` | length n and positive alphabet size k | 128-bit count up to rotation and reflection |
+| `prufer_encode` | n at least 2; `edges` has 2(n - 1) labels as endpoint pairs; `work_len` at least n; `out_len` at least n - 2 | Tree code in `out`; labels are below n |
+| `prufer_decode` | `code` labels below n = `code_len + 2`; `work_len` at least n; `out_len` at least 2(n - 1) | Tree edges as endpoint pairs in `out` |
+
+## Errors
+
+Every function can reject a null required pointer. Input rules and buffer sizes
+are in the table above. Rank inputs must be in the range for the object size.
+
+| Status | Macro suffix | Meaning |
+|---|---|---|
+| 0 | `OK` | Success. The detail struct is unchanged. |
+| 1 | `INVALID_INPUT` | An input breaks a rule. |
+| 2 | `LENGTH` | A buffer is too short or lengths do not match. |
+| 3 | `OVERFLOW` | A result or count does not fit. |
+| 4 | `NULL_POINTER` | A required pointer is null. |
+| 5 | `INTERNAL` | An internal failure or caught panic. |
+
+The full macro prefix is `RM_COMBINATORICS_`. On failure, a non-null detail
+receives the status in `kind`, the argument or function in `name`, and the rule
+in `reason`. Invalid addresses and overlapping buffers break the caller
+contract; a status cannot report them.
+
+## Complete example
+
+The gate builds this example, runs it, and compares its output with this page.
+
+```c
+/* The complete example of docs/c-api.md. */
+#include <stdio.h>
+
+#include "ricemath_combinatorics.h"
+
+int main(void) {
+    size_t perm[4] = {2, 0, 3, 1};
+    size_t inv[4] = {0, 0, 0, 0};
+    rm_combinatorics_u128 rank = {0, 0};
+    rm_combinatorics_u128 count = {0, 0};
+    rm_combinatorics_detail detail;
+    int32_t status;
+
+    status = rm_combinatorics_permutation_rank(perm, 4, &rank, NULL);
+    if (status != RM_COMBINATORICS_OK) {
+        return 1;
+    }
+    (void)printf("rank = %llu\n", (unsigned long long)rank.lo);
+
+    status = rm_combinatorics_inverse(perm, 4, inv, 4, NULL);
+    if (status != RM_COMBINATORICS_OK) {
+        return 1;
+    }
+    (void)printf("inverse = %zu %zu %zu %zu\n", inv[0], inv[1], inv[2], inv[3]);
+
+    status = rm_combinatorics_necklace_count(6, 3, &count, NULL);
+    if (status != RM_COMBINATORICS_OK) {
+        return 1;
+    }
+    (void)printf("necklaces(6, 3) = %llu\n", (unsigned long long)count.lo);
+
+    status = rm_combinatorics_inverse(perm, 4, inv, 2, &detail);
+    (void)printf("status = %d, kind = %d, argument = %s, reason = %s\n", (int)status,
+                 (int)detail.kind, detail.name, detail.reason);
+    return 0;
+}
+```
+
+Output:
+
+```text
+rank = 13
+inverse = 1 3 0 2
+necklaces(6, 3) = 130
+status = 2, kind = 2, argument = out, reason = length 2, expected 4
+```
