@@ -9,7 +9,8 @@ use core::fmt::Write as _;
 use core::slice;
 use ricemath_combinatorics as rc;
 use rc::Error;
-use std::panic::{AssertUnwindSafe, catch_unwind};
+use core::panic::AssertUnwindSafe;
+use std::panic::catch_unwind;
 
 /// Status: success.
 pub const RM_OK: i32 = 0;
@@ -38,10 +39,10 @@ impl U128 {
     const fn get(self) -> u128 {
         ((self.hi as u128) << 64) | self.lo as u128
     }
-    const fn new(v: u128) -> Self {
+    fn new(v: u128) -> Self {
         Self {
-            lo: v as u64,
-            hi: (v >> 64) as u64,
+            lo: u64::try_from(v & u128::from(u64::MAX)).unwrap_or(0),
+            hi: u64::try_from(v >> 64).unwrap_or(0),
         }
     }
 }
@@ -724,7 +725,7 @@ pub unsafe extern "C" fn rm_combinatorics_prufer_encode(
 }
 
 /// The edges of the tree of a Pruefer code. The tree has `code_len + 2` vertices.
-/// `out` has 2 (n - 1) items.
+/// `work_len` must be at least `code_len + 2` and `out_len` at least `2 (code_len + 1)`.
 ///
 /// # Safety
 /// Each non-null pointer is valid for its length. `detail` is null or valid.
