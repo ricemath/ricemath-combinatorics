@@ -5,9 +5,13 @@
 #![forbid(unsafe_code)]
 
 pub mod arithmetic;
+pub mod combination;
 mod error;
+pub mod gray;
 pub mod permutation;
 
 pub use error::Error;
 
 pub use arithmetic::{compose, cycle_type, inverse, inversions, is_even, order};
+pub use combination::{combination_rank, combination_unrank, next_combination};
+pub use gray::{gray_decode, gray_encode};
