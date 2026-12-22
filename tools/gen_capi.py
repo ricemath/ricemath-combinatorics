@@ -102,8 +102,24 @@ def render() -> str:
     return "".join(out)
 
 
+def check_doc(output_file: str) -> int:
+    """Check that docs/c-api.md holds the example source and its output."""
+    doc = (ROOT / "docs" / "c-api.md").read_text(encoding="utf-8")
+    source = (ROOT / "capi" / "tests" / "example.c").read_text(encoding="utf-8")
+    output = Path(output_file).read_text(encoding="utf-8")
+    if f"```c\n{source}```" not in doc:
+        print("gen_capi: docs/c-api.md does not hold capi/tests/example.c")
+        return 1
+    if f"```text\n{output}```" not in doc:
+        print("gen_capi: docs/c-api.md does not hold the output of the example")
+        return 1
+    return 0
+
+
 def main() -> int:
     """Write the header, or check it."""
+    if "--check-doc" in sys.argv:
+        return check_doc(sys.argv[-1])
     text = render()
     if "--check" in sys.argv:
         if not HEADER.exists() or HEADER.read_text(encoding="utf-8") != text:

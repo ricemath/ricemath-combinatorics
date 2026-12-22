@@ -28,7 +28,7 @@ int main(void) {
     int32_t st;
 
     OK(rm_combinatorics_permutation_rank(p, 4, &big, NULL));
-    CHECK(big.lo == 14 && big.hi == 0);
+    CHECK(big.lo == 13 && big.hi == 0);
     OK(rm_combinatorics_permutation_unrank(big, out, 4, NULL));
     CHECK(memcmp(out, p, sizeof p) == 0);
     {
@@ -76,7 +76,7 @@ int main(void) {
     {
         size_t parts[6] = {3, 1, 1, 0, 0, 0};
         OK(rm_combinatorics_next_integer_partition(parts, 6, 3, &at, &flag, NULL));
-        CHECK(flag == 1 && at == 2 && parts[0] == 2 && parts[1] == 2);
+        CHECK(flag == 1 && at == 3 && parts[0] == 2 && parts[1] == 2 && parts[2] == 1);
     }
     {
         uint64_t word[3] = {1, 0, 1};
