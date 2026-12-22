@@ -6,9 +6,12 @@ import inspect
 import re
 import unittest
 from pathlib import Path
-from typing import get_type_hints
+from typing import TYPE_CHECKING, cast, get_type_hints
 
 import pyrmathcombinatorics as rc
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -115,21 +118,23 @@ class PackageTests(unittest.TestCase):
 
     def test_errors(self) -> None:
         """Rejected Rust inputs retain the error kind, name and reason."""
-        for function, args, kind, name in (
-            (rc.rank, ([0, 0, 1],), "invalid_input", "permutation"),
-            (rc.combination_rank, (3, [2, 1]), "invalid_input", "items"),
-            (rc.set_partition_rank, ([0, 2],), "invalid_input", "growth"),
-            (rc.compose, ([0, 1], [0]), "length", "q"),
-            (rc.necklace_count, (256, 2), "overflow", "necklace_count"),
-            (rc.gray_encode, (-1,), "invalid_input", "value"),
-            (rc.gray_encode, (1 << 64,), "invalid_input", "value"),
-            (rc.gray_decode, (-1,), "invalid_input", "code"),
-            (rc.gray_decode, (1 << 64,), "invalid_input", "code"),
-            (rc.rank, ([1.5],), "invalid_input", "permutation"),
-        ):
+        cases: tuple[tuple[Callable[[], object], str, str], ...] = (
+            (lambda: rc.rank([0, 0, 1]), "invalid_input", "permutation"),
+            (lambda: rc.combination_rank(3, [2, 1]), "invalid_input", "items"),
+            (lambda: rc.set_partition_rank([0, 2]), "invalid_input", "growth"),
+            (lambda: rc.compose([0, 1], [0]), "length", "q"),
+            (lambda: rc.necklace_count(256, 2), "overflow", "necklace_count"),
+            (lambda: rc.gray_encode(-1), "invalid_input", "value"),
+            (lambda: rc.gray_encode(1 << 64), "invalid_input", "value"),
+            (lambda: rc.gray_decode(-1), "invalid_input", "code"),
+            (lambda: rc.gray_decode(1 << 64), "invalid_input", "code"),
+            # The cast lets this test pass a bad element to the runtime validator.
+            (lambda: rc.rank(cast("list[int]", [1.5])), "invalid_input", "permutation"),
+        )
+        for function, kind, name in cases:
             with self.subTest(name=name, kind=kind):
                 try:
-                    function(*args)
+                    function()
                 except rc.CombinatoricsError as error:
                     caught = error
                 else:
