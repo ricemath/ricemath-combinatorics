@@ -48,6 +48,15 @@ JS_FILES=$(find wasm js tools \( -name '*.js' -o -name '*.mjs' \) 2>/dev/null | 
 if [ -z "$JS_FILES" ]; then echo "SKIPPED: no JavaScript files"; fi
 for f in $JS_FILES; do if have node; then node --check "$f"; fi; done
 if [ -n "$(find wasm/js -name '*.js' 2>/dev/null || true)" ] && have tsc; then tsc -p tools/lint/tsconfig.lint.json; fi
+step "WebAssembly package: build the module, check the types, replay the fixtures under Node"
+if rustup target list --installed 2>/dev/null | grep -qx wasm32-unknown-unknown; then
+  cargo build --offline --locked $J --release --target wasm32-unknown-unknown -p ricemath-combinatorics-wasm
+  cp target/wasm32-unknown-unknown/release/ricemath_combinatorics_wasm.wasm wasm/js/combinatorics.wasm
+  if have tsc; then tsc -p tools/lint/tsconfig.lint.json; fi
+  if have node; then node wasm/tests/replay.mjs; fi
+else
+  echo "SKIPPED: rust target wasm32-unknown-unknown is not installed on this host"
+fi
 step "Python lint v1"
 if have ruff; then ruff check --config tools/lint/ruff-baseline.toml $(find tools tests -name '*.py' | sort); fi
 step "shell lint v1"
