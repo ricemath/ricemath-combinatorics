@@ -3,3 +3,4 @@ Will add Python bindings over the C library, with owned buffers and typed values
 Will begin with failing coverage and fixture tests, then run the project gate.
 Will keep the work offline and leave the task plan unchanged.
 - 2026-12-22T21:00:24Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: docs/worker-notes/demand-ab6b8cab70af453dba97973b0a3d385e.md, python/tests/test_package.py.
+The first API and fixture tests fail because the package is absent. Added all C bindings, typed value wrappers and five iterators; the first fixture run is in progress.
