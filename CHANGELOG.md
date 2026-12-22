@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Add `wasm/`: a WebAssembly module and the ES module `@ricemath/combinatorics` with types.
+  The gate builds the module and replays the fixtures under Node.
+
 - Add the C library in `capi/` with all 24 exports and a generated header.
   Check fixtures, errors, four threads, a C99 smoke test and the documented example.
 
