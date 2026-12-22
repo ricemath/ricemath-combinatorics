@@ -24,6 +24,9 @@ assert_eq!(items, [1, 2, 1]);
 - `gray::{gray_encode, gray_decode}`
 - `partition::{set_partition_rank, set_partition_unrank, next_set_partition, next_integer_partition}`
 
+- `necklace::{least_rotation, next_necklace, necklace_count, bracelet_count}`
+- `tree::{prufer_encode, prufer_decode}`
+
 ## Limits
 
 Counting numbers (Bell, Stirling, Catalan, binomial tables) are in `ricemath-sequences`. Permutation groups, Young tableaux and random objects are out.

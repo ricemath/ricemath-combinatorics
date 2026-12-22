@@ -6,7 +6,10 @@ use ricemath_combinatorics::{Error, prufer_decode, prufer_encode};
 
 #[cfg(test)]
 fn edge_set(edges: &[usize]) -> Vec<(usize, usize)> {
-    let mut result: Vec<_> = edges.chunks_exact(2).map(|e| (e[0].min(e[1]), e[0].max(e[1]))).collect();
+    let mut result: Vec<_> = edges
+        .chunks_exact(2)
+        .map(|e| (e[0].min(e[1]), e[0].max(e[1])))
+        .collect();
     result.sort_unstable();
     result
 }
@@ -53,26 +56,56 @@ fn codes_and_edge_sets_round_trip_beyond_fixtures() {
 fn invalid_trees_codes_and_buffers_name_the_argument() {
     let mut work = [0; 5];
     let mut out = [99; 8];
-    for edges in [&[0, 1, 1, 2, 2, 0, 3, 4][..], &[0, 1, 1, 0, 2, 3, 3, 4], &[0, 0, 0, 1, 1, 2, 2, 3], &[0, 1, 1, 2, 2, 3, 3, 5], &[0, 1, 1, 2, 2, 3, 3, usize::MAX]] {
-        assert!(matches!(prufer_encode(5, edges, &mut work, &mut out), Err(Error::InvalidInput { name: "edges", .. })));
+    for edges in [
+        &[0, 1, 1, 2, 2, 0, 3, 4][..],
+        &[0, 1, 1, 0, 2, 3, 3, 4],
+        &[0, 0, 0, 1, 1, 2, 2, 3],
+        &[0, 1, 1, 2, 2, 3, 3, 5],
+        &[0, 1, 1, 2, 2, 3, 3, usize::MAX],
+    ] {
+        assert!(matches!(
+            prufer_encode(5, edges, &mut work, &mut out),
+            Err(Error::InvalidInput { name: "edges", .. })
+        ));
         assert_eq!(out, [99; 8]);
     }
     for n in [0, 1] {
-        assert!(matches!(prufer_encode(n, &[], &mut work, &mut out), Err(Error::InvalidInput { name: "n", .. })));
+        assert!(matches!(
+            prufer_encode(n, &[], &mut work, &mut out),
+            Err(Error::InvalidInput { name: "n", .. })
+        ));
     }
-    assert!(matches!(prufer_encode(3, &[0, 1, 1], &mut work, &mut out), Err(Error::Length { name: "edges", .. })));
+    assert!(matches!(
+        prufer_encode(3, &[0, 1, 1], &mut work, &mut out),
+        Err(Error::Length { name: "edges", .. })
+    ));
     for code in [&[3][..], &[usize::MAX]] {
-        assert!(matches!(prufer_decode(code, &mut work, &mut out), Err(Error::InvalidInput { name: "code", .. })));
+        assert!(matches!(
+            prufer_decode(code, &mut work, &mut out),
+            Err(Error::InvalidInput { name: "code", .. })
+        ));
         assert_eq!(out, [99; 8]);
     }
     for len in 0..3 {
-        assert!(matches!(prufer_decode(&[0], &mut work[..len], &mut out), Err(Error::Length { name: "work", .. })));
-        assert!(matches!(prufer_encode(3, &[0, 1, 0, 2], &mut work[..len], &mut out), Err(Error::Length { name: "work", .. })));
+        assert!(matches!(
+            prufer_decode(&[0], &mut work[..len], &mut out),
+            Err(Error::Length { name: "work", .. })
+        ));
+        assert!(matches!(
+            prufer_encode(3, &[0, 1, 0, 2], &mut work[..len], &mut out),
+            Err(Error::Length { name: "work", .. })
+        ));
     }
     for len in 0..4 {
-        assert!(matches!(prufer_decode(&[0], &mut work, &mut out[..len]), Err(Error::Length { name: "out", .. })));
+        assert!(matches!(
+            prufer_decode(&[0], &mut work, &mut out[..len]),
+            Err(Error::Length { name: "out", .. })
+        ));
     }
-    assert!(matches!(prufer_encode(3, &[0, 1, 0, 2], &mut work, &mut []), Err(Error::Length { name: "out", .. })));
+    assert!(matches!(
+        prufer_encode(3, &[0, 1, 0, 2], &mut work, &mut []),
+        Err(Error::Length { name: "out", .. })
+    ));
     assert_eq!(out, [99; 8]);
     assert!(prufer_encode(usize::MAX, &[], &mut work, &mut out).is_err());
 }

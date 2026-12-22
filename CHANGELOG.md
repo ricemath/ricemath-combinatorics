@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Add `necklace::{least_rotation, next_necklace, necklace_count, bracelet_count}`.
+  Use linear rotation search and exact Burnside counts.
+- Add `tree::{prufer_encode, prufer_decode}`.
+  Check trees, code entries and caller buffers before output writes.
+
 - Add `partition::{set_partition_rank, set_partition_unrank, next_set_partition, next_integer_partition}`.
   Check growth strings, active parts and buffer lengths before writes.
 

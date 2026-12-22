@@ -26,18 +26,24 @@ pub fn least_rotation<T: Ord>(items: &[T]) -> usize {
     let n = items.len();
     let (mut i, mut j, mut offset) = (0_usize, 1_usize, 0_usize);
     while i < n && j < n && offset < n {
-        let pair = items.get(rotated(i, offset, n)).zip(items.get(rotated(j, offset, n)));
+        let pair = items
+            .get(rotated(i, offset, n))
+            .zip(items.get(rotated(j, offset, n)));
         let Some((a, b)) = pair else { break };
         match a.cmp(b) {
             core::cmp::Ordering::Equal => offset += 1,
             core::cmp::Ordering::Greater => {
                 i = i.saturating_add(offset).saturating_add(1);
-                if i <= j { i = j.saturating_add(1); }
+                if i <= j {
+                    i = j.saturating_add(1);
+                }
                 offset = 0;
             }
             core::cmp::Ordering::Less => {
                 j = j.saturating_add(offset).saturating_add(1);
-                if j <= i { j = i.saturating_add(1); }
+                if j <= i {
+                    j = i.saturating_add(1);
+                }
                 offset = 0;
             }
         }
@@ -64,28 +70,42 @@ pub fn least_rotation<T: Ord>(items: &[T]) -> usize {
 pub fn next_necklace(k: usize, items: &mut [usize]) -> Result<bool, Error> {
     alphabet(k)?;
     if items.iter().any(|&x| x >= k) || least_rotation(items) != 0 {
-        return Err(Error::InvalidInput { name: "items", reason: "must be a least rotation with symbols below k" });
+        return Err(Error::InvalidInput {
+            name: "items",
+            reason: "must be a least rotation with symbols below k",
+        });
     }
     loop {
         let Some(index) = items.iter().rposition(|&x| x < k - 1) else {
             items.fill(0);
             return Ok(false);
         };
-        if let Some(slot) = items.get_mut(index) { *slot += 1; }
+        if let Some(slot) = items.get_mut(index) {
+            *slot += 1;
+        }
         let period = index + 1;
         for j in period..items.len() {
             if let Some(value) = items.get(j % period).copied() {
-                if let Some(slot) = items.get_mut(j) { *slot = value; }
+                if let Some(slot) = items.get_mut(j) {
+                    *slot = value;
+                }
             }
         }
-        if items.len() % period == 0 { return Ok(true); }
+        if items.len() % period == 0 {
+            return Ok(true);
+        }
     }
 }
 
 fn alphabet(k: usize) -> Result<(), Error> {
     if k == 0 {
-        Err(Error::InvalidInput { name: "k", reason: "must be positive" })
-    } else { Ok(()) }
+        Err(Error::InvalidInput {
+            name: "k",
+            reason: "must be positive",
+        })
+    } else {
+        Ok(())
+    }
 }
 
 fn totient(mut n: usize) -> usize {
@@ -94,11 +114,15 @@ fn totient(mut n: usize) -> usize {
     while p <= n / p {
         if n % p == 0 {
             result -= result / p;
-            while n % p == 0 { n /= p; }
+            while n % p == 0 {
+                n /= p;
+            }
         }
         p += 1;
     }
-    if n > 1 { result -= result / n; }
+    if n > 1 {
+        result -= result / n;
+    }
     result
 }
 
@@ -113,17 +137,26 @@ struct Sum {
 
 impl Sum {
     fn term(&mut self, k: usize, exponent: usize, weight: usize) -> Result<(), Error> {
-        let error = Error::Overflow { function: self.function };
+        let error = Error::Overflow {
+            function: self.function,
+        };
         let (mut q, mut r) = (1 / self.divisor, 1 % self.divisor);
         for factor in core::iter::repeat_n(k, exponent).chain(core::iter::once(weight)) {
             // The caller limits n to 255, so divisor <= 510. Each factor
             // fits usize. Thus this remainder product fits u128.
             let product = r * factor as u128;
-            q = q.checked_mul(factor as u128).and_then(|v| v.checked_add(product / self.divisor)).ok_or(error)?;
+            q = q
+                .checked_mul(factor as u128)
+                .and_then(|v| v.checked_add(product / self.divisor))
+                .ok_or(error)?;
             r = product % self.divisor;
         }
         let remainder = self.remainder + r;
-        self.whole = self.whole.checked_add(q).and_then(|v| v.checked_add(remainder / self.divisor)).ok_or(error)?;
+        self.whole = self
+            .whole
+            .checked_add(q)
+            .and_then(|v| v.checked_add(remainder / self.divisor))
+            .ok_or(error)?;
         self.remainder = remainder % self.divisor;
         Ok(())
     }
@@ -131,12 +164,23 @@ impl Sum {
 
 fn count(n: usize, k: usize, reflection: bool, function: &'static str) -> Result<u128, Error> {
     alphabet(k)?;
-    if n == 0 || k == 1 { return Ok(1); }
+    if n == 0 || k == 1 {
+        return Ok(1);
+    }
     // For n >= 256, 2^n / (2n) already exceeds u128::MAX.
-    if n >= 256 { return Err(Error::Overflow { function }); }
-    let mut sum = Sum { whole: 0, remainder: 0, divisor: n as u128 * if reflection { 2 } else { 1 }, function };
+    if n >= 256 {
+        return Err(Error::Overflow { function });
+    }
+    let mut sum = Sum {
+        whole: 0,
+        remainder: 0,
+        divisor: n as u128 * if reflection { 2 } else { 1 },
+        function,
+    };
     for d in 1..=n {
-        if n % d == 0 { sum.term(k, n / d, totient(d))?; }
+        if n % d == 0 {
+            sum.term(k, n / d, totient(d))?;
+        }
     }
     if reflection {
         if n % 2 == 1 {
