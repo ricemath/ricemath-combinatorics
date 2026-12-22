@@ -1,0 +1,21 @@
+name: wheels
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  platform-wheels:
+    uses: ricemath/ricemath-beams/.github/workflows/platform-wheels.yml@6cf2475ec82d46cb8d273a26d73ce2a2e5d3d3cb
+    with:
+      python-package: ricemath_combinatorics
+      c-library-package: ricemath-combinatorics-capi
+      replay-package: ricemath-combinatorics-capi
+      replay-results-variable: RICEMATH_COMBINATORICS_REPLAY_RESULTS
+      library-stem: ricemath_combinatorics_capi
+
+  # No upload exists yet: the owner adds the publish job (environment pypi) with the first publish.
