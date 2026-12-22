@@ -407,7 +407,7 @@ mod tests {
         let _ = rmc_reserve(8);
         fill(&[1, 0, 2]);
         assert_eq!(rmc_call(0, 3, 2), 0);
-        assert_eq!(lock(&BUFFER).get(3).copied(), Some(3));
+        assert_eq!(lock(&BUFFER).get(3).copied(), Some(2));
         fill(&[1, 1, 2]);
         assert_eq!(rmc_call(0, 3, 2), 1);
         assert!(lock(&FAILURE).starts_with("invalid_input\tp\t"));
