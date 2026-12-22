@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Add `partition::{set_partition_rank, set_partition_unrank, next_set_partition, next_integer_partition}`.
+  Check growth strings, active parts and buffer lengths before writes.
+
 - Add the `combination` and `gray` modules: subset rank, unrank, next, and the Gray code.
 
 - Add `arithmetic::{inverse, compose, inversions, is_even, cycle_type, order}`.
