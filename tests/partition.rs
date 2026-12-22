@@ -111,7 +111,13 @@ fn integer_successors_preserve_sum_and_descend() {
 
 #[test]
 fn bad_growth_and_ranks_name_the_argument() {
-    for mut growth in [vec![1], vec![0, 2], vec![0, 1, 3], vec![0, usize::MAX], vec![0; 26]] {
+    for mut growth in [
+        vec![1],
+        vec![0, 2],
+        vec![0, 1, 3],
+        vec![0, usize::MAX],
+        vec![0; 26],
+    ] {
         assert!(matches!(
             set_partition_rank(&growth),
             Err(Error::InvalidInput { name: "growth", .. })
@@ -156,7 +162,11 @@ fn integer_input_rules_and_short_buffers_leave_inputs_unchanged() {
     ));
     assert!(matches!(
         next_integer_partition(&mut parts, 1),
-        Err(Error::Length { name: "parts", expected: 2, found: 1 })
+        Err(Error::Length {
+            name: "parts",
+            expected: 2,
+            found: 1
+        })
     ));
     assert_eq!(parts, [3]);
     let mut parts = [usize::MAX, 9];

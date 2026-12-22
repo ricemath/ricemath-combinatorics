@@ -22,6 +22,7 @@ assert_eq!(items, [1, 2, 1]);
 - `arithmetic::{inverse, compose, inversions, is_even, cycle_type, order}`
 - `combination::{combination_rank, combination_unrank, next_combination}`
 - `gray::{gray_encode, gray_decode}`
+- `partition::{set_partition_rank, set_partition_unrank, next_set_partition, next_integer_partition}`
 
 ## Limits
 
