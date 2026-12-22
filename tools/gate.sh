@@ -35,13 +35,35 @@ elif have gcc; then
   if have clang-tidy; then clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet $C_FILES -- -std=c99 $C_INC; fi
   if have cppcheck; then cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet $C_INC $C_FILES; fi
 fi
+step "C header is generated, smoke test and documented example"
+python3 -I tools/gen_capi.py --check
+cargo build --offline --locked $J --release --manifest-path capi/Cargo.toml
+gcc -std=c99 -Wall -Wextra -Wpedantic -Werror -I capi/include capi/tests/smoke.c target/release/lib*_capi.a -ldl -lpthread -lm -o target/release/c-smoke
+target/release/c-smoke
+gcc -std=c99 -Wall -Wextra -Wpedantic -Werror -I capi/include capi/tests/example.c target/release/lib*_capi.a -ldl -lpthread -lm -o target/release/c-example
+target/release/c-example > target/release/c-example.out
+python3 -I tools/gen_capi.py --check-doc target/release/c-example.out
 step "JavaScript lint v1"
 JS_FILES=$(find wasm js tools \( -name '*.js' -o -name '*.mjs' \) 2>/dev/null | sort || true)
 if [ -z "$JS_FILES" ]; then echo "SKIPPED: no JavaScript files"; fi
 for f in $JS_FILES; do if have node; then node --check "$f"; fi; done
 if [ -n "$(find wasm/js -name '*.js' 2>/dev/null || true)" ] && have tsc; then tsc -p tools/lint/tsconfig.lint.json; fi
+step "WebAssembly package: build the module, check the types, replay the fixtures under Node"
+if rustup target list --installed 2>/dev/null | grep -qx wasm32-unknown-unknown; then
+  cargo build --offline --locked $J --release --target wasm32-unknown-unknown -p ricemath-combinatorics-wasm
+  cp target/wasm32-unknown-unknown/release/ricemath_combinatorics_wasm.wasm wasm/js/combinatorics.wasm
+  if have tsc; then tsc -p tools/lint/tsconfig.lint.json; fi
+  if have node; then node wasm/tests/replay.mjs; fi
+else
+  echo "SKIPPED: rust target wasm32-unknown-unknown is not installed on this host"
+fi
 step "Python lint v1"
 if have ruff; then ruff check --config tools/lint/ruff-baseline.toml $(find tools tests -name '*.py' | sort); fi
+step "Python package: bundle the C library and test the wheel offline"
+PYTHON_WHEEL=$(python3 -I python/build_backend.py target/python-dist)
+python3 -I python/tests/run.py "target/python-dist/$PYTHON_WHEEL"
+if have ruff; then ruff check --config tools/lint/ruff.toml python; fi
+if have mypy; then mypy --strict python/pyrmathcombinatorics; fi
 step "shell lint v1"
 for f in $(find tools -name '*.sh' | sort); do bash -n "$f"; done
 

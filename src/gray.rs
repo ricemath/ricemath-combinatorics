@@ -1,0 +1,32 @@
+//! The binary reflected Gray code: two neighbours differ in one bit.
+
+/// The Gray code of `value`: `value ^ (value >> 1)`.
+///
+/// # Examples
+/// ```
+/// use ricemath_combinatorics::gray::gray_encode;
+/// assert_eq!(gray_encode(3), 2);
+/// ```
+#[must_use]
+pub const fn gray_encode(value: u64) -> u64 {
+    value ^ (value >> 1)
+}
+
+/// The number whose Gray code is `code`. It is the inverse of [`gray_encode`].
+///
+/// # Examples
+/// ```
+/// use ricemath_combinatorics::gray::{gray_decode, gray_encode};
+/// assert_eq!(gray_decode(2), 3);
+/// assert_eq!(gray_decode(gray_encode(1000)), 1000);
+/// ```
+#[must_use]
+pub const fn gray_decode(code: u64) -> u64 {
+    let mut value = code;
+    let mut shift = 1;
+    while shift < 64 {
+        value ^= value >> shift;
+        shift <<= 1;
+    }
+    value
+}

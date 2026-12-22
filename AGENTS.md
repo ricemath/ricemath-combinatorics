@@ -31,6 +31,8 @@ Read `PLAN.md` first.
    its count in `tools/lint/baseline.txt`. Do not weaken the lint tables.
 2. Each public function has a doc comment with its rule, its errors and a tested example.
 3. No `unsafe`, no panic, no allocation in `src/`.
-4. `tools/gate.sh` must end with `GATE GREEN`. It needs no network.
-5. Do not publish, push or tag. Each language is a directory of this repository.
-6. Write documents in short, simple sentences (ASD-STE100).
+   In `capi/`, use `unsafe` only at the C boundary. Each use needs a `// SAFETY:` comment.
+4. `wasm/` uses no `unsafe` and no `wasm-bindgen`. The module owns its buffer and each JavaScript call gives it back.
+5. `tools/gate.sh` must end with `GATE GREEN`. It needs no network.
+6. Do not publish, push or tag. Each language is a directory of this repository.
+7. Write documents in short, simple sentences (ASD-STE100).
