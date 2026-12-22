@@ -1,4 +1,4 @@
-"""Build a platform wheel offline with the standard library and Cargo.
+"""Pack the local C library in a platform wheel with the standard library.
 
 Run from the repository: python3 python/build_backend.py target/python-dist
 The PEP 517 frontend can also call build_wheel with no build dependencies.
@@ -9,8 +9,6 @@ import csv
 import hashlib
 import io
 import re
-import shutil
-import subprocess
 import sys
 import sysconfig
 import zipfile
@@ -25,30 +23,8 @@ def build_wheel(
     config_settings: dict[str, object] | None = None,
     metadata_directory: str | None = None,
 ) -> str:
-    """Build the C library and put it in a Python 3 platform wheel."""
+    """Put the release C library in a Python 3 platform wheel."""
     del config_settings, metadata_directory
-    cargo = shutil.which("cargo")
-    if cargo is None:
-        msg = "Cargo is required to build the C library"
-        raise RuntimeError(msg)
-    subprocess.run(
-        [
-            "cargo",
-            "build",
-            "--offline",
-            "--locked",
-            "-j",
-            "2",
-            "--release",
-            "--target-dir",
-            "target",
-            "-p",
-            "ricemath-combinatorics-capi",
-        ],
-        executable=cargo,
-        cwd=ROOT,
-        check=True,
-    )
     version = re.search(r'^version = "([^"]+)"', (ROOT / "Cargo.toml").read_text(), re.MULTILINE)
     if version is None:
         msg = "Cargo.toml has no version"

@@ -37,6 +37,12 @@ See [the C API guide](docs/c-api.md) for types, build steps and an example.
 `wasm/` builds all 24 functions to WebAssembly, without `wasm-bindgen`. The package `@ricemath/combinatorics`
 in `wasm/js/` has an ES module and types. See [its guide](wasm/js/README.md). It is not published.
 
+## Python
+
+`python/` holds `pyrmathcombinatorics` for Python 3.10 or later. It wraps all 24 functions
+with `ctypes`, types, structured errors and iterators. Each wheel includes the C library.
+See [the Python guide](python/README.md). It is not published.
+
 ## Limits
 
 Counting numbers (Bell, Stirling, Catalan, binomial tables) are in `ricemath-sequences`. Permutation groups, Young tableaux and random objects are out.

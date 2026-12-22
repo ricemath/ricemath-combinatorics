@@ -118,13 +118,14 @@ class PackageTests(unittest.TestCase):
                 try:
                     function(*args)
                 except rc.CombinatoricsError as error:
-                    assert error.kind == kind
-                    assert error.name == name
-                    assert error.reason
-                    assert isinstance(error, OverflowError if kind == "overflow" else ValueError)
+                    caught = error
                 else:
                     message = "expected a structured error"
                     raise AssertionError(message)
+                assert caught.kind == kind
+                assert caught.name == name
+                assert caught.reason
+                assert isinstance(caught, OverflowError if kind == "overflow" else ValueError)
 
     def test_threads(self) -> None:
         """Four threads replay the full fixture set with independent buffers."""

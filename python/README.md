@@ -10,6 +10,7 @@ Build from the full repository checkout. Rust and Cargo must be installed.
 The build uses the local workspace and needs no network.
 
 ```sh
+cargo build --offline --locked --release -p ricemath-combinatorics-capi
 python3 python/build_backend.py target/python-dist
 python3 -m pip install --no-index target/python-dist/*.whl
 ```

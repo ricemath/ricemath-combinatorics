@@ -59,6 +59,11 @@ else
 fi
 step "Python lint v1"
 if have ruff; then ruff check --config tools/lint/ruff-baseline.toml $(find tools tests -name '*.py' | sort); fi
+step "Python package: bundle the C library and test the wheel offline"
+PYTHON_WHEEL=$(python3 -I python/build_backend.py target/python-dist)
+python3 -I python/tests/run.py "target/python-dist/$PYTHON_WHEEL"
+if have ruff; then ruff check --config tools/lint/ruff.toml python; fi
+if have mypy; then mypy --strict python/pyrmathcombinatorics; fi
 step "shell lint v1"
 for f in $(find tools -name '*.sh' | sort); do bash -n "$f"; done
 
