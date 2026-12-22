@@ -6,10 +6,10 @@
 //! `unsafe` is only used at the C boundary, each time with a `// SAFETY:` comment.
 
 use core::fmt::Write as _;
-use core::slice;
-use ricemath_combinatorics as rc;
-use rc::Error;
 use core::panic::AssertUnwindSafe;
+use core::slice;
+use rc::Error;
+use ricemath_combinatorics as rc;
 use std::panic::catch_unwind;
 
 /// Status: success.
@@ -208,10 +208,7 @@ fn strictly_below(n: usize, items: &[usize]) -> Res {
     if items.iter().all(|&x| x < n) && items.windows(2).all(|w| matches!(w, [a, b] if a < b)) {
         Ok(())
     } else {
-        Err(bad(
-            "items",
-            "must rise strictly with every item below n",
-        ))
+        Err(bad("items", "must rise strictly with every item below n"))
     }
 }
 
