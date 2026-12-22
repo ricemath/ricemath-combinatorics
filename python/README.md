@@ -86,12 +86,11 @@ functions, `n` or `k` gives the output length. `permutation_rank` and
 | `next_permutation(items)` | Next lexicographic permutation |
 | `next_combination(n, items)` | Next increasing subset |
 | `next_set_partition(growth)` | Next restricted growth string |
-| `next_integer_partition(parts, len=None)` | Next descending integer partition |
+| `next_integer_partition(parts)` | Next descending integer partition |
 | `next_necklace(k, items)` | Next necklace over k symbols |
 
 Each `next_` function returns a new list, or `None` at the end. For integer
-partitions, `len` selects the active prefix; it defaults to the full input.
-The package supplies the spare capacity. Inputs must be positive and descending.
+partitions, the full input is active. The package supplies the spare capacity. Inputs must be positive and descending.
 An empty partition is permitted and has no successor.
 
 The iterators `permutations(items)`, `combinations(n, items)`,
