@@ -78,7 +78,8 @@ def render() -> str:
     """Build the header text."""
     text = SOURCE.read_text(encoding="utf-8")
     pattern = re.compile(
-        r'((?:^///[^\n]*\n)+)#\[unsafe\(no_mangle\)\]\npub unsafe extern "C" fn (rm_combinatorics_\w+)\((.*?)\) -> i32 \{',
+        r'((?:^///[^\n]*\n)+)#\[unsafe\(no_mangle\)\]\n'
+        r'pub unsafe extern "C" fn (rm_combinatorics_\w+)\((.*?)\) -> i32 \{',
         re.MULTILINE | re.DOTALL,
     )
     out = [PREAMBLE]
@@ -91,8 +92,8 @@ def render() -> str:
             if body:
                 lines.append(body)
         params = []
-        for arg in args.split(","):
-            arg = arg.strip()
+        for raw_arg in args.split(","):
+            arg = raw_arg.strip()
             if arg:
                 pname, ptype = arg.split(":", 1)
                 params.append(f"{ctype(ptype)} {pname.strip()}")
