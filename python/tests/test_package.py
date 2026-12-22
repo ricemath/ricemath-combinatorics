@@ -38,6 +38,15 @@ class PackageTests(unittest.TestCase):
         assert found == 24
         assert doctest.testmod(rc, verbose=False).failed == 0
 
+    def test_exports(self) -> None:
+        """Public exports include the Rust API and compatibility aliases."""
+        assert rc.permutation_rank is rc.rank
+        assert rc.permutation_unrank is rc.unrank
+        for name in ("inverse", "inversions", "cycle_type", "order", "bracelet_count"):
+            assert name in rc.__all__
+        for name in rc.__all__:
+            assert callable(getattr(rc, name)), name
+
     def test_fixtures(self) -> None:
         """Replay every generated row, including inverse operations and walks."""
         checked = 0
@@ -105,7 +114,7 @@ class PackageTests(unittest.TestCase):
 
     def test_errors(self) -> None:
         """Rejected Rust inputs retain the error kind, name and reason."""
-        for function, args, kind, name in [
+        for function, args, kind, name in (
             (rc.rank, ([0, 0, 1],), "invalid_input", "permutation"),
             (rc.combination_rank, (3, [2, 1]), "invalid_input", "items"),
             (rc.set_partition_rank, ([0, 2],), "invalid_input", "growth"),
@@ -114,7 +123,7 @@ class PackageTests(unittest.TestCase):
             (rc.gray_encode, (-1,), "invalid_input", "value"),
             (rc.gray_encode, (1 << 64,), "invalid_input", "value"),
             (rc.rank, ([1.5],), "invalid_input", "permutation"),
-        ]:
+        ):
             with self.subTest(name=name, kind=kind):
                 try:
                     function(*args)
