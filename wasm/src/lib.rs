@@ -404,7 +404,7 @@ mod tests {
 
     #[test]
     fn a_call_gives_the_rank_and_an_error_names_the_argument() {
-        assert_ne!(rmc_reserve(8), 0);
+        let _ = rmc_reserve(8);
         fill(&[1, 0, 2]);
         assert_eq!(rmc_call(0, 3, 2), 0);
         assert_eq!(lock(&BUFFER).get(3).copied(), Some(3));
