@@ -30,132 +30,185 @@ typedef struct rm_combinatorics_detail {
     char reason[96];   /* the reason, zero ended */
 } rm_combinatorics_detail;
 
-/* Status: success.
- * const RM_OK: i32 = 0;
- * Status: an input breaks a rule.
- * const RM_INVALID_INPUT: i32 = 1;
- * Status: a buffer is too short or has the wrong length.
- * const RM_LENGTH: i32 = 2;
- * Status: the result does not fit.
- * const RM_OVERFLOW: i32 = 3;
- * Status: a pointer is null.
- * const RM_NULL_POINTER: i32 = 4;
- * Status: an internal error.
- * const RM_INTERNAL: i32 = 5;
- * A 128-bit unsigned integer as two 64-bit parts.
- * epr(C)]
- * erive(Debug, Clone, Copy, PartialEq, Eq)]
- * struct U128 {
- * /// The low 64 bits.
- * pub lo: u64,
- * /// The high 64 bits.
- * pub hi: u64,
- * l U128 {
- * const fn get(self) -> u128 {
- * ((self.hi as u128) << 64) | self.lo as u128
- * }
- * fn new(v: u128) -> Self {
- * Self {
- * lo: u64::try_from(v & u128::from(u64::MAX)).unwrap_or(0),
- * hi: u64::try_from(v >> 64).unwrap_or(0),
- * }
- * }
- * The detail of an error: the kind, the argument name and the reason, as C strings.
- * epr(C)]
- * erive(Debug, Clone, Copy, PartialEq, Eq)]
- * struct Detail {
- * /// The status kind.
- * pub kind: i32,
- * /// The argument name, ends with a zero byte.
- * pub name: [u8; 32],
- * /// The reason, ends with a zero byte.
- * pub reason: [u8; 96],
- * uct Fill<'a> {
- * buf: &'a mut [u8],
- * at: usize,
- * l core::fmt::Write for Fill<'_> {
- * fn write_str(&mut self, s: &str) -> core::fmt::Result {
- * for &b in s.as_bytes() {
- * if self.at + 1 < self.buf.len() {
- * if let Some(slot) = self.buf.get_mut(self.at) {
- * *slot = b;
- * }
- * self.at += 1;
- * }
- * }
- * Ok(())
- * }
- * m Fail {
- * Lib(Error),
- * Null(&'static str),
- * Bad(&'static str, &'static str),
- * Internal,
- * l From<Error> for Fail {
- * fn from(e: Error) -> Self {
- * Self::Lib(e)
- * }
- * e Res = Result<(), Fail>;
- * describe(f: &Fail) -> Detail {
- * let mut d = Detail {
- * kind: RM_INTERNAL,
- * name: [0; 32],
- * reason: [0; 96],
- * };
- * let mut name = Fill {
- * buf: &mut d.name,
- * at: 0,
- * };
- * let mut reason = Fill {
- * buf: &mut d.reason,
- * at: 0,
- * };
- * let kind = match f {
- * Fail::Lib(Error::InvalidInput { name: n, reason: r }) | Fail::Bad(n, r) => {
- * let _ = name.write_str(n);
- * let _ = reason.write_str(r);
- * RM_INVALID_INPUT
- * }
- * Fail::Lib(Error::Length {
- * name: n,
- * expected,
- * found,
- * }) => {
- * let _ = name.write_str(n);
- * let _ = write!(reason, "length {found}, expected {expected}");
- * RM_LENGTH
- * }
- * Fail::Lib(Error::Overflow { function }) => {
- * let _ = name.write_str(function);
- * let _ = reason.write_str("the value does not fit");
- * RM_OVERFLOW
- * }
- * Fail::Null(n) => {
- * let _ = name.write_str(n);
- * let _ = reason.write_str("must not be null");
- * RM_NULL_POINTER
- * }
- * Fail::Lib(_) | Fail::Internal => {
- * let _ = reason.write_str("internal error");
- * RM_INTERNAL
- * }
- * };
- * d.kind = kind;
- * d
- * Runs `f`, turns a failure or a panic into a status and fills the detail.
- * run(detail: *mut Detail, f: impl FnOnce() -> Res) -> i32 {
- * let result = catch_unwind(AssertUnwindSafe(f)).unwrap_or(Err(Fail::Internal));
- * match result {
- * Ok(()) => RM_OK,
- * Err(fail) => {
- * let d = describe(&fail);
- * // SAFETY: the caller gives null or a valid, writable detail struct.
- * if let Some(slot) = unsafe { detail.as_mut() } {
- * *slot = d;
- * }
- * d.kind
- * }
- * }
- * A read slice: null is allowed only with length 0. */
+/* The rank of a permutation of `0..p_len`. */
+int32_t rm_combinatorics_permutation_rank(
+    const size_t* p,
+    size_t p_len,
+    rm_combinatorics_u128* out,
+    rm_combinatorics_detail* detail);
+
+/* The permutation of `0..out_len` with the given rank. */
+int32_t rm_combinatorics_permutation_unrank(
+    rm_combinatorics_u128 rank,
+    size_t* out,
+    size_t out_len,
+    rm_combinatorics_detail* detail);
+
+/* The next permutation of the items in lexicographic order. `has_next` is 0 at the last one. */
+int32_t rm_combinatorics_next_permutation(
+    uint64_t* items,
+    size_t items_len,
+    int32_t* has_next,
+    rm_combinatorics_detail* detail);
+
+/* The inverse of a permutation. `out_len` must be at least `p_len`. */
+int32_t rm_combinatorics_inverse(
+    const size_t* p,
+    size_t p_len,
+    size_t* out,
+    size_t out_len,
+    rm_combinatorics_detail* detail);
+
+/* The product `out[i] = p[q[i]]`. `out_len` must be at least `p_len`. */
+int32_t rm_combinatorics_compose(
+    const size_t* p,
+    size_t p_len,
+    const size_t* q,
+    size_t q_len,
+    size_t* out,
+    size_t out_len,
+    rm_combinatorics_detail* detail);
+
+/* The number of inversions of a permutation. */
+int32_t rm_combinatorics_inversions(
+    const size_t* p,
+    size_t p_len,
+    uint64_t* out,
+    rm_combinatorics_detail* detail);
+
+/* Whether a permutation is even: 1 for even, 0 for odd. */
+int32_t rm_combinatorics_is_even(
+    const size_t* p,
+    size_t p_len,
+    int32_t* out,
+    rm_combinatorics_detail* detail);
+
+/* The cycle lengths, largest first, in `out`. `count` gets the number of cycles. */
+int32_t rm_combinatorics_cycle_type(
+    const size_t* p,
+    size_t p_len,
+    size_t* out,
+    size_t out_len,
+    size_t* count,
+    rm_combinatorics_detail* detail);
+
+/* The order of a permutation. */
+int32_t rm_combinatorics_order(
+    const size_t* p,
+    size_t p_len,
+    rm_combinatorics_u128* out,
+    rm_combinatorics_detail* detail);
+
+/* The rank of a k-subset of `0..n`. */
+int32_t rm_combinatorics_combination_rank(
+    size_t n,
+    const size_t* items,
+    size_t items_len,
+    rm_combinatorics_u128* out,
+    rm_combinatorics_detail* detail);
+
+/* The k-subset of `0..n` with the given rank, with k = `out_len`. */
+int32_t rm_combinatorics_combination_unrank(
+    size_t n,
+    rm_combinatorics_u128 rank,
+    size_t* out,
+    size_t out_len,
+    rm_combinatorics_detail* detail);
+
+/* The next k-subset in lexicographic order. `has_next` is 0 at the last one. */
+int32_t rm_combinatorics_next_combination(
+    size_t n,
+    size_t* items,
+    size_t items_len,
+    int32_t* has_next,
+    rm_combinatorics_detail* detail);
+
+/* The binary Gray code of a value. */
+int32_t rm_combinatorics_gray_encode(
+    uint64_t value,
+    uint64_t* out,
+    rm_combinatorics_detail* detail);
+
+/* The value of a binary Gray code. */
+int32_t rm_combinatorics_gray_decode(
+    uint64_t code,
+    uint64_t* out,
+    rm_combinatorics_detail* detail);
+
+/* The rank of a set partition, given as a restricted growth string of at most 25 items. */
+int32_t rm_combinatorics_set_partition_rank(
+    const size_t* growth,
+    size_t growth_len,
+    rm_combinatorics_u128* out,
+    rm_combinatorics_detail* detail);
+
+/* The set partition of `out_len` items with the given rank, as a growth string. */
+int32_t rm_combinatorics_set_partition_unrank(
+    rm_combinatorics_u128 rank,
+    size_t* out,
+    size_t out_len,
+    rm_combinatorics_detail* detail);
+
+/* The next growth string. `has_next` is 0 at the last one. */
+int32_t rm_combinatorics_next_set_partition(
+    size_t* growth,
+    size_t growth_len,
+    int32_t* has_next,
+    rm_combinatorics_detail* detail);
+
+/* The next integer partition. `has_next` is 0 at the last one. `new_len` gets the new
+ * number of parts when `has_next` is 1. */
+int32_t rm_combinatorics_next_integer_partition(
+    size_t* parts,
+    size_t parts_len,
+    size_t len,
+    size_t* new_len,
+    int32_t* has_next,
+    rm_combinatorics_detail* detail);
+
+/* The start of the least rotation of the items. */
+int32_t rm_combinatorics_least_rotation(
+    const uint64_t* items,
+    size_t items_len,
+    size_t* out,
+    rm_combinatorics_detail* detail);
+
+/* The next necklace over k symbols. `has_next` is 0 at the last one. */
+int32_t rm_combinatorics_next_necklace(
+    size_t k,
+    size_t* items,
+    size_t items_len,
+    int32_t* has_next,
+    rm_combinatorics_detail* detail);
+
+/* The number of necklaces of length n over k symbols. */
+int32_t rm_combinatorics_necklace_count(
+    size_t n,
+    size_t k,
+    rm_combinatorics_u128* out,
+    rm_combinatorics_detail* detail);
+
+/* The number of bracelets of length n over k symbols. */
+int32_t rm_combinatorics_bracelet_count(
+    size_t n,
+    size_t k,
+    rm_combinatorics_u128* out,
+    rm_combinatorics_detail* detail);
+
+/* The Pruefer code of a tree with n vertices. `edges` has 2 (n - 1) items.
+ * `work_len` must be at least n and `out_len` at least n - 2. */
+int32_t rm_combinatorics_prufer_encode(
+    size_t n,
+    const size_t* edges,
+    size_t edges_len,
+    size_t* work,
+    size_t work_len,
+    size_t* out,
+    size_t out_len,
+    rm_combinatorics_detail* detail);
+
+/* The edges of the tree of a Pruefer code. The tree has `code_len + 2` vertices.
+ * `work_len` must be at least `code_len + 2` and `out_len` at least `2 (code_len + 1)`. */
 int32_t rm_combinatorics_prufer_decode(
     const size_t* code,
     size_t code_len,

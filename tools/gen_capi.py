@@ -78,7 +78,7 @@ def render() -> str:
     """Build the header text."""
     text = SOURCE.read_text(encoding="utf-8")
     pattern = re.compile(
-        r'((?:^///.*\n)+)#\[unsafe\(no_mangle\)\]\npub unsafe extern "C" fn (rm_combinatorics_\w+)\((.*?)\) -> i32 \{',
+        r'((?:^///[^\n]*\n)+)#\[unsafe\(no_mangle\)\]\npub unsafe extern "C" fn (rm_combinatorics_\w+)\((.*?)\) -> i32 \{',
         re.MULTILINE | re.DOTALL,
     )
     out = [PREAMBLE]
