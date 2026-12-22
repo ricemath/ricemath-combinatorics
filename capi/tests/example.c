@@ -4,7 +4,7 @@
 #include "ricemath_combinatorics.h"
 
 int main(void) {
-    size_t perm[4] = {2, 0, 3, 1};
+    const size_t perm[4] = {2, 0, 3, 1};
     size_t inv[4] = {0, 0, 0, 0};
     rm_combinatorics_u128 rank = {0, 0};
     rm_combinatorics_u128 count = {0, 0};

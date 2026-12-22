@@ -27,6 +27,11 @@ assert_eq!(items, [1, 2, 1]);
 - `necklace::{least_rotation, next_necklace, necklace_count, bracelet_count}`
 - `tree::{prufer_encode, prufer_decode}`
 
+## C library
+
+`capi/` exports all 24 functions with caller-owned buffers and status codes.
+See [the C API guide](docs/c-api.md) for types, build steps and an example.
+
 ## Limits
 
 Counting numbers (Bell, Stirling, Catalan, binomial tables) are in `ricemath-sequences`. Permutation groups, Young tableaux and random objects are out.

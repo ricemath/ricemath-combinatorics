@@ -17,7 +17,7 @@ static void check(int condition, const char *expression, int line) {
 
 static void permutations(void) {
     rm_combinatorics_u128 big = {0, 0};
-    size_t p[4] = {2, 0, 3, 1};
+    const size_t p[4] = {2, 0, 3, 1};
     size_t out[4] = {0};
     int32_t flag = 0;
 
@@ -34,8 +34,8 @@ static void permutations(void) {
 
 static void arithmetic(void) {
     rm_combinatorics_u128 big = {0, 0};
-    size_t p[4] = {2, 0, 3, 1};
-    size_t q[4] = {1, 0, 2, 3};
+    const size_t p[4] = {2, 0, 3, 1};
+    const size_t q[4] = {1, 0, 2, 3};
     size_t out[8] = {0};
     size_t count = 0;
     uint64_t u = 0;
@@ -57,11 +57,11 @@ static void arithmetic(void) {
 
 static void combinations_and_gray(void) {
     rm_combinatorics_u128 big = {0, 0};
-    size_t out[2] = {0};
     uint64_t u = 0;
     int32_t flag = 0;
 
     {
+        size_t out[2] = {0};
         size_t items[2] = {2, 3};
         OK(rm_combinatorics_combination_rank(4, items, 2, &big, NULL));
         CHECK(big.lo == 5);
@@ -80,11 +80,11 @@ static void combinations_and_gray(void) {
 
 static void partitions(void) {
     rm_combinatorics_u128 big = {0, 0};
-    size_t out[4] = {0};
     size_t at = 0;
     int32_t flag = 0;
 
     {
+        size_t out[4] = {0};
         size_t g[4] = {0, 1, 0, 2};
         OK(rm_combinatorics_set_partition_rank(g, 4, &big, NULL));
         OK(rm_combinatorics_set_partition_unrank(big, out, 4, NULL));
@@ -106,7 +106,7 @@ static void necklaces_and_trees(void) {
     int32_t flag = 0;
 
     {
-        uint64_t word[3] = {1, 0, 1};
+        const uint64_t word[3] = {1, 0, 1};
         OK(rm_combinatorics_least_rotation(word, 3, &at, NULL));
         CHECK(at == 1);
     }
@@ -120,7 +120,7 @@ static void necklaces_and_trees(void) {
     OK(rm_combinatorics_bracelet_count(4, 2, &big, NULL));
     CHECK(big.lo == 6);
     {
-        size_t edges[6] = {0, 1, 1, 2, 1, 3};
+        const size_t edges[6] = {0, 1, 1, 2, 1, 3};
         size_t code[2] = {0, 0};
         size_t back[6] = {0};
         OK(rm_combinatorics_prufer_encode(4, edges, 6, work, 4, code, 2, NULL));
@@ -133,8 +133,7 @@ static void necklaces_and_trees(void) {
 static void errors(void) {
     rm_combinatorics_u128 big = {0, 0};
     rm_combinatorics_detail d;
-    size_t p[4] = {2, 0, 3, 1};
-    size_t out[4] = {0};
+    const size_t p[4] = {2, 0, 3, 1};
     uint64_t u = 0;
     int32_t st;
 
@@ -144,7 +143,8 @@ static void errors(void) {
     CHECK(st == RM_COMBINATORICS_NULL_POINTER && d.kind == st && strcmp(d.name, "p") == 0);
     u = 77;
     {
-        size_t bad[3] = {0, 0, 1};
+        size_t out[4] = {0};
+        const size_t bad[3] = {0, 0, 1};
         st = rm_combinatorics_inversions(bad, 3, &u, &d);
         CHECK(st == RM_COMBINATORICS_INVALID_INPUT && u == 77 && strcmp(d.name, "p") == 0);
         st = rm_combinatorics_inverse(p, 4, out, 2, &d);

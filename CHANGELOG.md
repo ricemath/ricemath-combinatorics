@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Add the C library in `capi/` with all 24 exports and a generated header.
+  Check fixtures, errors, four threads, a C99 smoke test and the documented example.
+
 - Add `necklace::{least_rotation, next_necklace, necklace_count, bracelet_count}`.
   Use linear rotation search and exact Burnside counts.
 - Add `tree::{prufer_encode, prufer_decode}`.

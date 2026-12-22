@@ -56,15 +56,15 @@ plus the largest earlier label. Set partitions support at most 25 items.
 | `order` | permutation `p` | 128-bit least positive power that gives the identity |
 | `combination_rank` | n and a subset `items` | 128-bit lexicographic rank |
 | `combination_unrank` | n, 128-bit `rank`; `out_len` is subset size | `out`: the subset of that rank |
-| `next_combination` | n and mutable subset `items` | Next subset; `has_next` is zero at the last subset |
+| `next_combination` | n and mutable subset `items` | Next subset; `has_next` is zero at the last subset, which resets to the first |
 | `gray_encode` | `uint64_t value` | `out = value XOR (value >> 1)` |
 | `gray_decode` | `uint64_t code` | Original binary value in `out` |
 | `set_partition_rank` | restricted growth string `growth` | 128-bit lexicographic rank |
 | `set_partition_unrank` | 128-bit `rank`; `out_len` is set size | Restricted growth string in `out` |
-| `next_set_partition` | mutable restricted growth string | Next string; `has_next` is zero at the last string |
+| `next_set_partition` | mutable restricted growth string | Next string; `has_next` is zero at the last string, which resets to all zeros |
 | `next_integer_partition` | descending positive `parts`; `len` active entries; `parts_len` is capacity | Next descending partition; `has_next` indicates success and `new_len` gives its active size. At the last partition `new_len` stays unchanged. |
 | `least_rotation` | `uint64_t items` | Start index of the least lexicographic rotation; zero for empty input |
-| `next_necklace` | positive alphabet size k; mutable least-rotation word `items` with labels below k | Next necklace; `has_next` is zero at the last word |
+| `next_necklace` | positive alphabet size k; mutable least-rotation word `items` with labels below k | Next necklace; `has_next` is zero at the last word, which resets to all zeros |
 | `necklace_count` | length n and positive alphabet size k | 128-bit count up to rotation |
 | `bracelet_count` | length n and positive alphabet size k | 128-bit count up to rotation and reflection |
 | `prufer_encode` | n at least 2; `edges` has 2(n - 1) labels as endpoint pairs; `work_len` at least n; `out_len` at least n - 2 | Tree code in `out`; labels are below n |
@@ -100,7 +100,7 @@ The gate builds this example, runs it, and compares its output with this page.
 #include "ricemath_combinatorics.h"
 
 int main(void) {
-    size_t perm[4] = {2, 0, 3, 1};
+    const size_t perm[4] = {2, 0, 3, 1};
     size_t inv[4] = {0, 0, 0, 0};
     rm_combinatorics_u128 rank = {0, 0};
     rm_combinatorics_u128 count = {0, 0};
