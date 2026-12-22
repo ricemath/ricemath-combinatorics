@@ -20,6 +20,8 @@ assert_eq!(items, [1, 2, 1]);
 
 - `permutation::{rank, unrank, next_permutation}`
 - `arithmetic::{inverse, compose, inversions, is_even, cycle_type, order}`
+- `combination::{combination_rank, combination_unrank, next_combination}`
+- `gray::{gray_encode, gray_decode}`
 
 ## Limits
 
