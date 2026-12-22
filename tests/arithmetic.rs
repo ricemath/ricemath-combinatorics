@@ -3,8 +3,10 @@
 #[cfg(test)]
 mod common;
 
-use ricemath_combinatorics::arithmetic::{compose, cycle_type, inverse, inversions, is_even, order};
 use ricemath_combinatorics::Error;
+use ricemath_combinatorics::arithmetic::{
+    compose, cycle_type, inverse, inversions, is_even, order,
+};
 
 #[test]
 fn replay_arithmetic_fixtures() {
@@ -87,13 +89,19 @@ fn invalid_inputs_name_arguments_and_preserve_output() {
     for n in 1_u32..=4 {
         let choices = n as usize + 2;
         for mut code in 0..choices.pow(n) {
-            let p: Vec<usize> = (0..n).map(|_| {
-                let value = code % choices;
-                code /= choices;
-                if value == choices - 1 { usize::MAX } else { value }
-            }).collect();
-            let valid = p.iter().all(|&v| v < p.len())
-                && (0..p.len()).all(|i| !p[..i].contains(&p[i]));
+            let p: Vec<usize> = (0..n)
+                .map(|_| {
+                    let value = code % choices;
+                    code /= choices;
+                    if value == choices - 1 {
+                        usize::MAX
+                    } else {
+                        value
+                    }
+                })
+                .collect();
+            let valid =
+                p.iter().all(|&v| v < p.len()) && (0..p.len()).all(|i| !p[..i].contains(&p[i]));
             let mut out = vec![usize::MAX; p.len()];
             let identity: Vec<_> = (0..p.len()).collect();
             if valid {

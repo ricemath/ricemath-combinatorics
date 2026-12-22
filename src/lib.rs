@@ -4,7 +4,10 @@
 #![no_std]
 #![forbid(unsafe_code)]
 
+pub mod arithmetic;
 mod error;
 pub mod permutation;
 
 pub use error::Error;
+
+pub use arithmetic::{compose, cycle_type, inverse, inversions, is_even, order};

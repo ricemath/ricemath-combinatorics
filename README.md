@@ -19,6 +19,7 @@ assert_eq!(items, [1, 2, 1]);
 ## Functions
 
 - `permutation::{rank, unrank, next_permutation}`
+- `arithmetic::{inverse, compose, inversions, is_even, cycle_type, order}`
 
 ## Limits
 
