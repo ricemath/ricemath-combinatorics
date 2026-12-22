@@ -1,0 +1,29 @@
+# ricemath-combinatorics
+
+Combinatorial objects for Rust: rank, unrank and next for permutations, subsets and set partitions, Gray codes, integer partitions, necklaces and Pruefer codes. no_std, no allocation, exact integers.
+
+## Status
+
+Started. Nothing is published. `PLAN.md` lists the functions that follow.
+
+## Example
+
+```rust
+use ricemath_combinatorics::permutation::{next_permutation, rank};
+assert_eq!(rank(&[2, 0, 1]), Ok(4));
+let mut items = [1, 1, 2];
+assert!(next_permutation(&mut items));
+assert_eq!(items, [1, 2, 1]);
+```
+
+## Functions
+
+- `permutation::{rank, unrank, next_permutation}`
+
+## Limits
+
+Counting numbers (Bell, Stirling, Catalan, binomial tables) are in `ricemath-sequences`. Permutation groups, Young tableaux and random objects are out.
+
+## Licence
+
+MIT OR Apache-2.0. See `PROVENANCE.md` for the sources.
