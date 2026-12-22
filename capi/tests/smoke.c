@@ -1,31 +1,25 @@
-/* Smoke test: calls each export once and checks the result. Exit code 0 means success. */
+/* Smoke test: calls each export and checks the result. */
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 #include "ricemath_combinatorics.h"
 
-#define CHECK(cond)                                                   \
-    do {                                                              \
-        if (!(cond)) {                                                \
-            (void)fprintf(stderr, "smoke.c:%d: %s\n", __LINE__, #cond); \
-            return 1;                                                 \
-        }                                                             \
-    } while (0)
+static void check(int condition, const char *expression, int line) {
+    if (!condition) {
+        (void)fprintf(stderr, "smoke.c:%d: %s\n", line, expression);
+        exit(EXIT_FAILURE);
+    }
+}
 
+#define CHECK(cond) check((cond), #cond, __LINE__)
 #define OK(call) CHECK((call) == RM_COMBINATORICS_OK)
 
-int main(void) {
+static void permutations(void) {
     rm_combinatorics_u128 big = {0, 0};
-    rm_combinatorics_detail d;
     size_t p[4] = {2, 0, 3, 1};
-    size_t q[4] = {1, 0, 2, 3};
-    size_t out[8] = {0};
-    size_t work[8] = {0};
-    size_t count = 0;
-    size_t at = 0;
-    uint64_t u = 0;
+    size_t out[4] = {0};
     int32_t flag = 0;
-    int32_t st;
 
     OK(rm_combinatorics_permutation_rank(p, 4, &big, NULL));
     CHECK(big.lo == 13 && big.hi == 0);
@@ -36,6 +30,17 @@ int main(void) {
         OK(rm_combinatorics_next_permutation(items, 3, &flag, NULL));
         CHECK(flag == 1 && items[1] == 3 && items[2] == 2);
     }
+}
+
+static void arithmetic(void) {
+    rm_combinatorics_u128 big = {0, 0};
+    size_t p[4] = {2, 0, 3, 1};
+    size_t q[4] = {1, 0, 2, 3};
+    size_t out[8] = {0};
+    size_t count = 0;
+    uint64_t u = 0;
+    int32_t flag = 0;
+
     OK(rm_combinatorics_inverse(p, 4, out, 4, NULL));
     CHECK(out[0] == 1 && out[1] == 3 && out[2] == 0 && out[3] == 2);
     OK(rm_combinatorics_compose(p, 4, q, 4, out, 4, NULL));
@@ -48,6 +53,13 @@ int main(void) {
     CHECK(count == 1 && out[0] == 4);
     OK(rm_combinatorics_order(p, 4, &big, NULL));
     CHECK(big.lo == 4 && big.hi == 0);
+}
+
+static void combinations_and_gray(void) {
+    rm_combinatorics_u128 big = {0, 0};
+    size_t out[2] = {0};
+    uint64_t u = 0;
+    int32_t flag = 0;
 
     {
         size_t items[2] = {2, 3};
@@ -64,6 +76,13 @@ int main(void) {
     CHECK(u == 5);
     OK(rm_combinatorics_gray_decode(5, &u, NULL));
     CHECK(u == 6);
+}
+
+static void partitions(void) {
+    rm_combinatorics_u128 big = {0, 0};
+    size_t out[4] = {0};
+    size_t at = 0;
+    int32_t flag = 0;
 
     {
         size_t g[4] = {0, 1, 0, 2};
@@ -78,6 +97,14 @@ int main(void) {
         OK(rm_combinatorics_next_integer_partition(parts, 6, 3, &at, &flag, NULL));
         CHECK(flag == 1 && at == 3 && parts[0] == 2 && parts[1] == 2 && parts[2] == 1);
     }
+}
+
+static void necklaces_and_trees(void) {
+    rm_combinatorics_u128 big = {0, 0};
+    size_t work[4] = {0};
+    size_t at = 0;
+    int32_t flag = 0;
+
     {
         uint64_t word[3] = {1, 0, 1};
         OK(rm_combinatorics_least_rotation(word, 3, &at, NULL));
@@ -101,6 +128,15 @@ int main(void) {
         OK(rm_combinatorics_prufer_decode(code, 2, work, 4, back, 6, NULL));
         CHECK(back[0] == 0 && back[5] == 3);
     }
+}
+
+static void errors(void) {
+    rm_combinatorics_u128 big = {0, 0};
+    rm_combinatorics_detail d;
+    size_t p[4] = {2, 0, 3, 1};
+    size_t out[4] = {0};
+    uint64_t u = 0;
+    int32_t st;
 
     /* Errors: a null pointer and a bad input write no output and fill the detail. */
     memset(&d, 0, sizeof d);
@@ -118,5 +154,14 @@ int main(void) {
     CHECK(st == RM_COMBINATORICS_OVERFLOW);
     st = rm_combinatorics_gray_encode(1, NULL, NULL);
     CHECK(st == RM_COMBINATORICS_NULL_POINTER);
+}
+
+int main(void) {
+    permutations();
+    arithmetic();
+    combinations_and_gray();
+    partitions();
+    necklaces_and_trees();
+    errors();
     return 0;
 }
