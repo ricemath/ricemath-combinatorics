@@ -410,7 +410,7 @@ mod tests {
         assert_eq!(lock(&BUFFER).get(3).copied(), Some(2));
         fill(&[1, 1, 2]);
         assert_eq!(rmc_call(0, 3, 2), 1);
-        assert!(lock(&FAILURE).starts_with("invalid_input\tp\t"));
+        assert!(lock(&FAILURE).starts_with("invalid_input\tpermutation\t"));
         rmc_release();
         assert_eq!(rmc_error_len(), 0);
     }
