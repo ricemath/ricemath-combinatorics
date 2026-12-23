@@ -9,9 +9,13 @@ const tseslint = require('typescript-eslint');
 const ts = require('typescript');
 
 const root = fileURLToPath(new URL('.', import.meta.url));
-const files = ['src/engine.ts', 'src/functions.ts', 'tests/dispatch.test.ts'].map((name) =>
-  join(root, name),
-);
+const files = [
+  'src/engine.ts',
+  'src/functions.ts',
+  'tests/dispatch.test.ts',
+  'tests/replay.test.ts',
+  'tests/lib/fixtures.ts',
+].map((name) => join(root, name));
 // One program over the sources and the tests: test types come from the host @types/node.
 const program = ts.createProgram(files, {
   strict: true,
