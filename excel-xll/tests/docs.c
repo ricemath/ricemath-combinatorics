@@ -108,12 +108,12 @@ static void docs_run(HMODULE xll)
     check(nw > 0, "docs/excel-xll.md has the example block after the marker");
     for (size_t i = 0; same && i < ng; i++) {
         if (strcmp(got[i], want[i]) != 0) {
-            (void)printf("docs: line %zu differs\n  document: %s\n  XLL:      %s\n", i + 1U, want[i], got[i]);
+            (void)printf("docs: line %llu differs\n  document: %s\n  XLL:      %s\n", (unsigned long long)(i + 1U), want[i], got[i]);
             same = 0;
         }
     }
     if (ng != nw && nw > 0) {
-        (void)printf("docs: the document has %zu example lines, the XLL gives %zu\n", nw, ng);
+        (void)printf("docs: the document has %llu example lines, the XLL gives %llu\n", (unsigned long long)nw, (unsigned long long)ng);
     }
     check(same, "the example block of docs/excel-xll.md equals the XLL output");
     for (size_t i = 0; i < sizeof k_expect / sizeof k_expect[0]; i++) {
