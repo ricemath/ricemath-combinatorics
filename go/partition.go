@@ -54,7 +54,7 @@ func SetPartitionRank(growth []int) (*big.Int, error) {
 	var rank uint64
 	blocks := 0
 	for i, v := range growth {
-		rank += uint64(v) * table[len(growth)-i-1][blocks]
+		rank += uint64(v) * table[len(growth)-i-1][blocks] //nolint:gosec // v >= 0 after validGrowth
 		blocks = max(blocks, v+1)
 	}
 	return new(big.Int).SetUint64(rank), nil
