@@ -125,7 +125,10 @@ if grep -rnE 'eslint-disable' excel/src excel/tests 2>/dev/null | grep -vE 'esli
   echo "ERROR: an eslint-disable needs a rule and ' -- <reason>'"; exit 1
 fi
 if have eslint && [ -d "$JS_TOOLS/node_modules/typescript-eslint" ]; then
-  eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests
+  ESLINT_TARGETS="excel/src"
+  if [ -d "$JS_TOOLS/node_modules/@types/node" ]; then ESLINT_TARGETS="excel/src excel/tests"
+  else echo "SKIPPED: @types/node is not installed under $JS_TOOLS, so excel/tests is not linted"; fi
+  eslint --config excel/eslint.config.mjs --max-warnings 0 $ESLINT_TARGETS
 else
   echo "SKIPPED: typescript-eslint is not installed under $JS_TOOLS"
 fi

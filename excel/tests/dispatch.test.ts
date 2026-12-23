@@ -5,7 +5,7 @@ import * as wrapper from '../../wasm/js/index.js';
 import { engine, setEngine } from '../src/engine.ts';
 import { compose, inverse, inversions, isEven } from '../src/functions.ts';
 
-const wasmPath = process.env['RICEMATH_COMBINATORICS_WASM'];
+const wasmPath = process.env.RICEMATH_COMBINATORICS_WASM;
 
 test('engine() before setEngine throws', (): void => {
   assert.throws(() => engine(), /setEngine/);
