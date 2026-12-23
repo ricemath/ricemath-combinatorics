@@ -39,9 +39,9 @@ is( combination_unrank( 5, { lo => 9, hi => 0 }, [ 0, 0, 0 ] ), [ 2, 3, 4 ], 'co
 my @subset = ( 0, 3 );
 is( next_combination( 4, \@subset ), 1, 'next_combination has next' );
 is( \@subset, [ 1, 2 ], 'next_combination items' );
-my @last = ( 2, 3 );
-is( next_combination( 4, \@last ), 0, 'next_combination last' );
-is( \@last, [ 0, 1 ], 'next_combination resets' );
+my @final = ( 2, 3 );
+is( next_combination( 4, \@final ), 0, 'next_combination last' );
+is( \@final, [ 0, 1 ], 'next_combination resets' );
 
 is( gray_encode(5),   7,   'gray_encode 1' );
 is( gray_encode(255), 128, 'gray_encode 2' );

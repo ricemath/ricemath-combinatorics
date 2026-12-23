@@ -59,6 +59,7 @@ sub message {
     return "$name: " . ( $self->{field} // q{} ) . ': ' . ( $self->{reason} // q{} );
 }
 
+## no critic (Modules::ProhibitMultiplePackages) -- one subclass package per C kind
 package Math::RiceMath::Combinatorics::Error::InvalidInput;
 use parent -norequire, 'Math::RiceMath::Combinatorics::Error';
 

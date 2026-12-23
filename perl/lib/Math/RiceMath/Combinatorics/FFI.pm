@@ -10,6 +10,7 @@ use Math::RiceMath::Combinatorics::Error;
 
 our $VERSION = '0.0.0';
 
+## no critic (Modules::ProhibitMultiplePackages) -- record classes need their own packages
 package Math::RiceMath::Combinatorics::FFI::U128;
 use FFI::Platypus::Record;
 record_layout_1( uint64 => 'lo', uint64 => 'hi' );
