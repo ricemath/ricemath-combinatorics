@@ -7,11 +7,11 @@ import { compose, inverse, inversions, isEven } from '../src/functions.ts';
 
 const wasmPath = process.env.RICEMATH_COMBINATORICS_WASM;
 
-test('engine() before setEngine throws', (): void => {
+await test('engine() before setEngine throws', (): void => {
   assert.throws(() => engine(), /setEngine/);
 });
 
-test('the wasm module path is set', (): void => {
+await test('the wasm module path is set', (): void => {
   assert.ok(wasmPath !== undefined && wasmPath !== '', 'RICEMATH_COMBINATORICS_WASM is not set');
 });
 
