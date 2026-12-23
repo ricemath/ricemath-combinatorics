@@ -119,7 +119,7 @@ if errors.As(err, &bad) {
 inverse of [0] is [0]
 is invalid input: true
 name: p
-text: p: must be a permutation of 0..len(p)
+text: p: must hold each of 0..n one time
 ```
 
 Go checks `ExampleSetPartitionRank` in the same way. It prints `rank of [0] is 0`.

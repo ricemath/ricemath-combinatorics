@@ -17,6 +17,7 @@ func ExampleInverse() {
 	}
 	fmt.Printf("inverse of %v is %v\n", p, out)
 	// docs:end
+
 	// Output:
 	// inverse of [0] is [0]
 }
@@ -43,8 +44,9 @@ func Example_errors() {
 		fmt.Printf("text: %v\n", err)
 	}
 	// docs:end
+
 	// Output:
 	// is invalid input: true
 	// name: p
-	// text: p: must be a permutation of 0..len(p)
+	// text: p: must hold each of 0..n one time
 }

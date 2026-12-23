@@ -69,7 +69,7 @@ func TestDocsGoHoldsTheExample(t *testing.T) {
 	// Only the marked examples (ExampleInverse and Example_errors) print here.
 	want := []string{
 		"inverse of [0] is [0]",
-		"is invalid input: true", "name: p", "text: p: must be a permutation of 0..len(p)",
+		"is invalid input: true", "name: p", "text: p: must hold each of 0..n one time",
 	}
 	var text []string
 	for i, l := range doc {

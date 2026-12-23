@@ -1,1 +1,2 @@
 Plan: write go/example_test.go, go/docs_test.go, docs/go.md, README paragraph; run gate.
+Done: files written, tests run; running gate.
