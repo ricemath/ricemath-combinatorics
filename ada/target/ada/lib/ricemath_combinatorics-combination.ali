@@ -1,0 +1,106 @@
+V "GNAT Lib v14"
+A -O1
+A -gnatA
+A -gnat2022
+A -gnatwa
+A -gnatwe
+A -gnata
+A -gnatVa
+A -gnatVF
+A -gnaty
+A -ffp-contract=off
+A -mtune=generic
+A -march=x86-64
+P ZX
+
+RN
+RV NO_IMPLICIT_CONDITIONALS
+RV NO_STANDARD_STORAGE_POOLS
+RV NO_DYNAMIC_SIZED_OBJECTS
+RV NO_IMPLEMENTATION_PRAGMAS
+
+U ricemath_combinatorics.combination%b  ricemath_combinatorics-combination.adb  b7c6ea0e NE OO PK
+W ricemath_combinatorics%s  ricemath_combinatorics.adb  ricemath_combinatorics.ali
+
+U ricemath_combinatorics.combination%s  ricemath_combinatorics-combination.ads  2cab7133 EE NE OO PK
+W ricemath_combinatorics%s  ricemath_combinatorics.adb  ricemath_combinatorics.ali
+
+D ricemath_combinatorics.ads  20261223205858 7f01af7b ricemath_combinatorics%s
+D ricemath_combinatorics-combination.ads  20261223205858 53aade48 ricemath_combinatorics.combination%s
+D ricemath_combinatorics-combination.adb  20261223205858 e46c3446 ricemath_combinatorics.combination%b
+D system.ads		20250523110204 14286b0f system%s
+G a e
+G c Z s b [combination_rank ricemath_combinatorics__combination 13 13 none]
+G c Z s b [combination_unrank ricemath_combinatorics__combination 20 13 none]
+G c Z s b [next_combination ricemath_combinatorics__combination 27 14 none]
+G r c none [combination_rank ricemath_combinatorics__combination 13 13 none] [invalid_error ricemath_combinatorics 102 13 none]
+G r c none [combination_rank ricemath_combinatorics__combination 13 13 none] [overflow_error ricemath_combinatorics 109 13 none]
+G r c none [combination_unrank ricemath_combinatorics__combination 20 13 none] [invalid_error ricemath_combinatorics 102 13 none]
+G r c none [combination_unrank ricemath_combinatorics__combination 20 13 none] [overflow_error ricemath_combinatorics 109 13 none]
+X 1 ricemath_combinatorics.ads
+1K9*Ricemath_Combinatorics 115e27 2|4r9 30r5 3|1r14 154r5
+25R9*Error 42e14 3|50r29
+45M9*U128 2|21r27 3|8r52 10r52 12r15 13r15 21r15 24r25 25r21 29r34 57r15
+. 58r15 59r15 80r27 84r15 85r15 86r15
+48A9*Index_Array(natural)<integer> 2|14r28 21r50 28r35 3|33r41 35r41 54r28
+. 80r50 123r35
+51R9*Unit_Result 59e14 2|22r14 3|81r14
+51b22*Ok{boolean} 3|92m13 98m18 101m13 110m24 119m15
+57r13*Failure{25R9} 3|93m13 98m31 102m13 110m37
+91R9*U128_Result 99e14 2|14r48 3|54r48
+91b22*Ok{boolean} 3|63m18 67m18 72m21 76m15
+94m13*Value{45M9} 3|76m27
+97r13*Failure{25R9} 3|63m31 67m31 72m34
+102V13*Invalid_Error{25R9} 3|63s42 94s15 103s15
+109V13*Overflow_Error{25R9} 3|51s8
+X 2 ricemath_combinatorics-combination.ads
+4K32*Combination 1|1k9 2|30l28 30e39 3|1b37 154l28 154t39
+13V13*Combination_Rank{1|91R9} 14>7 14>20 3|53b13 77l8 77t24
+14i7 N{natural} 3|54b7 62r21 65r17 70r20
+14a20 Items{1|48A9} 3|54b20 56r35 62r24 70r28 70r35
+20V13*Combination_Unrank{1|51R9} 21>7 21>20 21=33 3|79b13 120l8 120t26
+21i7 N{natural} 3|80b7 90r14 96r17 108r23
+21m20 Rank{1|45M9} 3|80b20 86r23 99r13
+21a33 Out_Buf{1|48A9} 3|80b33 83r35 116m10 116r19
+27U14*Next_Combination 28>7 28=20 28<48 3|122b14 152l8 152t24
+28i7 N{natural} 3|123b7 129r21 133r39
+28a20 Items{1|48A9} 3|123b20 125r34 129r24 133r13 133r20 140m13 140r20 145r38
+. 145r45 148m13 148r20
+28b48 Has_Next{boolean} 3|123b48 128m7 151m7
+X 3 ricemath_combinatorics-combination.adb
+5a4 Rule{string} 63r66
+8U14 Binomial 8>24 8>27 8<40 8<58 10b14 31l8 31t16 65s7 70s10 96s7 108s13
+8i24 N{natural} 10b24 17r14 20r32 21r21
+8i27 K{natural} 10b27 17r10 20r29 20r36
+8m40 Value{1|45M9} 10b40 15m7 22m7 25r13 29m10 29r19
+8b58 Ok{boolean} 10b58 16m7 26m13
+11i7 Small{natural} 20m7 21r25 23r21
+12m7 Base{1|45M9} 21m7 24r18
+13m7 Step{1|45M9} 24m10 25r33 29r27
+23i11 I{integer} 24r31 29r40
+33V13 Check{boolean} 33>20 33>33 35b13 48l8 48t13 62s14 129s14
+33i20 N{natural} 35b20 38r40
+33a33 Items{1|48A9} 35b33 37r21 38r13 38r20 42r21 43r13 43r20 43r44 43r51
+37i11 I{integer} 38r34
+42i11 I{integer} 43r34 43r65
+50V13 Overflow{1|25R9} 67s42 72s45 98s42 110s48
+56i7 K{natural} 65r20 69r21 70r53
+57m7 Total{1|45M9} 65m23 76r36
+58m7 After{1|45M9} 74m10 74r19 76r48
+59m7 Part{1|45M9} 70m60 74r27
+60b7 Ok{boolean} 65m30 66r14 70m66 71r17
+69i11 I{integer} 70r49 70r57
+83i7 K{natural} 90r10 96r20 106r21 108r38
+84m7 Total{1|45M9} 96m23 99r21
+85m7 Block{1|45M9} 108m49 112r30 113r28
+86m7 Rest{1|45M9} 112r23 113m13 113r21
+87i7 Value{natural} 108r31 114m13 114r22 116r41 117m10 117r19
+88b7 Ok{boolean} 96m30 97r14 108m56 109r20
+106i11 I{integer} 108r46 116r35
+125i7 K{natural} 132r29 133r43 139r24 147r27
+126i7 Step{integer} 134m13 138r10 145r59 147r19 148r53
+132i11 I{integer} 133r34 133r47 134r21
+139i14 J{integer} 140r34 140r40
+145i10 Start{natural} 148r40
+147i14 J{integer} 148r34 148r49
+

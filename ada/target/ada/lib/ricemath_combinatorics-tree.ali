@@ -1,0 +1,133 @@
+V "GNAT Lib v14"
+A -O1
+A -gnatA
+A -gnat2022
+A -gnatwa
+A -gnatwe
+A -gnata
+A -gnatVa
+A -gnatVF
+A -gnaty
+A -ffp-contract=off
+A -mtune=generic
+A -march=x86-64
+P ZX
+
+RN
+RV NO_IMPLICIT_CONDITIONALS
+RV NO_LONG_LONG_INTEGERS
+RV NO_DEFAULT_INITIALIZATION
+RV NO_DYNAMIC_SIZED_OBJECTS
+RV NO_IMPLEMENTATION_PRAGMAS
+RV NO_IMPLICIT_LOOPS
+
+U ricemath_combinatorics.tree%b  ricemath_combinatorics-tree.adb  ca8e1d37 NE OO PK
+W ricemath_combinatorics%s  ricemath_combinatorics.adb  ricemath_combinatorics.ali
+
+U ricemath_combinatorics.tree%s  ricemath_combinatorics-tree.ads  181b4e3a EE NE OO PK
+W ricemath_combinatorics%s  ricemath_combinatorics.adb  ricemath_combinatorics.ali
+
+D ricemath_combinatorics.ads  20261223205858 7f01af7b ricemath_combinatorics%s
+D ricemath_combinatorics-tree.ads  20261223205858 671ae141 ricemath_combinatorics.tree%s
+D ricemath_combinatorics-tree.adb  20261223205858 ad94fc76 ricemath_combinatorics.tree%b
+D system.ads		20250523110204 14286b0f system%s
+G a e
+G c Z s b [prufer_encode ricemath_combinatorics__tree 18 13 none]
+G c Z s b [prufer_decode ricemath_combinatorics__tree 31 13 none]
+G r s unit_result [prufer_encode ricemath_combinatorics__tree 18 13 none] [unit_resultIP ricemath_combinatorics 51 9 none]
+G r c none [prufer_encode ricemath_combinatorics__tree 18 13 none] [invalid_error ricemath_combinatorics 102 13 none]
+G r c none [prufer_encode ricemath_combinatorics__tree 18 13 none] [length_error ricemath_combinatorics 105 13 none]
+G r s unit_result [prufer_decode ricemath_combinatorics__tree 31 13 none] [unit_resultIP ricemath_combinatorics 51 9 none]
+G r c none [prufer_decode ricemath_combinatorics__tree 31 13 none] [invalid_error ricemath_combinatorics 102 13 none]
+G r c none [prufer_decode ricemath_combinatorics__tree 31 13 none] [length_error ricemath_combinatorics 105 13 none]
+X 1 ricemath_combinatorics.ads
+1K9*Ricemath_Combinatorics 115e27 2|4r9 36r5 3|1r14 257r5
+48A9*Index_Array(natural)<integer> 2|20r17 21r24 22r24 32r17 33r24 34r24
+. 3|15r26 17r26 31r39 33r39 40r41 42r41 53r32 55r32 67r28 67r55 71r28 71r55
+. 107r15 107r35 110r15 110r35 138r17 139r24 140r24 167r19 200r17 201r24 202r24
+. 227r19
+51R9*Unit_Result 59e14 2|22r44 34r44 3|5r49 10r56 68r14 72r14 140r44 143r18
+. 202r44 207r18
+51b22*Ok{boolean} 3|6m8 12m14 13m14 101m15 154m13 159r20 163r20 171r23 196m15
+. 219r20 223r20 254m15
+57r13*Failure{25R9} 3|6m21 12m27 155m13
+102V13*Invalid_Error{25R9} 3|6s32
+105V13*Length_Error{25R9} 3|12s38 156s15
+X 2 ricemath_combinatorics-tree.ads
+4K32*Tree 1|1k9 2|36l28 36e32 3|1b37 257l28 257t32
+18V13*Prufer_Encode{1|51R9} 19>7 20>7 21=7 22=7 3|136b13 197l8 197t21
+19i7 N{natural} 3|137b7 145r10 148r38 158r47 162r49 167r72 170r34 175r24
+. 179r24
+20a7 Edges{1|48A9} 3|138b7 152r10 156r58 170r37 176r32 176r39 177r32 177r39
+. 187r36
+21a7 Work{1|48A9} 3|139b7 158r34 167m39 167r39 167r45 167r59
+22a7 Out_Buf{1|48A9} 3|140b7 162r33 191m16 191r25
+31V13*Prufer_Decode{1|51R9} 32>7 33=7 34=7 3|199b13 255l8 255t21
+32a7 Code{1|48A9} 3|200b7 204r38 206r28 213r21 231r24 234r24 237r45 237r51
+33a7 Work{1|48A9} 3|201b7 218r34 227m39 227r39 227r45 227r59
+34a7 Out_Buf{1|48A9} 3|202b7 222r33 228r39 242m16 243m16 249m16
+X 3 ricemath_combinatorics-tree.adb
+5V13 Fail{1|51R9} 5>19 5>25 85s23 93s21 146s17 150s17 185s26 189s26 211s17
+. 215s20 240s26
+5a19 Name{string} 6r47
+5a25 Reason{string} 6r53
+9V13 Capacity{1|51R9} 10>7 10>22 10>29 158s16 162s16 218s16 222s16
+10a7 Name{string} 12r52
+10i22 Found{natural} 11r11 12r68
+10i29 Expected{natural} 11r19 12r58
+15V13 Root{natural} 15>19 15>39 17b13 29l8 29t12 88s41 89s41
+15a19 Work{1|48A9} 17b19 20r22 22r42 22r48
+15i39 Start{natural} 17b39 18r27
+18i7 Vertex{natural} 20r13 22r61 24r32 25m13 28r14
+22i13 Parent{natural} 24r23 25r23
+31U14 Increment 31=25 31>52 33b14 38l8 38t17 176s13 177s13 232s13
+31a25 Work{1|48A9} 33b25 35r19 36m10 36r16 36r40 36r46
+31i52 Vertex{natural} 33b52 35r10 36r29 36r59
+40U14 Remove_Leaf 40=27 40>54 40>60 42b14 50l8 50t19 192s16 244s16
+40a27 Work{1|48A9} 42b27 44r17 45m10 45r16 47r19 48m10 48r16 48r40 48r46
+40i54 Leaf{natural} 42b54 44r10 45r29
+40i60 Vertex{natural} 42b60 47r10 48r29 48r59
+53V13 First_Leaf{integer} 53>25 55b13 63l8 63t18 181s45 236s45
+53a25 Work{1|48A9} 55b25 57r21 58r13 58r19
+57i11 I{integer} 58r32 59r20
+66V13 Validate_Tree{1|51R9} 67>7 67>20 67=41 70b13 102l8 102t21 170s19
+67i7 N{natural} 71b7 84r21 84r36
+67a20 Edges{1|48A9} 71b20 74r31 79r21 81r37 82r37
+67a41 Work{1|48A9} 71b41 76r21 77m10 77r16 88r47 89r47 97m16 97r22
+74i7 F{integer} 81r44 82r44
+76i11 I{integer} 77r29 77r35
+79i11 P{integer} 81r52 82r52
+81i13 A{natural} 84r16 84r46 88r53
+82i13 B{natural} 84r31 84r50 89r53
+88i16 RA{natural} 91r19 97r35
+89i16 RB{natural} 91r24 97r42
+106V13 Neighbor{integer} 107>7 107>28 107>48 109b13 134l8 134t16 187s26
+107a7 Edges{1|48A9} 110b7 112r31 114r21 116r41 117r41
+107a28 Work{1|48A9} 110b28 126r32 127r24 127r30
+107i48 Leaf{natural} 110b48 120r20 122r23
+112i7 F{integer} 116r48 117r48
+114i11 P{integer} 116r56 117r56
+116i13 A{natural} 120r16 123r25
+117i13 B{natural} 121r25 122r19
+118i13 Other{integer} 121m16 123m16 125r16 126r24 127r43 129r23
+142i7 Edge_Len{long_long_integer} 148m7 149r10 152r35 156r47
+143r7 Check{1|51R9} 158m7 159r14 160r17 162m7 163r14 164r17 170m10 171r17
+. 172r20
+167a10 Active{1|48A9} 170r44 174r10 176r24 177r24 181r57 187r43 192r29
+175i14 P{integer} 176r57 177r57
+179i14 S{integer} 191r41
+181i16 Leaf{integer} 184r19 187r51 192r37
+182i16 Vertex{integer} 187m16 188r19 191r47 192r43
+204i7 N{natural} 214r23 218r47 227r72 247r24
+205i7 Edge_Len{long_long_integer} 210r10 222r58 249r38
+207r7 Check{1|51R9} 218m7 219r14 220r17 222m7 223r14 224r17
+208i7 Slot{natural} 248r55 249r54 250m16 250r24
+213i11 Vertex=213:21{natural} 214r13
+227a10 Active{1|48A9} 230r10 232r24 236r57 244r29 248r16 248r24
+228i10 O{integer} 242r25 243r25 249r25
+231i14 Vertex=231:24{natural} 232r32
+234i14 I{integer} 237r64 242r33 243r33
+236i16 Leaf{integer} 239r19 242r39 244r37
+237i16 Vertex{natural} 243r43 244r43
+247i14 V{integer} 248r39 249r63
+

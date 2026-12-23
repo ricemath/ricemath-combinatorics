@@ -1,0 +1,139 @@
+V "GNAT Lib v14"
+A -O1
+A -gnatA
+A -gnat2022
+A -gnatwa
+A -gnatwe
+A -gnata
+A -gnatVa
+A -gnatVF
+A -gnaty
+A -ffp-contract=off
+A -mtune=generic
+A -march=x86-64
+P ZX
+
+RN
+RV NO_IMPLICIT_CONDITIONALS
+RV NO_STANDARD_STORAGE_POOLS
+RV NO_DYNAMIC_SIZED_OBJECTS
+RV NO_IMPLEMENTATION_PRAGMAS
+
+U ricemath_combinatorics.arithmetic%b  ricemath_combinatorics-arithmetic.adb  83705f0d NE OO PK
+W ricemath_combinatorics%s  ricemath_combinatorics.adb  ricemath_combinatorics.ali
+
+U ricemath_combinatorics.arithmetic%s  ricemath_combinatorics-arithmetic.ads  a8d70864 EE NE OO PK
+W ricemath_combinatorics%s  ricemath_combinatorics.adb  ricemath_combinatorics.ali
+
+D ricemath_combinatorics.ads  20261223205858 7f01af7b ricemath_combinatorics%s
+D ricemath_combinatorics-arithmetic.ads  20261223205858 d7d6a71f ricemath_combinatorics.arithmetic%s
+D ricemath_combinatorics-arithmetic.adb  20261223205858 54a6f812 ricemath_combinatorics.arithmetic%b
+D system.ads		20250523110204 14286b0f system%s
+G a e
+G c Z s b [inverse ricemath_combinatorics__arithmetic 11 13 none]
+G c Z s b [compose ricemath_combinatorics__arithmetic 16 13 none]
+G c Z s b [inversions ricemath_combinatorics__arithmetic 21 13 none]
+G c Z s b [is_even ricemath_combinatorics__arithmetic 25 13 none]
+G c Z s b [cycle_type ricemath_combinatorics__arithmetic 30 13 none]
+G c Z s b [order ricemath_combinatorics__arithmetic 35 13 none]
+G r c none [inverse ricemath_combinatorics__arithmetic 11 13 none] [invalid_error ricemath_combinatorics 102 13 none]
+G r c none [inverse ricemath_combinatorics__arithmetic 11 13 none] [length_error ricemath_combinatorics 105 13 none]
+G r c none [compose ricemath_combinatorics__arithmetic 16 13 none] [invalid_error ricemath_combinatorics 102 13 none]
+G r c none [compose ricemath_combinatorics__arithmetic 16 13 none] [length_error ricemath_combinatorics 105 13 none]
+G r c none [inversions ricemath_combinatorics__arithmetic 21 13 none] [invalid_error ricemath_combinatorics 102 13 none]
+G r c none [inversions ricemath_combinatorics__arithmetic 21 13 none] [overflow_error ricemath_combinatorics 109 13 none]
+G r c none [is_even ricemath_combinatorics__arithmetic 25 13 none] [invalid_error ricemath_combinatorics 102 13 none]
+G r c none [cycle_type ricemath_combinatorics__arithmetic 30 13 none] [invalid_error ricemath_combinatorics 102 13 none]
+G r c none [cycle_type ricemath_combinatorics__arithmetic 30 13 none] [length_error ricemath_combinatorics 105 13 none]
+G r c none [order ricemath_combinatorics__arithmetic 35 13 none] [invalid_error ricemath_combinatorics 102 13 none]
+G r c none [order ricemath_combinatorics__arithmetic 35 13 none] [overflow_error ricemath_combinatorics 109 13 none]
+X 1 ricemath_combinatorics.ads
+1K9*Ricemath_Combinatorics 115e27 2|4r9 37r5 3|1r14 208r5
+25R9*Error 42e14 3|26r42
+44M9*U64 3|102r15 110r27
+45M9*U128 3|180r16 187r31 187r39 188r22 189r22 190r22 198r32
+48A9*Index_Array(natural)<integer> 2|12r11 12r41 17r14 17r44 21r29 25r26
+. 31r11 31r41 35r24 3|5r24 7r24 31r31 33r31 51r30 53r30 65r11 65r41 81r14
+. 81r44 101r29 121r26 131r20 134r20 151r11 151r41 179r24
+51R9*Unit_Result 59e14 2|12r61 17r64 3|65r61 81r64
+51b22*Ok{boolean} 3|68m18 71m13 77m15 84m18 87m13 89m18 92m13 98m15
+57r13*Failure{25R9} 3|68m31 72m13 84m31 87m26 89m31 93m13
+61R9*Boolean_Result 69e14 2|25r46 3|121r46
+61b25*Ok{boolean} 3|124m18 126m15
+64b13*Value{boolean} 3|126m27
+67r13*Failure{25R9} 3|124m31
+71R9*Natural_Result 79e14 2|31r61 3|151r61
+71b25*Ok{boolean} 3|157m18 162m13 176m15
+74i13*Value{natural} 3|176m27
+77r13*Failure{25R9} 3|157m31 163m13
+81R9*U64_Result 89e14 2|21r49 3|101r49
+81b21*Ok{boolean} 3|105m18 112m22 118m15
+84m13*Value{44M9} 3|118m27
+87r13*Failure{25R9} 3|105m31 112m35
+91R9*U128_Result 99e14 2|35r44 3|179r44
+91b22*Ok{boolean} 3|183m18 199m27 205m15
+94m13*Value{45M9} 3|205m27
+97r13*Failure{25R9} 3|183m31 199m40
+102V13*Invalid_Error{25R9} 3|27s8
+105V13*Length_Error{25R9} 3|72s24 87s37 93s24 163s24
+109V13*Overflow_Error{25R9} 3|112s46 199s51
+X 2 ricemath_combinatorics-arithmetic.ads
+4K32*Arithmetic 1|1k9 2|37l28 37e38 3|1b37 208l28 208t38
+11V13*Inverse{1|51R9} 12>7 12=24 3|64b13 78l8 78t15
+12a7 P{1|48A9} 3|65b7 67r21 69r30 72r45 74r21 75r35 75r38
+12a24 Out_Buf{1|48A9} 3|65b24 69r13 72r55 75m10 75r19
+16V13*Compose{1|51R9} 17>7 17>10 17=27 3|80b13 99l8 99t15
+17a7 P{1|48A9} 3|81b7 83r21 85r25 87r56 90r30 93r45 95r21 96r41 96r44
+17a10 Q{1|48A9} 3|81b10 85r13 87r66 88r24 96r54 96r57
+17a27 Out_Buf{1|48A9} 3|81b27 90r13 93r55 96m10 96r19
+21V13*Inversions{1|81R9} 21>25 3|101b13 119l8 119t18
+21a25 P{1|48A9} 3|101b25 104r21 107r21 108r28 109r16 109r19 109r34 109r37
+25V13*Is_Even{1|61R9} 25>22 3|121b13 127l8 127t15
+25a22 P{1|48A9} 3|121b22 123r21 126r37 126r61
+30V13*Cycle_Type{1|71R9} 31>7 31=24 3|150b13 177l8 177t18
+31a7 P{1|48A9} 3|151b7 156r21 159r29 165r25 167r56
+31a24 Out_Buf{1|48A9} 3|151b24 160r10 163r52 170m16 170r25 175m18 175r27
+35V13*Order{1|91R9} 35>20 3|179b13 206l8 206t13
+35a20 P{1|48A9} 3|179b20 182r21 185r25 187r59
+X 3 ricemath_combinatorics-arithmetic.adb
+5V13 Valid{boolean} 5>20 7b13 24l8 24t13 67s14 83s14 88s17 104s14 123s14
+. 156s14 182s14
+5a20 P{1|48A9} 7b20 9r21 11r41 11r44 13r25 17r19 17r22
+9i11 I{integer} 11r54 16r27
+11i13 Value{natural} 13r16 17r37
+16i17 J{integer} 17r32
+26V13 Bad_P{1|25R9} 26>20 68s42 84s42 89s42 105s42 124s42 157s42 183s42
+26a20 Name{string} 27r23
+31V13 Cycle_Length{natural} 31>27 31>44 33b13 49l8 49t20 57s13 167s42 187s45
+31a27 P{1|48A9} 33b27 37r23 40r40 40r43
+31i44 Start{natural} 33b44 34r28 42r24 43r34
+34i7 Current{natural} 37r13 40r53 45m13
+35i7 Length{natural} 38m10 38r20 43r45
+40i13 Next{natural} 42r16 43r27 45r24
+51V13 Cycle_Count{natural} 51>26 53b13 62l8 62t19 126s48 159s16
+51a26 P{1|48A9} 53b26 56r25 57r27
+54i7 Count{natural} 58m13 58r22 61r14
+56i11 Start{integer} 57r30
+74i11 I{integer} 75r48 75r55
+95i11 I{integer} 96r35 96r67
+102m7 Count{1|44M9} 110r19 114m16 114r25 118r36
+107i11 I{integer} 108r19 109r29
+108i14 J{integer} 109r47
+130U14 Sort_Down 131=7 131>33 131>50 133b14 148l8 148t17 175s7
+131a7 Buf{1|48A9} 134b7 138r39 141r35 142m16 142r39 145m13
+131i33 First{natural} 134b33 138r44 141r40 142r21 142r44 145r18
+131i50 Count{natural} 134b50 136r21
+136i11 I{integer} 138r52 139r30
+138i13 Key{natural} 141r53 145r36
+139i13 J{integer} 141r19 141r48 142r29 142r52 143m16 143r21 145r26
+153i7 Count{natural} 159m7 160r27 163r45 175r42 176r36
+154i7 Slot{natural} 170r41 171m16 171r24
+165i11 Start{integer} 167r59
+167i13 Length{natural} 169r16 170r50
+180m7 Result{1|45M9} 188r30 198r19 201m16 201r27 205r36
+185i11 Start{integer} 187r62
+187m13 Length{1|45M9} 189r30 192r16 198r44 201r41
+188m13 A{1|45M9} 194r24 195m19 198r28 201r36
+189m13 B{1|45M9} 193r22 194r30 195r24 196m19
+190m13 T{1|45M9} 194m19 196r24
+

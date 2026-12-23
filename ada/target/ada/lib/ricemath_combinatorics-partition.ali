@@ -1,0 +1,131 @@
+V "GNAT Lib v14"
+A -O1
+A -gnatA
+A -gnat2022
+A -gnatwa
+A -gnatwe
+A -gnata
+A -gnatVa
+A -gnatVF
+A -gnaty
+A -ffp-contract=off
+A -mtune=generic
+A -march=x86-64
+P ZX
+
+RN
+RV NO_IMPLICIT_CONDITIONALS
+RV NO_LONG_LONG_INTEGERS
+RV NO_STANDARD_STORAGE_POOLS
+RV NO_DYNAMIC_SIZED_OBJECTS
+RV NO_IMPLEMENTATION_PRAGMAS
+
+U ricemath_combinatorics.partition%b  ricemath_combinatorics-partition.adb  8abc2cae NE OO PK
+W ricemath_combinatorics%s  ricemath_combinatorics.adb  ricemath_combinatorics.ali
+
+U ricemath_combinatorics.partition%s  ricemath_combinatorics-partition.ads  7ce3f76e EE NE OO PK
+W ricemath_combinatorics%s  ricemath_combinatorics.adb  ricemath_combinatorics.ali
+
+D ricemath_combinatorics.ads  20261223205858 7f01af7b ricemath_combinatorics%s
+D ricemath_combinatorics-partition.ads  20261223205858 03e25815 ricemath_combinatorics.partition%s
+D ricemath_combinatorics-partition.adb  20261223205858 895e74bb ricemath_combinatorics.partition%b
+D system.ads		20250523110204 14286b0f system%s
+G a e
+G c Z s b [set_partition_rank ricemath_combinatorics__partition 30 13 none]
+G c Z s b [set_partition_unrank ricemath_combinatorics__partition 36 13 none]
+G c Z s b [next_set_partition ricemath_combinatorics__partition 43 14 none]
+G c Z s b [next_integer_partition ricemath_combinatorics__partition 53 13 none]
+G c Z s s [step_resultIP ricemath_combinatorics__partition 13 9 none]
+G r c none [set_partition_rank ricemath_combinatorics__partition 30 13 none] [invalid_error ricemath_combinatorics 102 13 none]
+G r c none [set_partition_unrank ricemath_combinatorics__partition 36 13 none] [invalid_error ricemath_combinatorics 102 13 none]
+G r c none [next_integer_partition ricemath_combinatorics__partition 53 13 none] [length_error ricemath_combinatorics 105 13 none]
+G r c none [next_integer_partition ricemath_combinatorics__partition 53 13 none] [invalid_error ricemath_combinatorics 102 13 none]
+G r s error [step_resultIP ricemath_combinatorics__partition 13 9 none] [errorIP ricemath_combinatorics 25 9 none]
+X 1 ricemath_combinatorics.ads
+1K9*Ricemath_Combinatorics 115e27 2|4r9 56r5 3|1r14 229r5
+25R9*Error 42e14 2|20r23
+45M9*U128 2|37r14 3|7r53 16r59 42r15 51r59 62r16 79r22 87r14 91r16 111r30
+48A9*Index_Array(natural)<integer> 2|30r42 37r37 44r23 54r22 3|9r36 18r36
+. 59r42 87r37 126r23 154r34 156r34 170r22
+51R9*Unit_Result 59e14 2|37r57 3|87r57
+51b22*Ok{boolean} 3|96m13 102m13 122m15
+57r13*Failure{25R9} 3|97m13 103m13
+91R9*U128_Result 99e14 2|30r62 3|59r62
+91b22*Ok{boolean} 3|67m13 83m15
+94m13*Value{45M9} 3|83m27
+97r13*Failure{25R9} 3|68m13
+102V13*Invalid_Error{25R9} 3|69s15 97s24 104s15 188s15
+105V13*Length_Error{25R9} 3|182s37 213s15
+X 2 ricemath_combinatorics-partition.ads
+4K32*Partition 1|1k9 2|56l28 56e37 3|1b37 229l28 229t37
+8N4*Limit 3|5r24 7r31 7r43 21r26 53r22 53r45 94r14
+13R9*Step_Result 13d22 22e14 54r57 3|170r57
+13b22*Ok{boolean} 14r12 3|182m13 186m13 197m18 211m13 226m15
+16b13*Has_Next{boolean} 3|197m30 226m27
+17i13*Length{natural} 3|197m49 226m45
+20r13*Failure{1|25R9} 3|182m26 187m13 212m13
+30V13*Set_Partition_Rank{1|91R9} 30>33 3|59b13 84l8 84t26
+30a33 Growth{1|48A9} 3|59b33 60r36 65r28 76r41 76r49
+36V13*Set_Partition_Unrank{1|51R9} 37>7 37=20 3|86b13 123l8 123t28
+37m7 Rank{1|45M9} 3|87b7 91r24 100r10
+37a20 Out_Buf{1|48A9} 3|87b20 89r36 118m13 118r22
+43U14*Next_Set_Partition 44=7 44<36 3|125b14 151l8 151t26
+44a7 Growth{1|48A9} 3|126b7 128r36 133r28 136r21 137r13 140r41 143m10 146m7
+. 146r28 147r28 148m10
+44b36 Has_Next{boolean} 3|126b36 132m7 150m7
+53V13*Next_Integer_Partition{13R9} 54=7 54>35 3|169b13 227l8 227t30
+54a7 Parts{1|48A9} 3|170b7 172r36 180r16 182r65 184r27 192r13 201r16 209r38
+. 218r18 221m10
+54i35 Len{natural} 3|170b35 180r10 182r60 184r34 191r21 202r15
+X 3 ricemath_combinatorics-partition.adb
+5N4 Width 36r26
+7A9 Counts(1|45M9)<integer><integer> 13r46 16r15 33r46 34r15 51r15 61r16
+. 90r16
+9V13 Valid_Growth{boolean} 9>27 18b13 31l8 31t20 65s14 133s14
+9a27 Growth{1|48A9} 18b27 21r10 24r20
+13V13 Make_Counts{7A9} 13>26 33b13 48l8 48t19 73s16 99s16
+13i26 N{natural} 33b26 39r29 40r29
+15V13 Completions{1|45M9} 16>7 16>23 16>34 50b13 57l8 57t19 79s37 100s18
+. 111s38
+16a7 Table{7A9} 51b7 56r14
+16i23 Remaining{natural} 51b23 53r10 56r21
+16i34 Blocks{natural} 51b34 53r36 56r32
+19i7 Blocks{natural} 25r21 28m10 28r33
+24i11 Value=24:20{natural} 25r13 28r41
+34a7 Table{7A9} 37m10 41m13 43r17 44r17 47r14
+36i11 Blocks{integer} 37r20
+39i11 Remaining{integer} 40r33 41r20 43r24 44r24
+40i14 Blocks{integer} 41r31 42r21 43r39 44r39
+60i7 N{natural} 73r29 74r21 79r57
+61a7 Table{7A9} 73m7 79r50
+62m7 Rank{1|45M9} 78m13 79r15 83r36
+63i7 Blocks{natural} 79r68 80m13 80r36
+74i11 I{integer} 76r64 79r61
+76i13 Value{natural} 79r28 80r44
+89i7 N{natural} 94r10 99r29 100r38 109r21 111r58
+90a7 Table{7A9} 99m7 100r31 111r51
+91m7 Rest{1|45M9} 114r43 115m16 115r24
+92i7 Blocks{natural} 111r69 114r27 119m13 119r36
+109i11 I{integer} 111r62 118r38
+111m13 Block{1|45M9} 114r51 115r31
+112i13 Value{natural} 114r19 116m16 116r25 118r44 119r44
+128i7 F{integer} 137r21 140r49 146r15 146r36 148r18
+129i7 Blocks{natural} 137r30 140m10 140r33
+130i7 Step{integer} 138m13 142r10 146r19 146r40 147r16
+136i11 I{integer} 137r25 138r21 140r53
+147i11 I{integer} 148r22
+154V13 Valid_Parts{boolean} 154>26 154>47 156b13 167l8 167t19 184s14
+154a26 Parts{1|48A9} 156b26 157r31 160r13 161r36 161r56
+154i47 Len{natural} 156b47 159r21
+157i7 F{integer} 160r20 161r43 161r63
+159i11 I{integer} 160r24 161r21 161r47 161r67
+172i7 F{integer} 192r20 201r23 221r17
+173i7 Pivot{integer} 193m13 196r10 201r27 202r21 206r28 220r16
+174i7 Value{natural} 201m7 203r22 204r24 224r18
+175i7 Rest{natural} 202m7 203r15 204r15
+176i7 Full{natural} 203m7 207r30
+177i7 Tail{natural} 204m7 208r15 222r50 223r18
+178i7 Needed{long_long_integer} 205m7 209r10 217r24 220r34 222r33 226r64
+191i11 I{integer} 192r24 193r22
+220i11 I{integer} 221r21 222r16
+

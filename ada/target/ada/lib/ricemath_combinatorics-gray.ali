@@ -1,0 +1,52 @@
+V "GNAT Lib v14"
+A -O1
+A -gnatA
+A -gnat2022
+A -gnatwa
+A -gnatwe
+A -gnata
+A -gnatVa
+A -gnatVF
+A -gnaty
+A -ffp-contract=off
+A -mtune=generic
+A -march=x86-64
+P ZX
+
+RN
+RV NO_IMPLEMENTATION_PRAGMAS
+
+U ricemath_combinatorics.gray%b  ricemath_combinatorics-gray.adb  242496f6 NE OO PK
+W interfaces%s		interfac.ads		interfac.ali
+W ricemath_combinatorics%s  ricemath_combinatorics.adb  ricemath_combinatorics.ali
+
+U ricemath_combinatorics.gray%s  ricemath_combinatorics-gray.ads  9615e775 EE NE OO PK
+W ricemath_combinatorics%s  ricemath_combinatorics.adb  ricemath_combinatorics.ali
+
+D interfac.ads		20250523110204 9111f9c1 interfaces%s
+D ricemath_combinatorics.ads  20261223205858 7f01af7b ricemath_combinatorics%s
+D ricemath_combinatorics-gray.ads  20261223205858 e914480e ricemath_combinatorics.gray%s
+D ricemath_combinatorics-gray.adb  20261223205858 5c212739 ricemath_combinatorics.gray%b
+D system.ads		20250523110204 14286b0f system%s
+G a e
+G c Z s b [gray_encode ricemath_combinatorics__gray 9 13 none]
+G c Z s b [gray_decode ricemath_combinatorics__gray 13 13 none]
+X 1 interfac.ads
+38K9*Interfaces 233e15 4|1w6 7r13 9r37 10r8 13r32 16r15 20r29
+84M9*Unsigned_64 4|7r24 9r48 10r19 16r26
+171V13*Shift_Right{84M9} 4|13s43 20s40
+X 2 ricemath_combinatorics.ads
+1K9*Ricemath_Combinatorics 115e27 3|3r9 15r5 4|3r14 26r5
+44M9*U64 3|9r34 9r46 13r33 13r45 4|9r25 12r34 12r46 13r8 15r33 15r45 23r14
+X 3 ricemath_combinatorics-gray.ads
+3K32*Gray 2|1k9 3|15l28 15e32 4|3b37 26l28 26t32
+9V13*Gray_Encode{2|44M9} 9>26 4|12b13
+9m26 Value{2|44M9} 4|13r21 13r64
+13V13*Gray_Decode{2|44M9} 13>26 4|15b13 24l8 24t19
+13m26 Code{2|44M9} 4|15b26 16r49
+X 4 ricemath_combinatorics-gray.adb
+9V13 To_Raw{1|84M9} 9>21 13s13 13s56 16s41
+9m21 V{2|44M9} 10r32
+16m7 Value{1|84M9} 20m10 20r19 20r53 23r19
+17i7 Shift{natural} 19r13 20r60 21m10 21r19
+

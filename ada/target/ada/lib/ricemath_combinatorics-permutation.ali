@@ -1,0 +1,93 @@
+V "GNAT Lib v14"
+A -O1
+A -gnatA
+A -gnat2022
+A -gnatwa
+A -gnatwe
+A -gnata
+A -gnatVa
+A -gnatVF
+A -gnaty
+A -ffp-contract=off
+A -mtune=generic
+A -march=x86-64
+P ZX
+
+RN
+RV NO_IMPLICIT_CONDITIONALS
+RV NO_STANDARD_STORAGE_POOLS
+RV NO_DYNAMIC_SIZED_OBJECTS
+RV NO_IMPLEMENTATION_PRAGMAS
+
+U ricemath_combinatorics.permutation%b  ricemath_combinatorics-permutation.adb  3d669b6a NE OO PK
+W ricemath_combinatorics%s  ricemath_combinatorics.adb  ricemath_combinatorics.ali
+
+U ricemath_combinatorics.permutation%s  ricemath_combinatorics-permutation.ads  121b7e8e EE NE OO PK
+W ricemath_combinatorics%s  ricemath_combinatorics.adb  ricemath_combinatorics.ali
+
+D ricemath_combinatorics.ads  20261223205858 7f01af7b ricemath_combinatorics%s
+D ricemath_combinatorics-permutation.ads  20261223205858 6d1ad1f5 ricemath_combinatorics.permutation%s
+D ricemath_combinatorics-permutation.adb  20261223205858 507c4a9f ricemath_combinatorics.permutation%b
+D system.ads		20250523110204 14286b0f system%s
+G a e
+G c Z s b [rank ricemath_combinatorics__permutation 13 13 none]
+G c Z s b [unrank ricemath_combinatorics__permutation 19 13 none]
+G c Z s b [next_permutation ricemath_combinatorics__permutation 27 14 none]
+G r c none [rank ricemath_combinatorics__permutation 13 13 none] [invalid_error ricemath_combinatorics 102 13 none]
+G r c none [unrank ricemath_combinatorics__permutation 19 13 none] [invalid_error ricemath_combinatorics 102 13 none]
+X 1 ricemath_combinatorics.ads
+1K9*Ricemath_Combinatorics 115e27 2|5r9 30r5 3|1r14 123r5
+7i4*Max_Len{natural} 3|17r14 51r14
+44M9*U64 3|8r25 13r16 46r15
+45M9*U128 2|20r14 3|14r16 34r32 34r47 42r14 45r15 47r15 48r15 57r27 67r27
+48A9*Index_Array(natural)<integer> 2|13r27 20r37 28r22 3|11r27 42r37 85r22
+51R9*Unit_Result 59e14 2|20r57 3|42r57
+51b22*Ok{boolean} 3|53m13 61m13 81m15
+57r13*Failure{25R9} 3|54m13 62m13
+91R9*U128_Result 99e14 2|13r47 3|11r47
+91b22*Ok{boolean} 3|18m18 26m19 38m15
+94m13*Value{45M9} 3|38m27
+97r13*Failure{25R9} 3|18m31 26m32
+102V13*Invalid_Error{25R9} 3|18s42 26s43 54s24 63s15
+X 2 ricemath_combinatorics-permutation.ads
+5K32*Permutation 1|1k9 2|30l28 30e39 3|1b37 123l28 123t39
+13V13*Rank{1|91R9} 13>19 3|11b13 39l8 39t12
+13a19 Items{1|48A9} 3|11b19 12r36 22r41 22r48
+19V13*Unrank{1|51R9} 20>7 20=20 3|41b13 82l8 82t14
+20m7 Rank{1|45M9} 3|42b7 47r23 59r10
+20a20 Out_Buf{1|48A9} 3|42b20 44r35 78m10 78r19
+27U14*Next_Permutation 28=7 28<35 3|84b14 121l8 121t24
+28a7 Items{1|48A9} 3|85b7 87r35 88r35 96r13 96r29 103r16 103r37 106r18 107m10
+. 107r30 108m10 115r18 116m10 116r28 117m10
+28b35 Has_Next{boolean} 3|85b35 100m7 101r10
+X 3 ricemath_combinatorics-permutation.adb
+5a4 Rule{string} 18r72 26r73
+8V13 Bit{boolean} 8>18 8>30 24s35 30s23 72s20
+8m18 Used{1|44M9} 9r9
+8i30 Value{natural} 9r19
+12i7 N{natural} 17r10 20r21 24r25 34r38
+13m7 Used{1|44M9} 24r40 30r28 35m13 35r21
+14m7 Result{1|45M9} 34m13 34r23 38r36
+15i7 Below{natural} 28m13 31m19 31r28 34r53
+20i11 I{integer} 22r62 34r42
+22i13 Value{natural} 24r16 24r46 29r27 35r32
+29i17 V{integer} 30r34
+44i7 N{natural} 51r10 56r21 66r21 67r33 71r28
+45m7 Block{1|45M9} 57m10 57r19 59r18 67m10 67r19 68r25 69r27
+46m7 Used{1|44M9} 72r25 79m10 79r18
+47m7 Rest{1|45M9} 68r18 69m10 69r18
+48m7 Skip{1|45M9} 68m10 74r26 75m16 75r24
+49i7 Slot{natural} 70m10 73m16 78r41 79r29
+56i11 K{integer} 57r33
+66i11 I{integer} 67r37 78r35
+71i14 Value{integer} 72r31 73r24
+87i7 F{integer} 96r20 96r36 103r23 103r44 106r25 107r17 107r37 108r17 115r25
+. 116r17 116r35 117r17
+88i7 N{natural} 95r21 102r19 113r13
+89i7 Rise{integer} 97m13 100r19 103r48 106r29 107r21 109r16
+90i7 Right{integer} 102m10 103r27 104m13 104r22 107r41 108r21
+91i7 Swap{natural} 106m10 108r31 115m10 117r28
+92i7 Lo{integer} 109m10 111m10 114r13 115r29 116r21 118m10 118r16
+93i7 Hi{integer} 113m7 114r18 116r39 117r21 119m10 119r16
+95i11 I{integer} 96r24 96r40 97r21
+
