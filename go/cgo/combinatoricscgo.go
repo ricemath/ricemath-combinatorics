@@ -21,7 +21,7 @@ type detail = C.rm_combinatorics_detail
 // sz converts an int to a C size. A negative value becomes a huge size, which
 // the C library rejects.
 func sz(i int) C.size_t {
-	return C.size_t(uint(i)) //nolint:gosec // a negative value must reach the C check as a huge size
+	return C.size_t(uint(i))
 }
 
 // buf is a C copy of an int slice. It is never empty, so its pointer is never nil.

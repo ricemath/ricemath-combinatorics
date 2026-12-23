@@ -241,9 +241,9 @@ var cases = map[string]func(t testing.TB, a api, args []string) (string, error){
 		}
 	},
 	"next_permutation": func(t testing.TB, a api, g []string) (string, error) {
-		var items []uint64
+		items := make([]uint64, 0, len(g[0]))
 		for _, v := range ints(t, g[0]) {
-			items = append(items, uint64(v)) //nolint:gosec // fixture items are small and not negative
+			items = append(items, uint64(v))
 		}
 		var seen []string
 		for {
@@ -298,6 +298,15 @@ func TestAgreementOnDerivedInputs(t *testing.T) {
 			t.Errorf("%s: pure %v (%v), cgo %v (%v)", what, g, ge, c, ce)
 		}
 	}
+	derivedPermutation(t, check)
+	derivedCombination(t, check)
+	derivedPartitionGrayTree(t, check)
+}
+
+type checker func(what string, g, c any, ge, ce error)
+
+func derivedPermutation(t *testing.T, check checker) {
+	t.Helper()
 	for _, r := range fixtureRows(t, "permutation_rank") {
 		p := ints(t, r.args[0])
 		gv, ce := pure.isEven(p)
@@ -314,6 +323,10 @@ func TestAgreementOnDerivedInputs(t *testing.T) {
 		ea, eb := pure.unrank(rank, a), viaC.unrank(rank, b)
 		check("unrank", a, b, ea, eb)
 	}
+}
+
+func derivedCombination(t *testing.T, check checker) {
+	t.Helper()
 	for _, r := range fixtureRows(t, "combination_rank") {
 		if r.errKind != "" {
 			continue
@@ -327,6 +340,10 @@ func TestAgreementOnDerivedInputs(t *testing.T) {
 		check("next_combination", pure.nextComb(n, a), viaC.nextComb(n, b), nil, nil)
 		check("next_combination items", a, b, nil, nil)
 	}
+}
+
+func derivedPartitionGrayTree(t *testing.T, check checker) {
+	t.Helper()
 	for _, r := range fixtureRows(t, "set_partition_rank") {
 		if r.errKind != "" {
 			continue
