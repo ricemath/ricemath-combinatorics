@@ -8,22 +8,22 @@ with Ada.Exceptions;
 package body ada_main is
 
    E073 : Short_Integer; pragma Import (Ada, E073, "system__os_lib_E");
-   E011 : Short_Integer; pragma Import (Ada, E011, "ada__exceptions_E");
-   E015 : Short_Integer; pragma Import (Ada, E015, "system__soft_links_E");
-   E024 : Short_Integer; pragma Import (Ada, E024, "system__exception_table_E");
-   E040 : Short_Integer; pragma Import (Ada, E040, "ada__containers_E");
+   E013 : Short_Integer; pragma Import (Ada, E013, "ada__exceptions_E");
+   E017 : Short_Integer; pragma Import (Ada, E017, "system__soft_links_E");
+   E026 : Short_Integer; pragma Import (Ada, E026, "system__exception_table_E");
+   E042 : Short_Integer; pragma Import (Ada, E042, "ada__containers_E");
    E068 : Short_Integer; pragma Import (Ada, E068, "ada__io_exceptions_E");
-   E031 : Short_Integer; pragma Import (Ada, E031, "ada__numerics_E");
+   E033 : Short_Integer; pragma Import (Ada, E033, "ada__numerics_E");
    E055 : Short_Integer; pragma Import (Ada, E055, "ada__strings_E");
    E057 : Short_Integer; pragma Import (Ada, E057, "ada__strings__maps_E");
    E060 : Short_Integer; pragma Import (Ada, E060, "ada__strings__maps__constants_E");
-   E045 : Short_Integer; pragma Import (Ada, E045, "interfaces__c_E");
-   E025 : Short_Integer; pragma Import (Ada, E025, "system__exceptions_E");
+   E047 : Short_Integer; pragma Import (Ada, E047, "interfaces__c_E");
+   E027 : Short_Integer; pragma Import (Ada, E027, "system__exceptions_E");
    E084 : Short_Integer; pragma Import (Ada, E084, "system__object_reader_E");
-   E050 : Short_Integer; pragma Import (Ada, E050, "system__dwarf_lines_E");
-   E017 : Short_Integer; pragma Import (Ada, E017, "system__soft_links__initialize_E");
-   E039 : Short_Integer; pragma Import (Ada, E039, "system__traceback__symbolic_E");
-   E241 : Short_Integer; pragma Import (Ada, E241, "ada__assertions_E");
+   E052 : Short_Integer; pragma Import (Ada, E052, "system__dwarf_lines_E");
+   E019 : Short_Integer; pragma Import (Ada, E019, "system__soft_links__initialize_E");
+   E041 : Short_Integer; pragma Import (Ada, E041, "system__traceback__symbolic_E");
+   E230 : Short_Integer; pragma Import (Ada, E230, "ada__assertions_E");
    E109 : Short_Integer; pragma Import (Ada, E109, "ada__strings__utf_encoding_E");
    E117 : Short_Integer; pragma Import (Ada, E117, "ada__tags_E");
    E107 : Short_Integer; pragma Import (Ada, E107, "ada__strings__text_buffers_E");
@@ -35,14 +35,14 @@ package body ada_main is
    E152 : Short_Integer; pragma Import (Ada, E152, "system__file_io_E");
    E197 : Short_Integer; pragma Import (Ada, E197, "system__storage_pools_E");
    E195 : Short_Integer; pragma Import (Ada, E195, "system__finalization_masters_E");
-   E243 : Short_Integer; pragma Import (Ada, E243, "system__storage_pools__subpools_E");
+   E259 : Short_Integer; pragma Import (Ada, E259, "system__storage_pools__subpools_E");
    E123 : Short_Integer; pragma Import (Ada, E123, "ada__strings__unbounded_E");
    E170 : Short_Integer; pragma Import (Ada, E170, "ada__calendar_E");
    E148 : Short_Integer; pragma Import (Ada, E148, "ada__text_io_E");
-   E237 : Short_Integer; pragma Import (Ada, E237, "system__direct_io_E");
+   E257 : Short_Integer; pragma Import (Ada, E257, "system__direct_io_E");
    E199 : Short_Integer; pragma Import (Ada, E199, "system__pool_global_E");
-   E235 : Short_Integer; pragma Import (Ada, E235, "system__regexp_E");
-   E226 : Short_Integer; pragma Import (Ada, E226, "ada__directories_E");
+   E255 : Short_Integer; pragma Import (Ada, E255, "system__regexp_E");
+   E246 : Short_Integer; pragma Import (Ada, E246, "ada__directories_E");
    E155 : Short_Integer; pragma Import (Ada, E155, "aunit_E");
    E157 : Short_Integer; pragma Import (Ada, E157, "aunit__memory_E");
    E164 : Short_Integer; pragma Import (Ada, E164, "aunit__memory__utils_E");
@@ -57,15 +57,17 @@ package body ada_main is
    E215 : Short_Integer; pragma Import (Ada, E215, "aunit__reporter__text_E");
    E222 : Short_Integer; pragma Import (Ada, E222, "aunit__test_suites_E");
    E220 : Short_Integer; pragma Import (Ada, E220, "aunit__run_E");
-   E224 : Short_Integer; pragma Import (Ada, E224, "fixture_reader_E");
-   E249 : Short_Integer; pragma Import (Ada, E249, "replay_E");
-   E258 : Short_Integer; pragma Import (Ada, E258, "ricemath_combinatorics__arithmetic_E");
-   E260 : Short_Integer; pragma Import (Ada, E260, "ricemath_combinatorics__combination_E");
-   E263 : Short_Integer; pragma Import (Ada, E263, "ricemath_combinatorics__gray_E");
-   E265 : Short_Integer; pragma Import (Ada, E265, "ricemath_combinatorics__necklace_E");
-   E267 : Short_Integer; pragma Import (Ada, E267, "ricemath_combinatorics__partition_E");
-   E269 : Short_Integer; pragma Import (Ada, E269, "ricemath_combinatorics__permutation_E");
-   E271 : Short_Integer; pragma Import (Ada, E271, "ricemath_combinatorics__tree_E");
+   E242 : Short_Integer; pragma Import (Ada, E242, "docs_check_E");
+   E244 : Short_Integer; pragma Import (Ada, E244, "fixture_reader_E");
+   E265 : Short_Integer; pragma Import (Ada, E265, "replay_E");
+   E232 : Short_Integer; pragma Import (Ada, E232, "ricemath_combinatorics__arithmetic_E");
+   E272 : Short_Integer; pragma Import (Ada, E272, "ricemath_combinatorics__combination_E");
+   E234 : Short_Integer; pragma Import (Ada, E234, "ricemath_combinatorics__gray_E");
+   E236 : Short_Integer; pragma Import (Ada, E236, "ricemath_combinatorics__necklace_E");
+   E275 : Short_Integer; pragma Import (Ada, E275, "ricemath_combinatorics__partition_E");
+   E238 : Short_Integer; pragma Import (Ada, E238, "ricemath_combinatorics__permutation_E");
+   E224 : Short_Integer; pragma Import (Ada, E224, "doc_example_E");
+   E277 : Short_Integer; pragma Import (Ada, E277, "ricemath_combinatorics__tree_E");
 
    Sec_Default_Sized_Stacks : array (1 .. 1) of aliased System.Secondary_Stack.SS_Stack (System.Parameters.Runtime_Default_Sec_Stack_Size);
 
@@ -76,7 +78,7 @@ package body ada_main is
 
    procedure finalize_library is
    begin
-      E224 := E224 - 1;
+      E244 := E244 - 1;
       declare
          procedure F1;
          pragma Import (Ada, F1, "fixture_reader__finalize_spec");
@@ -136,7 +138,7 @@ package body ada_main is
          procedure F9;
          pragma Import (Ada, F9, "ada__directories__finalize_body");
       begin
-         E226 := E226 - 1;
+         E246 := E246 - 1;
          F9;
       end;
       declare
@@ -145,7 +147,7 @@ package body ada_main is
       begin
          F10;
       end;
-      E235 := E235 - 1;
+      E255 := E255 - 1;
       declare
          procedure F11;
          pragma Import (Ada, F11, "system__regexp__finalize_spec");
@@ -159,7 +161,7 @@ package body ada_main is
       begin
          F12;
       end;
-      E237 := E237 - 1;
+      E257 := E257 - 1;
       declare
          procedure F13;
          pragma Import (Ada, F13, "system__direct_io__finalize_spec");
@@ -180,7 +182,7 @@ package body ada_main is
       begin
          F15;
       end;
-      E243 := E243 - 1;
+      E259 := E259 - 1;
       declare
          procedure F16;
          pragma Import (Ada, F16, "system__storage_pools__subpools__finalize_spec");
@@ -305,13 +307,13 @@ package body ada_main is
       Ada.Exceptions'Elab_Spec;
       System.Soft_Links'Elab_Spec;
       System.Exception_Table'Elab_Body;
-      E024 := E024 + 1;
+      E026 := E026 + 1;
       Ada.Containers'Elab_Spec;
-      E040 := E040 + 1;
+      E042 := E042 + 1;
       Ada.Io_Exceptions'Elab_Spec;
       E068 := E068 + 1;
       Ada.Numerics'Elab_Spec;
-      E031 := E031 + 1;
+      E033 := E033 + 1;
       Ada.Strings'Elab_Spec;
       E055 := E055 + 1;
       Ada.Strings.Maps'Elab_Spec;
@@ -319,23 +321,23 @@ package body ada_main is
       Ada.Strings.Maps.Constants'Elab_Spec;
       E060 := E060 + 1;
       Interfaces.C'Elab_Spec;
-      E045 := E045 + 1;
+      E047 := E047 + 1;
       System.Exceptions'Elab_Spec;
-      E025 := E025 + 1;
+      E027 := E027 + 1;
       System.Object_Reader'Elab_Spec;
       E084 := E084 + 1;
       System.Dwarf_Lines'Elab_Spec;
-      E050 := E050 + 1;
+      E052 := E052 + 1;
       System.Os_Lib'Elab_Body;
       E073 := E073 + 1;
       System.Soft_Links.Initialize'Elab_Body;
+      E019 := E019 + 1;
       E017 := E017 + 1;
-      E015 := E015 + 1;
       System.Traceback.Symbolic'Elab_Body;
-      E039 := E039 + 1;
-      E011 := E011 + 1;
+      E041 := E041 + 1;
+      E013 := E013 + 1;
       Ada.Assertions'Elab_Spec;
-      E241 := E241 + 1;
+      E230 := E230 + 1;
       Ada.Strings.Utf_Encoding'Elab_Spec;
       E109 := E109 + 1;
       Ada.Tags'Elab_Spec;
@@ -361,7 +363,7 @@ package body ada_main is
       System.Finalization_Masters'Elab_Body;
       E195 := E195 + 1;
       System.Storage_Pools.Subpools'Elab_Spec;
-      E243 := E243 + 1;
+      E259 := E259 + 1;
       Ada.Strings.Unbounded'Elab_Spec;
       E123 := E123 + 1;
       Ada.Calendar'Elab_Spec;
@@ -371,14 +373,14 @@ package body ada_main is
       Ada.Text_Io'Elab_Body;
       E148 := E148 + 1;
       System.Direct_Io'Elab_Spec;
-      E237 := E237 + 1;
+      E257 := E257 + 1;
       System.Pool_Global'Elab_Spec;
       E199 := E199 + 1;
       System.Regexp'Elab_Spec;
-      E235 := E235 + 1;
+      E255 := E255 + 1;
       Ada.Directories'Elab_Spec;
       Ada.Directories'Elab_Body;
-      E226 := E226 + 1;
+      E246 := E246 + 1;
       E157 := E157 + 1;
       E155 := E155 + 1;
       E164 := E164 + 1;
@@ -403,16 +405,18 @@ package body ada_main is
       Aunit.Test_Suites'Elab_Spec;
       E222 := E222 + 1;
       E220 := E220 + 1;
+      E242 := E242 + 1;
       Fixture_Reader'Elab_Spec;
-      E224 := E224 + 1;
-      E249 := E249 + 1;
-      E258 := E258 + 1;
-      E260 := E260 + 1;
-      E263 := E263 + 1;
+      E244 := E244 + 1;
       E265 := E265 + 1;
-      E267 := E267 + 1;
-      E269 := E269 + 1;
-      E271 := E271 + 1;
+      E232 := E232 + 1;
+      E272 := E272 + 1;
+      E234 := E234 + 1;
+      E236 := E236 + 1;
+      E275 := E275 + 1;
+      E238 := E238 + 1;
+      E224 := E224 + 1;
+      E277 := E277 + 1;
    end adainit;
 
    procedure Ada_Main_Program;
@@ -450,22 +454,24 @@ package body ada_main is
    end;
 
 --  BEGIN Object file/option list
-   --   /home/kevin/.cache/skybuild-keeper-runs/run-153335-ed83a4b734d94d7dbefd970f69fd6e53/demand-429b7143a15a4ad8a9431e347bdcd597-20261223-135513/work/ada/target/ada/lib/ricemath_combinatorics.o
-   --   /home/kevin/.cache/skybuild-keeper-runs/run-153335-ed83a4b734d94d7dbefd970f69fd6e53/demand-429b7143a15a4ad8a9431e347bdcd597-20261223-135513/work/ada/tests/target/ada/tests/fixture_reader.o
-   --   /home/kevin/.cache/skybuild-keeper-runs/run-153335-ed83a4b734d94d7dbefd970f69fd6e53/demand-429b7143a15a4ad8a9431e347bdcd597-20261223-135513/work/ada/tests/target/ada/tests/replay.o
-   --   /home/kevin/.cache/skybuild-keeper-runs/run-153335-ed83a4b734d94d7dbefd970f69fd6e53/demand-429b7143a15a4ad8a9431e347bdcd597-20261223-135513/work/ada/target/ada/lib/ricemath_combinatorics-arithmetic.o
-   --   /home/kevin/.cache/skybuild-keeper-runs/run-153335-ed83a4b734d94d7dbefd970f69fd6e53/demand-429b7143a15a4ad8a9431e347bdcd597-20261223-135513/work/ada/target/ada/lib/ricemath_combinatorics-combination.o
-   --   /home/kevin/.cache/skybuild-keeper-runs/run-153335-ed83a4b734d94d7dbefd970f69fd6e53/demand-429b7143a15a4ad8a9431e347bdcd597-20261223-135513/work/ada/target/ada/lib/ricemath_combinatorics-generic_core.o
-   --   /home/kevin/.cache/skybuild-keeper-runs/run-153335-ed83a4b734d94d7dbefd970f69fd6e53/demand-429b7143a15a4ad8a9431e347bdcd597-20261223-135513/work/ada/target/ada/lib/ricemath_combinatorics-gray.o
-   --   /home/kevin/.cache/skybuild-keeper-runs/run-153335-ed83a4b734d94d7dbefd970f69fd6e53/demand-429b7143a15a4ad8a9431e347bdcd597-20261223-135513/work/ada/target/ada/lib/ricemath_combinatorics-necklace.o
-   --   /home/kevin/.cache/skybuild-keeper-runs/run-153335-ed83a4b734d94d7dbefd970f69fd6e53/demand-429b7143a15a4ad8a9431e347bdcd597-20261223-135513/work/ada/target/ada/lib/ricemath_combinatorics-partition.o
-   --   /home/kevin/.cache/skybuild-keeper-runs/run-153335-ed83a4b734d94d7dbefd970f69fd6e53/demand-429b7143a15a4ad8a9431e347bdcd597-20261223-135513/work/ada/target/ada/lib/ricemath_combinatorics-permutation.o
-   --   /home/kevin/.cache/skybuild-keeper-runs/run-153335-ed83a4b734d94d7dbefd970f69fd6e53/demand-429b7143a15a4ad8a9431e347bdcd597-20261223-135513/work/ada/target/ada/lib/ricemath_combinatorics-tree.o
-   --   /home/kevin/.cache/skybuild-keeper-runs/run-153335-ed83a4b734d94d7dbefd970f69fd6e53/demand-429b7143a15a4ad8a9431e347bdcd597-20261223-135513/work/ada/tests/target/ada/tests/test_main.o
-   --   -L/home/kevin/.cache/skybuild-keeper-runs/run-153335-ed83a4b734d94d7dbefd970f69fd6e53/demand-429b7143a15a4ad8a9431e347bdcd597-20261223-135513/work/ada/tests/target/ada/tests/
-   --   -L/home/kevin/.cache/skybuild-keeper-runs/run-153335-ed83a4b734d94d7dbefd970f69fd6e53/demand-429b7143a15a4ad8a9431e347bdcd597-20261223-135513/work/ada/tests/target/ada/tests/
+   --   /home/kevin/.cache/skybuild-keeper-runs/run-153633-3dc15e3a869b499998e14329ea19bd82/demand-e57cb084f1dd41a4ad675d854d130f86-20261223-145857/work/ada/target/ada/lib/ricemath_combinatorics.o
+   --   /home/kevin/.cache/skybuild-keeper-runs/run-153633-3dc15e3a869b499998e14329ea19bd82/demand-e57cb084f1dd41a4ad675d854d130f86-20261223-145857/work/ada/tests/target/ada/tests/docs_check.o
+   --   /home/kevin/.cache/skybuild-keeper-runs/run-153633-3dc15e3a869b499998e14329ea19bd82/demand-e57cb084f1dd41a4ad675d854d130f86-20261223-145857/work/ada/tests/target/ada/tests/fixture_reader.o
+   --   /home/kevin/.cache/skybuild-keeper-runs/run-153633-3dc15e3a869b499998e14329ea19bd82/demand-e57cb084f1dd41a4ad675d854d130f86-20261223-145857/work/ada/tests/target/ada/tests/replay.o
+   --   /home/kevin/.cache/skybuild-keeper-runs/run-153633-3dc15e3a869b499998e14329ea19bd82/demand-e57cb084f1dd41a4ad675d854d130f86-20261223-145857/work/ada/target/ada/lib/ricemath_combinatorics-arithmetic.o
+   --   /home/kevin/.cache/skybuild-keeper-runs/run-153633-3dc15e3a869b499998e14329ea19bd82/demand-e57cb084f1dd41a4ad675d854d130f86-20261223-145857/work/ada/target/ada/lib/ricemath_combinatorics-combination.o
+   --   /home/kevin/.cache/skybuild-keeper-runs/run-153633-3dc15e3a869b499998e14329ea19bd82/demand-e57cb084f1dd41a4ad675d854d130f86-20261223-145857/work/ada/target/ada/lib/ricemath_combinatorics-generic_core.o
+   --   /home/kevin/.cache/skybuild-keeper-runs/run-153633-3dc15e3a869b499998e14329ea19bd82/demand-e57cb084f1dd41a4ad675d854d130f86-20261223-145857/work/ada/target/ada/lib/ricemath_combinatorics-gray.o
+   --   /home/kevin/.cache/skybuild-keeper-runs/run-153633-3dc15e3a869b499998e14329ea19bd82/demand-e57cb084f1dd41a4ad675d854d130f86-20261223-145857/work/ada/target/ada/lib/ricemath_combinatorics-necklace.o
+   --   /home/kevin/.cache/skybuild-keeper-runs/run-153633-3dc15e3a869b499998e14329ea19bd82/demand-e57cb084f1dd41a4ad675d854d130f86-20261223-145857/work/ada/target/ada/lib/ricemath_combinatorics-partition.o
+   --   /home/kevin/.cache/skybuild-keeper-runs/run-153633-3dc15e3a869b499998e14329ea19bd82/demand-e57cb084f1dd41a4ad675d854d130f86-20261223-145857/work/ada/target/ada/lib/ricemath_combinatorics-permutation.o
+   --   /home/kevin/.cache/skybuild-keeper-runs/run-153633-3dc15e3a869b499998e14329ea19bd82/demand-e57cb084f1dd41a4ad675d854d130f86-20261223-145857/work/ada/tests/target/ada/tests/doc_example.o
+   --   /home/kevin/.cache/skybuild-keeper-runs/run-153633-3dc15e3a869b499998e14329ea19bd82/demand-e57cb084f1dd41a4ad675d854d130f86-20261223-145857/work/ada/target/ada/lib/ricemath_combinatorics-tree.o
+   --   /home/kevin/.cache/skybuild-keeper-runs/run-153633-3dc15e3a869b499998e14329ea19bd82/demand-e57cb084f1dd41a4ad675d854d130f86-20261223-145857/work/ada/tests/target/ada/tests/test_main.o
+   --   -L/home/kevin/.cache/skybuild-keeper-runs/run-153633-3dc15e3a869b499998e14329ea19bd82/demand-e57cb084f1dd41a4ad675d854d130f86-20261223-145857/work/ada/tests/target/ada/tests/
+   --   -L/home/kevin/.cache/skybuild-keeper-runs/run-153633-3dc15e3a869b499998e14329ea19bd82/demand-e57cb084f1dd41a4ad675d854d130f86-20261223-145857/work/ada/tests/target/ada/tests/
    --   -L/usr/lib/x86_64-linux-gnu/ada/adalib/aunit/
-   --   -L/home/kevin/.cache/skybuild-keeper-runs/run-153335-ed83a4b734d94d7dbefd970f69fd6e53/demand-429b7143a15a4ad8a9431e347bdcd597-20261223-135513/work/ada/target/ada/lib/
+   --   -L/home/kevin/.cache/skybuild-keeper-runs/run-153633-3dc15e3a869b499998e14329ea19bd82/demand-e57cb084f1dd41a4ad675d854d130f86-20261223-145857/work/ada/target/ada/lib/
    --   -L/usr/lib/gcc/x86_64-linux-gnu/14/adalib/
    --   -shared
    --   -lgnat-14

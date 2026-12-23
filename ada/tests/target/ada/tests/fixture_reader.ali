@@ -111,8 +111,8 @@ D a-stuten.ads		20250523110204 c6ced0ae ada.strings.utf_encoding%s
 D a-tags.ads		20250523110204 9eaa38c6 ada.tags%s
 D a-unccon.ads		20250523110204 0e9b276f ada.unchecked_conversion%s
 D a-uncdea.ads		20250523110204 c3a8ac65 ada.unchecked_deallocation%s
-D fixture_reader.ads	20261223195514 0b0b24b8 fixture_reader%s
-D fixture_reader.adb	20261223195514 54034914 fixture_reader%b
+D fixture_reader.ads	20261223205858 0b0b24b8 fixture_reader%s
+D fixture_reader.adb	20261223205858 54034914 fixture_reader%b
 D interfac.ads		20250523110204 9111f9c1 interfaces%s
 D i-c.ads		20250523110204 aac316ce interfaces.c%s
 D i-cstrea.ads		20250523110204 ffd01b9d interfaces.c_streams%s

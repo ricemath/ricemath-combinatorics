@@ -1,4 +1,5 @@
 --  The AUnit harness. The first argument is the path of Cargo.toml.
+with Ada.Characters.Latin_1;
 with Ada.Command_Line;
 with Ada.Exceptions;
 with Ada.Strings.Fixed;
@@ -9,6 +10,8 @@ with AUnit.Reporter.Text;
 with AUnit.Run;
 with AUnit.Simple_Test_Cases;
 with AUnit.Test_Suites;
+with Doc_Example;
+with Docs_Check;
 with Fixture_Reader;
 with Replay;
 with Ricemath_Combinatorics;
@@ -24,6 +27,7 @@ with Ricemath_Combinatorics.Tree;
 procedure Test_Main is
    use Ricemath_Combinatorics;
    use AUnit.Assertions;
+   use Ada.Strings.Unbounded;
 
    package Float_Core is new Ricemath_Combinatorics.Generic_Core (Float);
    package Long_Core is new Ricemath_Combinatorics.Generic_Core (Long_Float);
@@ -1160,6 +1164,134 @@ procedure Test_Main is
       Assert (not Prufer_Encode (Natural'Last, None, Work, Buf).Ok, "huge n");
    end Tree_Rules_Port;
 
+   LF : constant Character := Ada.Characters.Latin_1.LF;
+
+   --  The folder of Cargo.toml, with its last slash.
+   function Root return String is
+      Arg : constant String := Ada.Command_Line.Argument (1);
+   begin
+      return Arg (Arg'First .. Arg'Last - 10);
+   end Root;
+
+   --  Each public subprogram of the 7 packages has a full section in
+   --  docs/ada.md.
+   procedure Docs_Port is
+      Doc     : constant String := Docs_Check.Read (Root & "docs/ada.md");
+      Missing : String (1 .. 600);
+      Last    : Natural;
+      Count   : Natural;
+      Total   : Natural := 0;
+
+      procedure Unit (Name : String) is
+      begin
+         Docs_Check.Check_Spec
+           (Root & "ada/src/ricemath_combinatorics-" & Name & ".ads",
+            Doc,
+            Missing,
+            Last,
+            Count);
+         Total := Total + Count;
+         Assert
+           (Last = 0,
+            "no full section in docs/ada.md for:" & Missing (1 .. Last));
+      end Unit;
+   begin
+      Unit ("arithmetic");
+      Unit ("combination");
+      Unit ("gray");
+      Unit ("necklace");
+      Unit ("partition");
+      Unit ("permutation");
+      Unit ("tree");
+      Assert (Total = 24, "24 public subprograms, found" & Total'Image);
+   end Docs_Port;
+
+   Collected : Ada.Strings.Unbounded.Unbounded_String;
+
+   procedure Collect (Line : String) is
+   begin
+      Ada.Strings.Unbounded.Append (Collected, Line & LF);
+   end Collect;
+
+   --  The example code and its output equal the blocks of docs/ada.md. A
+   --  changed line fails with a message that names the line.
+   procedure Example_Port is
+      Doc    : constant String := Docs_Check.Read (Root & "docs/ada.md");
+      Source : constant String :=
+        Docs_Check.Read (Root & "ada/examples/doc_example.adb");
+   begin
+      declare
+         Code : constant String :=
+           Docs_Check.Diff
+             (Source,
+              Docs_Check.Block
+                (Doc, "<!-- source of ada/examples/doc_example.adb -->"));
+      begin
+         Assert (Code = "", "example code differs from docs/ada.md: " & Code);
+      end;
+      Collected := Ada.Strings.Unbounded.Null_Unbounded_String;
+      Doc_Example.Run (Collect'Access);
+      declare
+         Output : constant String :=
+           Docs_Check.Diff
+             (Docs_Check.Block
+                (Doc, "<!-- expected output of ada/examples/example.adb -->"),
+              Ada.Strings.Unbounded.To_String (Collected));
+      begin
+         Assert
+           (Output = "", "example output differs from docs/ada.md: " & Output);
+      end;
+      Assert
+        (Docs_Check.Diff ("a" & LF & "b" & LF, "a" & LF & "c" & LF)
+         = "line 2: expected ""b"" but found ""c""",
+         "a changed line is named");
+      Assert (Docs_Check.Diff ("a" & LF, "a" & LF) = "", "equal texts");
+      Assert
+        (Docs_Check.Diff ("a" & LF, "a" & LF & "b" & LF)
+         = "line 2: expected """" but found ""b""",
+         "an extra line is named");
+   end Example_Port;
+
+   --  The Alire manifest has each field that the index shows.
+   procedure Alire_Port is
+      M    : constant String := LF & Docs_Check.Read (Root & "ada/alire.toml");
+      Desc : constant String := Docs_Check.Value_Of (M, "description");
+      Tags : constant String := Docs_Check.Value_Of (M, "tags");
+      Open : Natural := 0;
+      Seen : Natural := 0;
+   begin
+      Assert (Desc'Length >= 2, "description is set");
+      Assert (Desc'Length - 2 <= 72, "description has at most 72 characters");
+      Assert (Docs_Check.Value_Of (M, "long-description") /= "", "long text");
+      Assert (Docs_Check.Value_Of (M, "website") /= "", "website");
+      Assert (Docs_Check.Value_Of (M, "licenses") /= "", "licenses");
+      Assert (Tags /= "", "tags");
+      Assert
+        (Docs_Check.Value_Of (M, "authors") = "[""Kevin J. Rice""]", "authors");
+      Assert
+        (Docs_Check.Value_Of (M, "maintainers")
+         = "[""Kevin J. Rice <info@ricemath.com>""]",
+         "maintainers");
+      Assert
+        (Docs_Check.Value_Of (M, "maintainers-logins") = "[""justanyone""]",
+         "maintainers-logins");
+      Assert
+        (Docs_Check.Has (M, "https://ricemath.com/combinatorics"),
+         "link to the page");
+      for J in Tags'Range loop
+         if Tags (J) = '"' then
+            if Open = 0 then
+               Open := J;
+            else
+               Assert (J - Open - 1 <= 15, "each tag has at most 15 characters");
+               Seen := Seen + 1;
+               Open := 0;
+            end if;
+         end if;
+      end loop;
+      Assert (Seen >= 1, "at least one tag");
+   end Alire_Port;
+
    type Case_Kind is
      (Version_Case,
       Error_Case,
@@ -1173,7 +1305,10 @@ procedure Test_Main is
       Necklace_Case,
       Partition_Case,
       Permutation_Case,
-      Tree_Case);
+      Tree_Case,
+      Docs_Case,
+      Example_Case,
+      Alire_Case);
 
    type Test_Case (Kind : Case_Kind) is
      new AUnit.Simple_Test_Cases.Test_Case with null record;
@@ -1311,6 +1446,15 @@ procedure Test_Main is
             Replay_Tree (Fixture_Reader.Read (Fixture_Path));
             Tree_Round_Trip_Port;
             Tree_Rules_Port;
+
+         when Docs_Case =>
+            Docs_Port;
+
+         when Example_Case =>
+            Example_Port;
+
+         when Alire_Case =>
+            Alire_Port;
       end case;
    end Run_Test;
 
@@ -1328,6 +1472,9 @@ procedure Test_Main is
    Part_Test     : aliased Test_Case (Partition_Case);
    Perm_Test     : aliased Test_Case (Permutation_Case);
    Tree_Test     : aliased Test_Case (Tree_Case);
+   Docs_Test     : aliased Test_Case (Docs_Case);
+   Example_Test  : aliased Test_Case (Example_Case);
+   Alire_Test    : aliased Test_Case (Alire_Case);
 
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
       Result : constant AUnit.Test_Suites.Access_Test_Suite :=
@@ -1347,6 +1494,9 @@ procedure Test_Main is
       Result.Add_Test (Part_Test'Unchecked_Access);
       Result.Add_Test (Perm_Test'Unchecked_Access);
       Result.Add_Test (Tree_Test'Unchecked_Access);
+      Result.Add_Test (Docs_Test'Unchecked_Access);
+      Result.Add_Test (Example_Test'Unchecked_Access);
+      Result.Add_Test (Alire_Test'Unchecked_Access);
       return Result;
    end Suite;
 
