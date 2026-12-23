@@ -2,6 +2,7 @@ package Math::RiceMath::Combinatorics::Error;
 
 use strict;
 use warnings;
+use Carp qw(croak);
 
 our $VERSION = '0.0.0';
 
@@ -37,7 +38,7 @@ sub new {
 
 sub throw {
     my ( $class, %arg ) = @_;
-    die $class->new(%arg);
+    croak $class->new(%arg);
 }
 
 sub class_for_kind {
