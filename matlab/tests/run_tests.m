@@ -1,7 +1,7 @@
 function failures = run_tests()
-%RUN_TESTS Run test() on every test_*.m file of this folder; return the failure count.
-%
-%   Copyright (c) 2026 Kevin J. Rice
+    % RUN_TESTS Run test() on every test_*.m file of this folder; return the failure count.
+    %
+    %   Copyright (c) 2026 Kevin J. Rice
 
     folder = fileparts(mfilename('fullpath'));
     files = dir(fullfile(folder, 'test_*.m'));

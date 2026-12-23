@@ -1,7 +1,7 @@
 function test_part1()
-%TEST_PART1 Octave tests of the MEX gateway (run by run_tests).
-%
-%   Copyright (c) 2026 Kevin J. Rice
+    % TEST_PART1 Octave tests of the MEX gateway (run by run_tests).
+    %
+    %   Copyright (c) 2026 Kevin J. Rice
 end
 
 % Expected values come from one run of the Rust crate: gray_encode(5) = 7,
