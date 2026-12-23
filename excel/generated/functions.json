@@ -1,0 +1,509 @@
+{
+  "functions": [
+    {
+      "id": "INVERSE",
+      "name": "INVERSE",
+      "description": "Returns the inverse of a permutation of 0 to n-1.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "The permutation: a range of whole numbers from 0 to n-1, each once, row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "description": "The inverse permutation as a column.",
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "COMPOSE",
+      "name": "COMPOSE",
+      "description": "Returns the composition of two permutations of the same length: item i is p[q[i]].",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "The first permutation: a range of whole numbers from 0 to n-1, row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "q",
+          "description": "The second permutation: a range of the same length, row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "description": "The composed permutation as a column.",
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "INVERSIONS",
+      "name": "INVERSIONS",
+      "description": "Counts the inversions of a permutation: the pairs i < j with p[i] > p[j].",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "The permutation: a range of whole numbers from 0 to n-1, each once, row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "description": "The number of inversions, as digit text above 2^53.",
+        "type": "any",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "IS_EVEN",
+      "name": "IS_EVEN",
+      "description": "Tests whether a permutation is even.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "The permutation: a range of whole numbers from 0 to n-1, each once, row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "description": "TRUE for an even permutation, FALSE for an odd one.",
+        "type": "boolean",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CYCLE_TYPE",
+      "name": "CYCLE_TYPE",
+      "description": "Returns the cycle lengths of a permutation, in the order of the library.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "The permutation: a range of whole numbers from 0 to n-1, each once, row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "description": "The cycle lengths as a column.",
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ORDER",
+      "name": "ORDER",
+      "description": "Returns the order of a permutation: the least m above 0 with p^m equal to the identity.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "The permutation: a range of whole numbers from 0 to n-1, each once, row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "description": "The order, as digit text above 2^53.",
+        "type": "any",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "COMBINATION_RANK",
+      "name": "COMBINATION_RANK",
+      "description": "Returns the rank of a k-subset of 0 to n-1 in lexicographic order.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "The size of the base set: a whole number.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "items",
+          "description": "The subset: a range of increasing whole numbers below n, row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "description": "The rank from 0, as digit text above 2^53.",
+        "type": "any",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "COMBINATION_UNRANK",
+      "name": "COMBINATION_UNRANK",
+      "description": "Returns the k-subset of 0 to n-1 with a given rank.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "The size of the base set: a whole number.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rank",
+          "description": "The rank from 0: a whole number up to 2^53, or digit text.",
+          "type": "any",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "out",
+          "description": "The size k of the subset: a whole number.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "description": "The subset as a column.",
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "NEXT_COMBINATION",
+      "name": "NEXT_COMBINATION",
+      "description": "Returns the next k-subset of 0 to n-1 in lexicographic order.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "The size of the base set: a whole number.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "items",
+          "description": "The subset: a range of increasing whole numbers below n, row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "description": "The next subset as a column, or #N/A for the last one.",
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "GRAY_ENCODE",
+      "name": "GRAY_ENCODE",
+      "description": "Returns the binary reflected Gray code of a number.",
+      "parameters": [
+        {
+          "name": "value",
+          "description": "The number: a whole number from 0 to 2^64-1, as digit text above 2^53.",
+          "type": "any",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "description": "The Gray code, as digit text above 2^53.",
+        "type": "any",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "GRAY_DECODE",
+      "name": "GRAY_DECODE",
+      "description": "Returns the number that has a given binary reflected Gray code.",
+      "parameters": [
+        {
+          "name": "code",
+          "description": "The Gray code: a whole number from 0 to 2^64-1, as digit text above 2^53.",
+          "type": "any",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "description": "The number, as digit text above 2^53.",
+        "type": "any",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "LEAST_ROTATION",
+      "name": "LEAST_ROTATION",
+      "description": "Returns the position of the least rotation of a list.",
+      "parameters": [
+        {
+          "name": "items",
+          "description": "The list: a range of whole numbers, row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "description": "The start index from 0 of the least rotation.",
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "NEXT_NECKLACE",
+      "name": "NEXT_NECKLACE",
+      "description": "Returns the next necklace of the same length over k symbols in lexicographic order.",
+      "parameters": [
+        {
+          "name": "k",
+          "description": "The number of symbols: a whole number.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "items",
+          "description": "The necklace: a range of whole numbers below k, row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "description": "The next necklace as a column, or #N/A for the last one.",
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "NECKLACE_COUNT",
+      "name": "NECKLACE_COUNT",
+      "description": "Counts the necklaces of n beads with k colours (rotations are equal).",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "The number of beads: a whole number.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "k",
+          "description": "The number of colours: a whole number.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "description": "The count, as digit text above 2^53.",
+        "type": "any",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "BRACELET_COUNT",
+      "name": "BRACELET_COUNT",
+      "description": "Counts the bracelets of n beads with k colours (rotations and reflections are equal).",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "The number of beads: a whole number.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "k",
+          "description": "The number of colours: a whole number.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "description": "The count, as digit text above 2^53.",
+        "type": "any",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SET_PARTITION_RANK",
+      "name": "SET_PARTITION_RANK",
+      "description": "Returns the rank of a set partition given as a restricted growth string.",
+      "parameters": [
+        {
+          "name": "growth",
+          "description": "The growth string: a range of whole numbers, row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "description": "The rank from 0, as digit text above 2^53.",
+        "type": "any",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SET_PARTITION_UNRANK",
+      "name": "SET_PARTITION_UNRANK",
+      "description": "Returns the set partition of n items with a given rank.",
+      "parameters": [
+        {
+          "name": "rank",
+          "description": "The rank from 0: a whole number up to 2^53, or digit text.",
+          "type": "any",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "out",
+          "description": "The number n of items: a whole number.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "description": "The restricted growth string as a column.",
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "NEXT_SET_PARTITION",
+      "name": "NEXT_SET_PARTITION",
+      "description": "Returns the next set partition as a restricted growth string.",
+      "parameters": [
+        {
+          "name": "growth",
+          "description": "The growth string: a range of whole numbers, row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "description": "The next growth string as a column, or #N/A for the last one.",
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "NEXT_INTEGER_PARTITION",
+      "name": "NEXT_INTEGER_PARTITION",
+      "description": "Returns the next integer partition in reverse lexicographic order.",
+      "parameters": [
+        {
+          "name": "parts",
+          "description": "The parts: a range of whole numbers in falling order, row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "len",
+          "description": "The number of parts to use from the range; empty for all of them.",
+          "type": "number",
+          "dimensionality": "scalar",
+          "optional": true
+        }
+      ],
+      "result": {
+        "description": "The next partition as a column, or #N/A for the last one.",
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "RANK",
+      "name": "RANK",
+      "description": "Returns the rank of a permutation in lexicographic order.",
+      "parameters": [
+        {
+          "name": "permutation",
+          "description": "The permutation: a range of whole numbers from 0 to n-1, each once.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "description": "The rank from 0, as digit text above 2^53.",
+        "type": "any",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "UNRANK",
+      "name": "UNRANK",
+      "description": "Returns the permutation of n items with a given rank.",
+      "parameters": [
+        {
+          "name": "rank",
+          "description": "The rank from 0: a whole number up to 2^53, or digit text.",
+          "type": "any",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "out",
+          "description": "The number n of items: a whole number.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "description": "The permutation as a column.",
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "NEXT_PERMUTATION",
+      "name": "NEXT_PERMUTATION",
+      "description": "Returns the next permutation in lexicographic order.",
+      "parameters": [
+        {
+          "name": "items",
+          "description": "The items: a range of whole numbers, row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "description": "The next arrangement as a column, or #N/A for the last one.",
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PRUFER_ENCODE",
+      "name": "PRUFER_ENCODE",
+      "description": "Returns the Pruefer code of a labelled tree.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "The number of nodes: a whole number from 2.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "edges",
+          "description": "The n-1 edges: a range of node pairs from 0 to n-1, row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "description": "The code of n-2 nodes as a column.",
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PRUFER_DECODE",
+      "name": "PRUFER_DECODE",
+      "description": "Returns the edges of the labelled tree that has a Pruefer code.",
+      "parameters": [
+        {
+          "name": "code",
+          "description": "The code: a range of whole numbers from 0 to n-1, row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "description": "The n-1 edges as rows of two nodes.",
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    }
+  ]
+}
