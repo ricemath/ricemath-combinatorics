@@ -141,15 +141,6 @@ static XLOPER12 rp_row(XLOPER12 *cells, const RpVal *val)
     return x;
 }
 
-static XLOPER12 rp_num(double v)
-{
-    XLOPER12 x;
-    memset(&x, 0, sizeof x);
-    x.xltype = xltypeNum;
-    x.val.num = v;
-    return x;
-}
-
 /* Call a UDF through its pointer. The kinds text gives the C signature (Windows x64 passes a number
  * argument in another register than a pointer, so each shape has its own type). */
 static XLOPER12 *rp_call(RpAny fn, const char *kinds, XLOPER12 *x, const double *d)
