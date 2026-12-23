@@ -114,7 +114,7 @@ typedef struct Expect {
     const char *name;
 } Expect;
 
-#define RM_UDF(name, id, shape, types, args, help, h1, h2) {"xll_" #name, types, "COMBINATORICS." id},
+#define RM_UDF(name, id, shape, types, args, help, h1, h2, h3, h4) {"xll_" #name, types, "COMBINATORICS." id},
 static const Expect k_expect[] = {
 #include "udf_list.h"
 };
