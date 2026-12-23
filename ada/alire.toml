@@ -1,5 +1,17 @@
 name = "ricemath_combinatorics"
 version = "0.0.0"
-description = "Combinatorics for fixed-size arrays: errors are values, no exceptions"
+description = "Rank, list and count permutations, subsets, partitions and trees"
+long-description = """
+Number, list and count small collections of objects: orderings, subsets, ways to split a set, rings of beads and trees. Every function returns a value, not an exception. The library allocates no memory and uses exact whole numbers.
+
+Main functions: Rank and Unrank (permutations), Combination_Rank and Combination_Unrank (subsets), Set_Partition_Rank (set partitions), Necklace_Count and Bracelet_Count (rings of beads), Gray_Encode and Gray_Decode (Gray code), Prufer_Encode and Prufer_Decode (trees).
+
+Read the guide at https://ricemath.com/combinatorics
+"""
+website = "https://ricemath.com/combinatorics"
+authors = ["Kevin J. Rice"]
+maintainers = ["Kevin J. Rice <info@ricemath.com>"]
+maintainers-logins = ["justanyone"]
 licenses = "MIT OR Apache-2.0"
+tags = ["combinatorics", "permutation", "partition", "necklace", "gray-code", "spark"]
 project-files = ["ricemath_combinatorics.gpr"]
