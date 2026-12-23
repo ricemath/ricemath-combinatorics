@@ -159,13 +159,16 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
 {
     if (nlhs > 1) {
         rm_fail(RM_COMBINATORICS_INVALID_INPUT, "ricemath_combinatorics_mex", "at most one output");
+        return;
     }
     if (nrhs < 1 || !mxIsChar(prhs[0])) {
         rm_fail(RM_COMBINATORICS_INVALID_INPUT, "ricemath_combinatorics_mex", "first argument is a name");
+        return;
     }
     char *name = mxArrayToString(prhs[0]);
     if (name == NULL) {
         rm_fail(RM_COMBINATORICS_INTERNAL, "ricemath_combinatorics_mex", "no memory");
+        return;
     }
     if (strcmp(name, "version") == 0) {
         plhs[0] = mxCreateString(RM_MEX_VERSION);
