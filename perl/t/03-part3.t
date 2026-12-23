@@ -32,16 +32,16 @@ is( next_necklace( 2, $neck ), 1,           'next_necklace has next' );
 is( $neck,                     [ 0, 1, 1 ], 'next_necklace items' );
 my $final = [ 1, 1, 1 ];
 is( next_necklace( 2, $final ), 0,                      'next_necklace last' );
-is( necklace_count( 4, 2 ),    { lo => 6,   hi => 0 }, 'necklace_count 4 2' );
-is( necklace_count( 6, 3 ),    { lo => 130, hi => 0 }, 'necklace_count 6 3' );
-is( bracelet_count( 4, 2 ),    { lo => 6,   hi => 0 }, 'bracelet_count 4 2' );
-is( bracelet_count( 6, 3 ),    { lo => 92,  hi => 0 }, 'bracelet_count 6 3' );
+is( necklace_count( 4, 2 ),     { lo => 6, hi => 0 },   'necklace_count 4 2' );
+is( necklace_count( 6, 3 ),     { lo => 130, hi => 0 }, 'necklace_count 6 3' );
+is( bracelet_count( 4, 2 ),     { lo => 6, hi => 0 },   'bracelet_count 4 2' );
+is( bracelet_count( 6, 3 ),     { lo => 92, hi => 0 },  'bracelet_count 6 3' );
 
 # partition
 is( set_partition_rank( [ 0, 1, 0 ] ),      { lo => 2, hi => 0 }, 'set_partition_rank 1' );
 is( set_partition_rank( [ 0, 1, 2 ] ),      { lo => 4, hi => 0 }, 'set_partition_rank 2' );
-is( set_partition_unrank( 2, [ 0, 0, 0 ] ), [ 0, 1, 0 ],         'set_partition_unrank 1' );
-is( set_partition_unrank( 4, [ 0, 0, 0 ] ), [ 0, 1, 2 ],         'set_partition_unrank 2' );
+is( set_partition_unrank( 2, [ 0, 0, 0 ] ), [ 0, 1, 0 ],          'set_partition_unrank 1' );
+is( set_partition_unrank( 4, [ 0, 0, 0 ] ), [ 0, 1, 2 ],          'set_partition_unrank 2' );
 my $growth = [ 0, 0, 1 ];
 is( next_set_partition($growth), 1,           'next_set_partition has next' );
 is( $growth,                     [ 0, 1, 0 ], 'next_set_partition items' );
@@ -63,12 +63,22 @@ my $lastp = [ 2, 1, 0 ];
 is( next_permutation($lastp), 0, 'next_permutation last' );
 
 # tree
-is( prufer_encode( 4, [ 0, 1, 0, 2, 0, 3 ], [ 0, 0, 0, 0 ], [ 0, 0 ] ), [ 0, 0 ], 'prufer_encode 1' );
-is( prufer_encode( 4, [ 0, 1, 0, 2, 1, 3 ], [ 0, 0, 0, 0 ], [ 0, 0 ] ), [ 0, 1 ], 'prufer_encode 2' );
+is( prufer_encode( 4, [ 0, 1, 0, 2, 0, 3 ], [ 0, 0, 0, 0 ], [ 0, 0 ] ),
+    [ 0, 0 ],
+    'prufer_encode 1'
+);
+is( prufer_encode( 4, [ 0, 1, 0, 2, 1, 3 ], [ 0, 0, 0, 0 ], [ 0, 0 ] ),
+    [ 0, 1 ],
+    'prufer_encode 2'
+);
 is( edge_set( prufer_decode( [ 0, 0 ], [ 0, 0, 0, 0 ], [ (0) x 6 ] ) ),
-    edge_set( [ 0, 1, 0, 2, 0, 3 ] ), 'prufer_decode 1' );
+    edge_set( [ 0, 1, 0, 2, 0, 3 ] ),
+    'prufer_decode 1'
+);
 is( edge_set( prufer_decode( [ 0, 1 ], [ 0, 0, 0, 0 ], [ (0) x 6 ] ) ),
-    edge_set( [ 0, 1, 0, 2, 1, 3 ] ), 'prufer_decode 2' );
+    edge_set( [ 0, 1, 0, 2, 1, 3 ] ),
+    'prufer_decode 2'
+);
 
 # One error case per module.
 my %cases = (

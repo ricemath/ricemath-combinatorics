@@ -52,22 +52,28 @@ my @TABLE = (
     [   'combination_unrank',        'rm_combinatorics_combination_unrank',
         [qw(n:n rank:rank out:out)], 'none'
     ],
-    [ 'next_combination', 'rm_combinatorics_next_combination', [qw(n:n items:inout)], 'bool' ],
-    [ 'gray_encode',      'rm_combinatorics_gray_encode',      [qw(value:u64)],       'u64' ],
-    [ 'gray_decode',      'rm_combinatorics_gray_decode',      [qw(code:u64)],        'u64' ],
-    [ 'least_rotation',   'rm_combinatorics_least_rotation',   [qw(items:arr64)],     'size' ],
-    [ 'next_necklace',    'rm_combinatorics_next_necklace',    [qw(k:n items:inout)], 'bool' ],
-    [ 'necklace_count',   'rm_combinatorics_necklace_count',   [qw(n:n k:n)],         'u128' ],
-    [ 'bracelet_count',   'rm_combinatorics_bracelet_count',   [qw(n:n k:n)],         'u128' ],
-    [ 'set_partition_rank',   'rm_combinatorics_set_partition_rank',   [qw(growth:arr)],        'u128' ],
-    [ 'set_partition_unrank', 'rm_combinatorics_set_partition_unrank', [qw(rank:rank out:out)], 'none' ],
-    [ 'next_set_partition',   'rm_combinatorics_next_set_partition',   [qw(growth:inout)],      'bool' ],
-    [ 'next_integer_partition', 'rm_combinatorics_next_integer_partition', [qw(parts:inout len:n)], 'optlen' ],
+    [ 'next_combination',   'rm_combinatorics_next_combination',   [qw(n:n items:inout)], 'bool' ],
+    [ 'gray_encode',        'rm_combinatorics_gray_encode',        [qw(value:u64)],       'u64' ],
+    [ 'gray_decode',        'rm_combinatorics_gray_decode',        [qw(code:u64)],        'u64' ],
+    [ 'least_rotation',     'rm_combinatorics_least_rotation',     [qw(items:arr64)],     'size' ],
+    [ 'next_necklace',      'rm_combinatorics_next_necklace',      [qw(k:n items:inout)], 'bool' ],
+    [ 'necklace_count',     'rm_combinatorics_necklace_count',     [qw(n:n k:n)],         'u128' ],
+    [ 'bracelet_count',     'rm_combinatorics_bracelet_count',     [qw(n:n k:n)],         'u128' ],
+    [ 'set_partition_rank', 'rm_combinatorics_set_partition_rank', [qw(growth:arr)],      'u128' ],
+    [   'set_partition_unrank',  'rm_combinatorics_set_partition_unrank',
+        [qw(rank:rank out:out)], 'none'
+    ],
+    [ 'next_set_partition', 'rm_combinatorics_next_set_partition', [qw(growth:inout)], 'bool' ],
+    [   'next_integer_partition', 'rm_combinatorics_next_integer_partition',
+        [qw(parts:inout len:n)],  'optlen'
+    ],
     [ 'rank',             'rm_combinatorics_permutation_rank',   [qw(permutation:arr)],   'u128' ],
     [ 'unrank',           'rm_combinatorics_permutation_unrank', [qw(rank:rank out:out)], 'none' ],
     [ 'next_permutation', 'rm_combinatorics_next_permutation',   [qw(items:inout64)],     'bool' ],
-    [ 'prufer_encode', 'rm_combinatorics_prufer_encode', [qw(n:n edges:arr work:out out:out)], 'none' ],
-    [ 'prufer_decode', 'rm_combinatorics_prufer_decode', [qw(code:arr work:out out:out)],      'none' ],
+    [   'prufer_encode',                      'rm_combinatorics_prufer_encode',
+        [qw(n:n edges:arr work:out out:out)], 'none'
+    ],
+    [ 'prufer_decode', 'rm_combinatorics_prufer_decode', [qw(code:arr work:out out:out)], 'none' ],
 );
 
 sub _prep_array {
@@ -151,7 +157,8 @@ sub _make_sub {
     my ( $cname, $argspec, $rkind ) = @_;
     my @kinds = map { ( split /:/xms )[1] } @{$argspec};
     my @types = ( ( map { @{ $ARG_TYPES{$_} } } @kinds ), "record($DETAIL)*" );
-    splice @types, -1, 0, ( ref $RESULT_TYPES{$rkind} ? @{ $RESULT_TYPES{$rkind} } : $RESULT_TYPES{$rkind} )
+    splice @types, -1, 0,
+        ( ref $RESULT_TYPES{$rkind} ? @{ $RESULT_TYPES{$rkind} } : $RESULT_TYPES{$rkind} )
         if $rkind ne 'none';
     my $function;
     return sub {
