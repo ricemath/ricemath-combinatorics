@@ -1,13 +1,13 @@
 with Ada.Characters.Handling;
 with Interfaces;
-with Unchecked_Conversion;
+with Ada.Unchecked_Conversion;
 
 package body Replay is
 
    use Fixture_Reader;
 
    function To_Float is new
-     Unchecked_Conversion (Interfaces.Unsigned_64, Long_Float);
+     Ada.Unchecked_Conversion (Interfaces.Unsigned_64, Long_Float);
 
    Inf : constant Long_Float := To_Float (16#7FF0_0000_0000_0000#);
    NaN : constant Long_Float := To_Float (16#7FF8_0000_0000_0000#);

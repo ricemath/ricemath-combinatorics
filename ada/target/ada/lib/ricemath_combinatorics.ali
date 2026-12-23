@@ -1,0 +1,91 @@
+V "GNAT Lib v14"
+A -O1
+A -gnatA
+A -gnat2022
+A -gnatwa
+A -gnatwe
+A -gnata
+A -gnatVa
+A -gnatVF
+A -gnaty
+A -ffp-contract=off
+A -mtune=generic
+A -march=x86-64
+P SS ZX
+
+RN
+RV NO_IMPLICIT_CONDITIONALS
+RV NO_SECONDARY_STACK
+RV NO_STANDARD_STORAGE_POOLS
+RV NO_DEFAULT_INITIALIZATION
+RV NO_DYNAMIC_SIZED_OBJECTS
+RV NO_IMPLEMENTATION_PRAGMAS
+RV NO_IMPLICIT_LOOPS
+
+U ricemath_combinatorics%b  ricemath_combinatorics.adb  b71cb43f NE OO PK
+Z system.assertions%s	s-assert.adb		s-assert.ali
+Z system.img_int%s	s-imgint.ads		s-imgint.ali
+Z system.secondary_stack%s  s-secsta.adb	s-secsta.ali
+
+U ricemath_combinatorics%s  ricemath_combinatorics.ads  37a67eeb NE OO PU PK
+
+D ada.ads		20250523110204 76789da1 ada%s
+D a-assert.ads		20250523110204 ba465f5c ada.assertions%s
+D a-unccon.ads		20250523110204 0e9b276f ada.unchecked_conversion%s
+D ricemath_combinatorics.ads  20261223180021 37a67eeb ricemath_combinatorics%s
+D ricemath_combinatorics.adb  20261223180021 80bacad4 ricemath_combinatorics%b
+D system.ads		20250523110204 14286b0f system%s
+D s-assert.ads		20250523110204 9c4520c7 system.assertions%s
+D s-exctab.ads		20250523110204 91bef6ef system.exception_table%s
+D s-imagei.ads		20250523110204 5e131ce0 system.image_i%s
+D s-imgint.ads		20250523110204 67e4edfb system.img_int%s
+D s-parame.ads		20261209135821 a1aeab5c system.parameters%s
+D s-secsta.ads		20250523110204 578279f5 system.secondary_stack%s
+D s-stalib.ads		20250523110204 1c9580f6 system.standard_library%s
+D s-stoele.ads		20250523110204 ccded4e8 system.storage_elements%s
+D s-unstyp.ads		20250523110204 fa2a7f59 system.unsigned_types%s
+D s-valspe.ads		20250523110204 b0fcd073 system.val_spec%s
+D s-vaispe.ads		20250523110204 8280550e system.value_i_spec%s
+D s-vauspe.ads		20250523110204 89269ba5 system.value_u_spec%s
+D s-vs_int.ads		20250523110204 06b6b724 system.vs_int%s
+D s-vs_uns.ads		20250523110204 e7f47a27 system.vs_uns%s
+G a e
+G c Z s b [to_text ricemath_combinatorics 17 13 none]
+G c Z s b [image ricemath_combinatorics 20 13 none]
+G c Z s b [message ricemath_combinatorics 45 13 none]
+G c Z s s [textIP ricemath_combinatorics 12 9 none]
+G c Z s s [errorIP ricemath_combinatorics 25 9 none]
+G c Z b b [img ricemath_combinatorics 16 13 none]
+X 4 ricemath_combinatorics.ads
+1K9*Ricemath_Combinatorics 47l5 47e27 5|1b14 48l5 48t27
+5a4*Version{string}
+7i4*Max_Len{natural}
+10N4*Max_Text 13r35 14r29 18r28
+12R9*Text 15e14 17r41 20r24 28r22 29r22 32r24 37r29 5|5r41 6r16 13r24
+13i7*Length{integer} 5|8m14 14r23
+14a7*Data{string} 5|9m14 14r10
+17V13*To_Text{12R9} 17>22 5|5b13 11l8 11t15
+17a22 S{string} 18r16 5|5b22 8r24 9r25 9r38
+20V13*Image{string} 20>20 5|13b13 30s20 30s44 34s15 41s20
+20r20 T{12R9} 5|14r8 14r21
+22E9*Error_Kind 22e63 25r23
+22n24*Invalid_Input{22E9} 27r15 5|29r15
+22n39*Length{22E9} 31r15 5|32r15
+22n47*Overflow{22E9} 36r15 5|40r15
+22n57*Write{22E9} 25r37 39r15 5|43r15
+25R9*Error 25d16 42e14 45r26 5|25r26
+25e16*Kind{22E9} 26r12 5|28r14
+28r13*Name{12R9} 5|30r29
+29r13*Reason{12R9} 5|30r53
+32r13*Arg_Name{12R9} 5|34r24
+33i13*Expected{natural} 5|38r24
+34i13*Found{natural} 5|36r24
+37r13*Function_Name{12R9} 5|41r29
+45V13*Message{string} 45>22 5|25b13 46l8 46t15
+45r22 E{25R9} 5|25b22 28r12 30r27 30r51 34r22 36r22 38r22 41r27
+X 5 ricemath_combinatorics.adb
+6r7 Result{4|12R9} 8m7 9m7 10r14
+16V13 Img{string} 16>18 18b13 23l8 23t11 36s17 38s17
+16i18 N{natural} 18b18 20r48
+20a7 Full{string} 22r14 22r25
+

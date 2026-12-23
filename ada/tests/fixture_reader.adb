@@ -1,3 +1,4 @@
+with Ada.Containers; use type Ada.Containers.Count_Type;
 with Ada.Direct_IO;
 with Ada.Directories;
 
