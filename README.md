@@ -1,5 +1,7 @@
 # ricemath-combinatorics
 
+Languages: [Rust](README.md) · [C](docs/c-api.md) · [Python](python/README.md) · [JavaScript and TypeScript](wasm/js/README.md) · [Java](java/README.md)
+
 This library numbers, lists and counts small collections of objects, such as orderings, subsets, ways to split a set, rings of beads and trees. It uses exact whole numbers and never allocates memory, so it also runs in tiny programs (`no_std`).
 
 **What you can do with it:**
@@ -56,6 +58,12 @@ in `wasm/js/` has an ES module and types. See [its guide](wasm/js/README.md). It
 with `ctypes`, types, structured errors and iterators. Each wheel includes the C library.
 See [the Python guide](python/README.md). It is not published.
 
+## Java
+
+`java/` calls all 24 C functions with the Java 22 Foreign Function and Memory API.
+See [the Java guide](java/README.md) for build steps, errors and examples.
+The gate needs a JDK with `javac`, `java` and `javadoc`.
+
 ## Limits
 
 Counting numbers (Bell, Stirling, Catalan, binomial tables) are in `ricemath-sequences`. Permutation groups, Young tableaux and random objects are out.
@@ -63,3 +71,5 @@ Counting numbers (Bell, Stirling, Catalan, binomial tables) are in `ricemath-seq
 ## Licence
 
 MIT OR Apache-2.0. See `PROVENANCE.md` for the sources.
+
+<!-- user-page -->
