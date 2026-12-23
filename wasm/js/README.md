@@ -1,5 +1,7 @@
 # @ricemath/combinatorics
 
+Languages: [Rust](../../README.md) · [C](../../docs/c-api.md) · [Python](../../python/README.md) · [JavaScript and TypeScript](README.md) · [Java](../../java/README.md)
+
 Rank, unrank and next for permutations, subsets and set partitions. Also Gray codes, integer
 partitions, necklaces, bracelets and Pruefer codes. The code is Rust, built to WebAssembly. It has no
 dependency and works in web pages and in Node. The package is not published yet.
@@ -91,3 +93,5 @@ try {
 ## Licence
 
 MIT OR Apache-2.0.
+
+<!-- user-page -->

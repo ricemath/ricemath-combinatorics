@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Add `java/`: all 24 C functions through the Java 22 Foreign Function and Memory API.
+  Replay exact fixtures. Check errors, four threads, strict compile and API docs.
+
 - Add `python/`: the typed `pyrmathcombinatorics` package over the C library.
   Bundle the library in a wheel. Replay fixtures, examples, errors and four threads offline.
   Declare public exports. Share Gray code calls and partition iterator logic.
