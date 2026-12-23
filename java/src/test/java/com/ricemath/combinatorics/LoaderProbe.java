@@ -8,6 +8,7 @@ public final class LoaderProbe {
      */
     public static void main(String[] args) {
         try {
+            if (args.length != 0) NativeLibrary.load();
             String result = Combinatorics.permutationRank(new long[]{2, 0, 1}).toString();
             if (args.length != 0) throw new AssertionError("Unexpected load success");
             System.out.println(result);
