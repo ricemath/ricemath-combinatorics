@@ -13,18 +13,17 @@ is
    function Image (T : Text) return String
    is (T.Data (1 .. T.Length));
 
-   function Img (N : Natural) return String
-   with SPARK_Mode => Off;  --  'Image has no length bound for the prover
+   function Img (N : Natural) return String;
 
    function Img (N : Natural) return String is
+      pragma SPARK_Mode (Off);  --  'Image has no length bound for the prover
       Full : constant String := Natural'Image (N);
    begin
       return Full (2 .. Full'Last);
    end Img;
 
-   function Message (E : Error) return String
-   with SPARK_Mode => Off  --  it builds text with Img
-   is
+   function Message (E : Error) return String is
+      pragma SPARK_Mode (Off);  --  it builds text with Img
    begin
       case E.Kind is
          when Invalid_Input =>
