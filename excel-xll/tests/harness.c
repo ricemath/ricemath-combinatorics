@@ -301,7 +301,6 @@ static void check_other_udfs(HMODULE xll)
     size_t idx = 0;
     size_t want[8];
     size_t buf[8];
-    uint64_t perm[4] = {0, 1, 2, 3};
     int32_t has_next = 0;
     size_t new_len = 0;
     rm_combinatorics_u128 big = {0, 0};
@@ -360,6 +359,7 @@ static void check_other_udfs(HMODULE xll)
     }
     {
         const double pv[4] = {0.0, 1.0, 2.0, 3.0};
+        uint64_t perm[4] = {0, 1, 2, 3};
         x = make_row(cells, pv, 4);
         check(rm_combinatorics_next_permutation(perm, 4, &has_next, NULL) == RM_COMBINATORICS_OK && has_next == 1,
               "C next_permutation");
