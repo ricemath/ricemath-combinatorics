@@ -23,3 +23,4 @@ The Rust crate `math-prime-util` and Perl modules under the Perl licence: do not
 | Source | Commit | Licence | Use |
 |---|---|---|---|
 | ricemath-roots `.github/workflows/c-release.yml` | 15fc77b485c44db343662499f8178473234f911f | MIT OR Apache-2.0 | copied with the library names changed: `.github/workflows/c-release.yml` |
+| https://raw.githubusercontent.com/ricemath/ricemath-roots/15fc77b485c44db343662499f8178473234f911f/docs/ci-template.md | 2026-12-23 | fd27fba2d1f377fa133f9e04ce338f3efc3375f7e29fa2ee2d6e354e838ae625 | docs/sources/ci-template/ci-template.md |
