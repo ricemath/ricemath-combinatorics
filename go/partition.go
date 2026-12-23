@@ -1,6 +1,10 @@
 package combinatorics
 
-import "math/big"
+import (
+	"math"
+	"math/big"
+	"slices"
+)
 
 // partitionLimit is the longest restricted growth string that the functions accept.
 const partitionLimit = 25
@@ -54,7 +58,7 @@ func SetPartitionRank(growth []int) (*big.Int, error) {
 	var rank uint64
 	blocks := 0
 	for i, v := range growth {
-		rank += uint64(v) * table[len(growth)-i-1][blocks] //nolint:gosec // v >= 0 after validGrowth
+		rank += uint64(max(v, 0)) * table[len(growth)-i-1][blocks]
 		blocks = max(blocks, v+1)
 	}
 	return new(big.Int).SetUint64(rank), nil
@@ -122,13 +126,15 @@ func NextSetPartition(growth []int) bool {
 
 // checkParts checks the active prefix of parts: positive and nonincreasing.
 func checkParts(active []int) error {
-	for i, p := range active {
-		if p <= 0 || (i > 0 && active[i-1] < p) {
+	prev := math.MaxInt
+	for _, p := range active {
+		if p <= 0 || prev < p {
 			return &InvalidInputError{
 				Name:   "parts",
 				Reason: "active parts must be positive and nonincreasing",
 			}
 		}
+		prev = p
 	}
 	return nil
 }
@@ -154,17 +160,16 @@ func NextIntegerPartition(parts []int, length int) (int, bool, error) {
 	if err := checkParts(parts[:length]); err != nil {
 		return 0, false, err
 	}
-	pivot := -1
-	for i := length - 1; i >= 0; i-- {
-		if parts[i] > 1 {
-			pivot = i
+	pivot, value := -1, 0
+	for i, p := range slices.Backward(parts[:length]) {
+		if p > 1 {
+			pivot, value = i, p-1
 			break
 		}
 	}
 	if pivot < 0 {
 		return 0, false, nil
 	}
-	value := parts[pivot] - 1
 	rest := length - pivot
 	full, tail := rest/value, rest%value
 	needed := pivot + 1 + full

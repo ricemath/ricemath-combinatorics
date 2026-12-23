@@ -118,7 +118,7 @@ func TestShortBuffersNameTheArgumentAndPreserveOutput(t *testing.T) {
 // its test module.
 func rustPublicFunctions(t *testing.T, path string) []string {
 	t.Helper()
-	data, err := os.ReadFile(path)
+	data, err := os.ReadFile(path) //nolint:gosec // the path is a fixed name built by this test
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -126,8 +126,9 @@ func rustPublicFunctions(t *testing.T, path string) []string {
 	if i := strings.Index(text, "#[cfg(test)]"); i >= 0 {
 		text = text[:i]
 	}
-	var names []string
-	for _, m := range regexp.MustCompile(`(?m)^pub (?:const )?fn (\w+)`).FindAllStringSubmatch(text, -1) {
+	matches := regexp.MustCompile(`(?m)^pub (?:const )?fn (\w+)`).FindAllStringSubmatch(text, -1)
+	names := make([]string, 0, len(matches))
+	for _, m := range matches {
 		names = append(names, m[1])
 	}
 	return names
@@ -148,11 +149,11 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 		"rank": Rank, "unrank": Unrank, "next_permutation": NextPermutation[int],
 		"prufer_encode": PruferEncode, "prufer_decode": PruferDecode,
 	}
-	var found []string
+	found := make([]string, 0, len(ports))
 	for _, f := range []string{"arithmetic", "combination", "gray", "necklace", "partition", "permutation", "tree"} {
 		found = append(found, rustPublicFunctions(t, "../src/"+f+".rs")...)
 	}
-	var have []string
+	have := make([]string, 0, len(ports))
 	for name, fn := range ports {
 		if fn == nil {
 			t.Errorf("%s: nil port", name)
