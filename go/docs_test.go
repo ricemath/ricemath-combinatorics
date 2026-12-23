@@ -1,6 +1,7 @@
 package combinatorics
 
 import (
+	"io/fs"
 	"os"
 	"strings"
 	"testing"
@@ -10,7 +11,7 @@ const expectedMarker = "<!-- expected output of go/example_test.go -->"
 
 func readText(t *testing.T, path string) []string {
 	t.Helper()
-	data, err := os.ReadFile(path)
+	data, err := fs.ReadFile(os.DirFS(".."), path)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -20,12 +21,12 @@ func readText(t *testing.T, path string) []string {
 // fenced returns the text of every fenced block with the given language.
 func fenced(lines []string, lang string) []string {
 	var blocks []string
-	var cur []string
+	cur := make([]string, 0, 16)
 	in := false
 	for _, l := range lines {
 		switch {
 		case !in && l == "```"+lang:
-			in, cur = true, nil
+			in, cur = true, cur[:0]
 		case in && l == "```":
 			in = false
 			blocks = append(blocks, strings.Join(cur, "\n"))
@@ -38,18 +39,18 @@ func fenced(lines []string, lang string) []string {
 
 // TestDocsGoHoldsTheExample keeps docs/go.md equal to go/example_test.go.
 func TestDocsGoHoldsTheExample(t *testing.T) {
-	doc := readText(t, "../docs/go.md")
-	src := readText(t, "example_test.go")
+	doc := readText(t, "docs/go.md")
+	src := readText(t, "go/example_test.go")
 	goBlocks := strings.Join(fenced(doc, "go"), "\n")
 
 	var parts []string
-	var cur []string
+	cur := make([]string, 0, 16)
 	marked := false
 	for _, l := range src {
 		trim := strings.TrimSpace(l)
 		switch {
 		case trim == "// docs:start":
-			marked, cur = true, nil
+			marked, cur = true, cur[:0]
 		case trim == "// docs:end":
 			marked = false
 			parts = append(parts, strings.Join(cur, "\n"))
@@ -98,7 +99,7 @@ func TestDocsGoHoldsTheExample(t *testing.T) {
 
 // TestDocsGoNamesEveryFunction checks that docs/go.md names the 24 functions.
 func TestDocsGoNamesEveryFunction(t *testing.T) {
-	doc := strings.Join(readText(t, "../docs/go.md"), "\n")
+	doc := strings.Join(readText(t, "docs/go.md"), "\n")
 	names := []string{
 		"Inverse", "Compose", "Inversions", "IsEven", "CycleType", "Order",
 		"CombinationRank", "CombinationUnrank", "NextCombination",
