@@ -175,8 +175,8 @@ procedure Test_Main is
                   Assert (C.Ok, "cycle_type ok");
                   Assert (Image (Buf (0 .. C.Value - 1)) = Want, "cycles");
                   Assert
-                    (for all I in C.Value .. Buf'Last =>
-                       Buf (I) = Natural'Last,
+                    ((for all I in C.Value .. Buf'Last =>
+                        Buf (I) = Natural'Last),
                      "cycle tail");
                end;
             elsif Is_Row (T, R, "inversions") then
@@ -306,7 +306,7 @@ procedure Test_Main is
                      Assert
                        (Failed (Order (P), Invalid_Input, "p"), "order");
                      Assert
-                       (for all X of Buf => X = Natural'Last,
+                       ((for all X of Buf => X = Natural'Last),
                         "output unchanged");
                   end if;
                end;
@@ -334,7 +334,7 @@ procedure Test_Main is
               (Result.Failure.Expected = 3 and then Result.Failure.Found = Len,
                "inverse sizes");
             Assert (Failed (Compose (P, P, Buf), Length, "out"), "compose");
-            Assert (for all X of Buf => X = Natural'Last, "unchanged");
+            Assert ((for all X of Buf => X = Natural'Last), "unchanged");
          end;
       end loop;
       Assert (Failed (Compose (P, [0, 1], Out3), Length, "q"), "q length");
@@ -532,7 +532,8 @@ procedure Test_Main is
          exit when not More.Ok or else not More.Value;
          Ada.Strings.Unbounded.Append (Result, "|" & Image (Items));
       end loop;
-      Assert (More.Ok and then Items = [others => 0], "enumerate wraps");
+      Assert
+        (More.Ok and then (for all X of Items => X = 0), "enumerate wraps");
       return Ada.Strings.Unbounded.To_String (Result);
    end Enumerate;
 
