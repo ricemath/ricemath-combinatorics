@@ -2,30 +2,4 @@
 
 ## Unreleased
 
-- Add `r/`: the R package `ricemathcombinatorics` over the C library, with `.Call` wrappers
-  and testthat tests that replay the fixtures. The gate builds and tests it.
-
-- Add `python/`: the typed `pyrmathcombinatorics` package over the C library.
-  Bundle the library in a wheel. Replay fixtures, examples, errors and four threads offline.
-  Declare public exports. Share Gray code calls and partition iterator logic.
-
-- Add `wasm/`: a WebAssembly module and the ES module `@ricemath/combinatorics` with types.
-  The gate builds the module and replays the fixtures under Node.
-
-- Add the C library in `capi/` with all 24 exports and a generated header.
-  Check fixtures, errors, four threads, a C99 smoke test and the documented example.
-
-- Add `necklace::{least_rotation, next_necklace, necklace_count, bracelet_count}`.
-  Use linear rotation search and exact Burnside counts.
-- Add `tree::{prufer_encode, prufer_decode}`.
-  Check trees, code entries and caller buffers before output writes.
-
-- Add `partition::{set_partition_rank, set_partition_unrank, next_set_partition, next_integer_partition}`.
-  Check growth strings, active parts and buffer lengths before writes.
-
-- Add the `combination` and `gray` modules: subset rank, unrank, next, and the Gray code.
-
-- Add `arithmetic::{inverse, compose, inversions, is_even, cycle_type, order}`.
-  Check inputs and order overflow. Use caller-owned output buffers.
-
 - Seed: `permutation::{rank, unrank, next_permutation}`, the error type, the fixtures and the gate.
