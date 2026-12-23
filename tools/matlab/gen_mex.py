@@ -106,7 +106,11 @@ VEC_SPECS: dict[str, dict[str, Any]] = {
         "vec": "inout",
         "call": "(size_t)c->s[0], c->out.z, c->out.len, &o->i32",
     },
-    "set_partition_rank": {"args": [("growth", "vec")], "out": "u128", "call": "P, &o->u128"},
+    "set_partition_rank": {
+        "args": [("growth", "vec")],
+        "out": "u128",
+        "call": "P, &o->u128",
+    },
     "set_partition_unrank": {
         "args": [("rank", "u128"), ("n", "u64")],
         "vec": "new",
@@ -239,7 +243,9 @@ def vec_thunks(vbound: list[Func]) -> list[str]:
             lines.append(f"    {spec['pre']}")
         lines.append(f"    const int32_t status = {PREFIX}{name}({call}, detail);")
         if "after" in spec:
-            lines.append(f"    if (status == RM_COMBINATORICS_OK) {{ {spec['after']} }}")
+            lines.append(
+                f"    if (status == RM_COMBINATORICS_OK) {{ {spec['after']} }}"
+            )
         lines += ["    return status;", "}", ""]
         if "out_len" in spec or "work_len" in spec:
             lines += [
@@ -257,7 +263,9 @@ def vec_thunks(vbound: list[Func]) -> list[str]:
         out = OUT_KINDS[SCALAR_TYPE[spec["out"]]] if "out" in spec else "RM_OUT_NONE"
         vec = {"new": 1, "inout": 2}.get(spec.get("vec"), 0)
         elem = 1 if spec.get("elem") == U else 0
-        lens = f"rm_vlens_{name}" if ("out_len" in spec or "work_len" in spec) else "NULL"
+        lens = (
+            f"rm_vlens_{name}" if ("out_len" in spec or "work_len" in spec) else "NULL"
+        )
         lines.append(
             f'    {{"{name}", {len(spec["args"])}, {{{arg_kinds}}}, {out}, {vec}, {elem}, '
             f"{lens}, rm_vthunk_{name}}},"
@@ -391,13 +399,21 @@ def vec_wrapper(func: Func) -> str:
     ]
     for n, kind in spec["args"]:
         if kind == "vec":
-            lines.append(f"%     {n}: a real vector of whole numbers (may be empty); no unit")
+            lines.append(
+                f"%     {n}: a real vector of whole numbers (may be empty); no unit"
+            )
         elif kind == "u128":
-            lines.append(f"%     {n}: a whole number, or a struct with the uint64 fields lo and hi")
+            lines.append(
+                f"%     {n}: a whole number, or a struct with the uint64 fields lo and hi"
+            )
         else:
-            lines.append(f"%     {n}: whole number from 0 to 2^64 - 1 (a count or a value, no unit)")
+            lines.append(
+                f"%     {n}: whole number from 0 to 2^64 - 1 (a count or a value, no unit)"
+            )
     if spec.get("vec") == "new":
-        lines.append("%   Output: RESULT is a uint64 column vector; the gateway sizes the buffer.")
+        lines.append(
+            "%   Output: RESULT is a uint64 column vector; the gateway sizes the buffer."
+        )
     elif inout:
         lines.append(
             f"%   Output: {ins[-1]} is the next value (uint64 column vector); HAS_NEXT is an int32."
@@ -410,7 +426,9 @@ def vec_wrapper(func: Func) -> str:
         "%",
         f"%   {copyright_line()}",
         "",
-        f"    {head} = ricemath_combinatorics_call('{name}'" + "".join(f", {n}" for n in ins) + ");",
+        f"    {head} = ricemath_combinatorics_call('{name}'"
+        + "".join(f", {n}" for n in ins)
+        + ");",
         "end",
         "",
     ]
@@ -433,7 +451,8 @@ def wrapper(func: Func) -> str:
         "%   inputs must have the same size. Values are converted to double.",
     ]
     lines.extend(
-        f"%     {n}: whole number from 0 to 2^64 - 1 (a count or a value, no unit)" for n in ins
+        f"%     {n}: whole number from 0 to 2^64 - 1 (a count or a value, no unit)"
+        for n in ins
     )
     lines += [
         f"%   Output: RESULT is {OUT_DOC[func['out_type']]}.",
