@@ -17,6 +17,9 @@ with Ricemath_Combinatorics.Combination;
 with Ricemath_Combinatorics.Generic_Core;
 with Ricemath_Combinatorics.Gray;
 with Ricemath_Combinatorics.Necklace;
+with Ricemath_Combinatorics.Partition;
+with Ricemath_Combinatorics.Permutation;
+with Ricemath_Combinatorics.Tree;
 
 procedure Test_Main is
    use Ricemath_Combinatorics;
@@ -1322,6 +1325,9 @@ procedure Test_Main is
    Combo_Test    : aliased Test_Case (Combination_Case);
    Gray_Test     : aliased Test_Case (Gray_Case);
    Neck_Test     : aliased Test_Case (Necklace_Case);
+   Part_Test     : aliased Test_Case (Partition_Case);
+   Perm_Test     : aliased Test_Case (Permutation_Case);
+   Tree_Test     : aliased Test_Case (Tree_Case);
 
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
       Result : constant AUnit.Test_Suites.Access_Test_Suite :=
@@ -1338,6 +1344,9 @@ procedure Test_Main is
       Result.Add_Test (Combo_Test'Unchecked_Access);
       Result.Add_Test (Gray_Test'Unchecked_Access);
       Result.Add_Test (Neck_Test'Unchecked_Access);
+      Result.Add_Test (Part_Test'Unchecked_Access);
+      Result.Add_Test (Perm_Test'Unchecked_Access);
+      Result.Add_Test (Tree_Test'Unchecked_Access);
       return Result;
    end Suite;
 

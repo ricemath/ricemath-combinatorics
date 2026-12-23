@@ -40,7 +40,7 @@ package ada_main is
    pragma Export (C, main, "main");
 
    type Version_32 is mod 2 ** 32;
-   u00001 : constant Version_32 := 16#f96ccb17#;
+   u00001 : constant Version_32 := 16#aa926d01#;
    pragma Export (C, u00001, "test_mainB");
    u00002 : constant Version_32 := 16#30305195#;
    pragma Export (C, u00002, "system__standard_libraryB");
@@ -570,10 +570,22 @@ package ada_main is
    pragma Export (C, u00264, "ricemath_combinatorics__necklaceB");
    u00265 : constant Version_32 := 16#fbc58d94#;
    pragma Export (C, u00265, "ricemath_combinatorics__necklaceS");
-   u00266 : constant Version_32 := 16#b13f20fc#;
-   pragma Export (C, u00266, "system__img_llluS");
-   u00267 : constant Version_32 := 16#8438771b#;
-   pragma Export (C, u00267, "system__img_lluS");
+   u00266 : constant Version_32 := 16#8abc2cae#;
+   pragma Export (C, u00266, "ricemath_combinatorics__partitionB");
+   u00267 : constant Version_32 := 16#7ce3f76e#;
+   pragma Export (C, u00267, "ricemath_combinatorics__partitionS");
+   u00268 : constant Version_32 := 16#3d669b6a#;
+   pragma Export (C, u00268, "ricemath_combinatorics__permutationB");
+   u00269 : constant Version_32 := 16#121b7e8e#;
+   pragma Export (C, u00269, "ricemath_combinatorics__permutationS");
+   u00270 : constant Version_32 := 16#ca8e1d37#;
+   pragma Export (C, u00270, "ricemath_combinatorics__treeB");
+   u00271 : constant Version_32 := 16#181b4e3a#;
+   pragma Export (C, u00271, "ricemath_combinatorics__treeS");
+   u00272 : constant Version_32 := 16#b13f20fc#;
+   pragma Export (C, u00272, "system__img_llluS");
+   u00273 : constant Version_32 := 16#8438771b#;
+   pragma Export (C, u00273, "system__img_lluS");
 
    --  BEGIN ELABORATION ORDER
    --  ada%s
@@ -842,6 +854,12 @@ package ada_main is
    --  ricemath_combinatorics.gray%b
    --  ricemath_combinatorics.necklace%s
    --  ricemath_combinatorics.necklace%b
+   --  ricemath_combinatorics.partition%s
+   --  ricemath_combinatorics.partition%b
+   --  ricemath_combinatorics.permutation%s
+   --  ricemath_combinatorics.permutation%b
+   --  ricemath_combinatorics.tree%s
+   --  ricemath_combinatorics.tree%b
    --  test_main%b
    --  END ELABORATION ORDER
 

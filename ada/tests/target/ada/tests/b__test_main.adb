@@ -63,6 +63,9 @@ package body ada_main is
    E260 : Short_Integer; pragma Import (Ada, E260, "ricemath_combinatorics__combination_E");
    E263 : Short_Integer; pragma Import (Ada, E263, "ricemath_combinatorics__gray_E");
    E265 : Short_Integer; pragma Import (Ada, E265, "ricemath_combinatorics__necklace_E");
+   E267 : Short_Integer; pragma Import (Ada, E267, "ricemath_combinatorics__partition_E");
+   E269 : Short_Integer; pragma Import (Ada, E269, "ricemath_combinatorics__permutation_E");
+   E271 : Short_Integer; pragma Import (Ada, E271, "ricemath_combinatorics__tree_E");
 
    Sec_Default_Sized_Stacks : array (1 .. 1) of aliased System.Secondary_Stack.SS_Stack (System.Parameters.Runtime_Default_Sec_Stack_Size);
 
@@ -407,6 +410,9 @@ package body ada_main is
       E260 := E260 + 1;
       E263 := E263 + 1;
       E265 := E265 + 1;
+      E267 := E267 + 1;
+      E269 := E269 + 1;
+      E271 := E271 + 1;
    end adainit;
 
    procedure Ada_Main_Program;
@@ -444,19 +450,22 @@ package body ada_main is
    end;
 
 --  BEGIN Object file/option list
-   --   /home/kevin/.cache/skybuild-keeper-runs/run-152927-84273d5d944b47f5a3f1330b4090f464/demand-8e5402b5282d460187c8a63cebbc7ef7-20261223-124411/work/ada/target/ada/lib/ricemath_combinatorics.o
-   --   /home/kevin/.cache/skybuild-keeper-runs/run-152927-84273d5d944b47f5a3f1330b4090f464/demand-8e5402b5282d460187c8a63cebbc7ef7-20261223-124411/work/ada/tests/target/ada/tests/fixture_reader.o
-   --   /home/kevin/.cache/skybuild-keeper-runs/run-152927-84273d5d944b47f5a3f1330b4090f464/demand-8e5402b5282d460187c8a63cebbc7ef7-20261223-124411/work/ada/tests/target/ada/tests/replay.o
-   --   /home/kevin/.cache/skybuild-keeper-runs/run-152927-84273d5d944b47f5a3f1330b4090f464/demand-8e5402b5282d460187c8a63cebbc7ef7-20261223-124411/work/ada/target/ada/lib/ricemath_combinatorics-arithmetic.o
-   --   /home/kevin/.cache/skybuild-keeper-runs/run-152927-84273d5d944b47f5a3f1330b4090f464/demand-8e5402b5282d460187c8a63cebbc7ef7-20261223-124411/work/ada/target/ada/lib/ricemath_combinatorics-combination.o
-   --   /home/kevin/.cache/skybuild-keeper-runs/run-152927-84273d5d944b47f5a3f1330b4090f464/demand-8e5402b5282d460187c8a63cebbc7ef7-20261223-124411/work/ada/target/ada/lib/ricemath_combinatorics-generic_core.o
-   --   /home/kevin/.cache/skybuild-keeper-runs/run-152927-84273d5d944b47f5a3f1330b4090f464/demand-8e5402b5282d460187c8a63cebbc7ef7-20261223-124411/work/ada/target/ada/lib/ricemath_combinatorics-gray.o
-   --   /home/kevin/.cache/skybuild-keeper-runs/run-152927-84273d5d944b47f5a3f1330b4090f464/demand-8e5402b5282d460187c8a63cebbc7ef7-20261223-124411/work/ada/target/ada/lib/ricemath_combinatorics-necklace.o
-   --   /home/kevin/.cache/skybuild-keeper-runs/run-152927-84273d5d944b47f5a3f1330b4090f464/demand-8e5402b5282d460187c8a63cebbc7ef7-20261223-124411/work/ada/tests/target/ada/tests/test_main.o
-   --   -L/home/kevin/.cache/skybuild-keeper-runs/run-152927-84273d5d944b47f5a3f1330b4090f464/demand-8e5402b5282d460187c8a63cebbc7ef7-20261223-124411/work/ada/tests/target/ada/tests/
-   --   -L/home/kevin/.cache/skybuild-keeper-runs/run-152927-84273d5d944b47f5a3f1330b4090f464/demand-8e5402b5282d460187c8a63cebbc7ef7-20261223-124411/work/ada/tests/target/ada/tests/
+   --   /home/kevin/.cache/skybuild-keeper-runs/run-153335-ed83a4b734d94d7dbefd970f69fd6e53/demand-429b7143a15a4ad8a9431e347bdcd597-20261223-135513/work/ada/target/ada/lib/ricemath_combinatorics.o
+   --   /home/kevin/.cache/skybuild-keeper-runs/run-153335-ed83a4b734d94d7dbefd970f69fd6e53/demand-429b7143a15a4ad8a9431e347bdcd597-20261223-135513/work/ada/tests/target/ada/tests/fixture_reader.o
+   --   /home/kevin/.cache/skybuild-keeper-runs/run-153335-ed83a4b734d94d7dbefd970f69fd6e53/demand-429b7143a15a4ad8a9431e347bdcd597-20261223-135513/work/ada/tests/target/ada/tests/replay.o
+   --   /home/kevin/.cache/skybuild-keeper-runs/run-153335-ed83a4b734d94d7dbefd970f69fd6e53/demand-429b7143a15a4ad8a9431e347bdcd597-20261223-135513/work/ada/target/ada/lib/ricemath_combinatorics-arithmetic.o
+   --   /home/kevin/.cache/skybuild-keeper-runs/run-153335-ed83a4b734d94d7dbefd970f69fd6e53/demand-429b7143a15a4ad8a9431e347bdcd597-20261223-135513/work/ada/target/ada/lib/ricemath_combinatorics-combination.o
+   --   /home/kevin/.cache/skybuild-keeper-runs/run-153335-ed83a4b734d94d7dbefd970f69fd6e53/demand-429b7143a15a4ad8a9431e347bdcd597-20261223-135513/work/ada/target/ada/lib/ricemath_combinatorics-generic_core.o
+   --   /home/kevin/.cache/skybuild-keeper-runs/run-153335-ed83a4b734d94d7dbefd970f69fd6e53/demand-429b7143a15a4ad8a9431e347bdcd597-20261223-135513/work/ada/target/ada/lib/ricemath_combinatorics-gray.o
+   --   /home/kevin/.cache/skybuild-keeper-runs/run-153335-ed83a4b734d94d7dbefd970f69fd6e53/demand-429b7143a15a4ad8a9431e347bdcd597-20261223-135513/work/ada/target/ada/lib/ricemath_combinatorics-necklace.o
+   --   /home/kevin/.cache/skybuild-keeper-runs/run-153335-ed83a4b734d94d7dbefd970f69fd6e53/demand-429b7143a15a4ad8a9431e347bdcd597-20261223-135513/work/ada/target/ada/lib/ricemath_combinatorics-partition.o
+   --   /home/kevin/.cache/skybuild-keeper-runs/run-153335-ed83a4b734d94d7dbefd970f69fd6e53/demand-429b7143a15a4ad8a9431e347bdcd597-20261223-135513/work/ada/target/ada/lib/ricemath_combinatorics-permutation.o
+   --   /home/kevin/.cache/skybuild-keeper-runs/run-153335-ed83a4b734d94d7dbefd970f69fd6e53/demand-429b7143a15a4ad8a9431e347bdcd597-20261223-135513/work/ada/target/ada/lib/ricemath_combinatorics-tree.o
+   --   /home/kevin/.cache/skybuild-keeper-runs/run-153335-ed83a4b734d94d7dbefd970f69fd6e53/demand-429b7143a15a4ad8a9431e347bdcd597-20261223-135513/work/ada/tests/target/ada/tests/test_main.o
+   --   -L/home/kevin/.cache/skybuild-keeper-runs/run-153335-ed83a4b734d94d7dbefd970f69fd6e53/demand-429b7143a15a4ad8a9431e347bdcd597-20261223-135513/work/ada/tests/target/ada/tests/
+   --   -L/home/kevin/.cache/skybuild-keeper-runs/run-153335-ed83a4b734d94d7dbefd970f69fd6e53/demand-429b7143a15a4ad8a9431e347bdcd597-20261223-135513/work/ada/tests/target/ada/tests/
    --   -L/usr/lib/x86_64-linux-gnu/ada/adalib/aunit/
-   --   -L/home/kevin/.cache/skybuild-keeper-runs/run-152927-84273d5d944b47f5a3f1330b4090f464/demand-8e5402b5282d460187c8a63cebbc7ef7-20261223-124411/work/ada/target/ada/lib/
+   --   -L/home/kevin/.cache/skybuild-keeper-runs/run-153335-ed83a4b734d94d7dbefd970f69fd6e53/demand-429b7143a15a4ad8a9431e347bdcd597-20261223-135513/work/ada/target/ada/lib/
    --   -L/usr/lib/gcc/x86_64-linux-gnu/14/adalib/
    --   -shared
    --   -lgnat-14

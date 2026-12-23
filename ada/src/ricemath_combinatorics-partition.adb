@@ -39,7 +39,8 @@ is
       for Remaining in 1 .. N loop
          for Blocks in 0 .. N - Remaining loop
             Table (Remaining, Blocks) :=
-              U128 (Blocks) * Table (Remaining - 1, Blocks)
+              U128 (Blocks)
+              * Table (Remaining - 1, Blocks)
               + Table (Remaining - 1, Blocks + 1);
          end loop;
       end loop;
@@ -178,8 +179,7 @@ is
    begin
       if Len > Parts'Length then
          return
-           (Ok      => False,
-            Failure => Length_Error ("parts", Len, Parts'Length));
+           (Ok => False, Failure => Length_Error ("parts", Len, Parts'Length));
       end if;
       if not Valid_Parts (Parts, Len) then
          return
@@ -212,13 +212,15 @@ is
             Failure =>
               Length_Error
                 ("parts",
-                 Natural (Long_Long_Integer'Min
-                            (Needed, Long_Long_Integer (Natural'Last))),
+                 Natural
+                   (Long_Long_Integer'Min
+                      (Needed, Long_Long_Integer (Natural'Last))),
                  Parts'Length));
       end if;
       for I in Pivot .. Natural (Needed) - 1 loop
          Parts (F + I) :=
-           (if I + 1 = Natural (Needed) and then Tail /= 0 then Tail
+           (if I + 1 = Natural (Needed) and then Tail /= 0
+            then Tail
             else Value);
       end loop;
       return (Ok => True, Has_Next => True, Length => Natural (Needed));

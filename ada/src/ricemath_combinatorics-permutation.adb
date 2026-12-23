@@ -6,7 +6,7 @@ is
      "must hold each of 0..n one time, with n at most 34";
 
    function Bit (Used : U64; Value : Natural) return Boolean
-   is ((Used / 2 ** Value) mod 2 = 1);
+   is ((Used / 2**Value) mod 2 = 1);
 
    function Rank (Items : Index_Array) return U128_Result is
       N      : constant Natural := Items'Length;
@@ -32,7 +32,7 @@ is
                end if;
             end loop;
             Result := Result * U128 (N - I) + U128 (Below);
-            Used := Used or 2 ** Value;
+            Used := Used or 2**Value;
          end;
       end loop;
       return (Ok => True, Value => Result);
@@ -76,7 +76,7 @@ is
             end if;
          end loop;
          Out_Buf (Out_Buf'First + I) := Slot;
-         Used := Used or 2 ** Slot;
+         Used := Used or 2**Slot;
       end loop;
       return (Ok => True);
    end Unrank;

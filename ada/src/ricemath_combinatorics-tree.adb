@@ -6,8 +6,8 @@ is
    is (Ok => False, Failure => Invalid_Error (Name, Reason));
 
    --  A Length error when Found < Expected, else Ok.
-   function Capacity (Name : String; Found, Expected : Natural)
-      return Unit_Result
+   function Capacity
+     (Name : String; Found, Expected : Natural) return Unit_Result
    is (if Found < Expected
        then (Ok => False, Failure => Length_Error (Name, Expected, Found))
        else (Ok => True));
@@ -37,11 +37,9 @@ is
       end if;
    end Increment;
 
-   procedure Remove_Leaf
-     (Work : in out Index_Array; Leaf, Vertex : Natural);
+   procedure Remove_Leaf (Work : in out Index_Array; Leaf, Vertex : Natural);
 
-   procedure Remove_Leaf
-     (Work : in out Index_Array; Leaf, Vertex : Natural) is
+   procedure Remove_Leaf (Work : in out Index_Array; Leaf, Vertex : Natural) is
    begin
       if Leaf < Work'Length then
          Work (Work'First + Leaf) := 0;
@@ -106,19 +104,17 @@ is
    --  The vertex joined to Leaf by the first edge whose other end has a
    --  degree above 0, or -1.
    function Neighbor
-     (Edges : Index_Array; Work : Index_Array; Leaf : Natural)
-      return Integer;
+     (Edges : Index_Array; Work : Index_Array; Leaf : Natural) return Integer;
 
    function Neighbor
-     (Edges : Index_Array; Work : Index_Array; Leaf : Natural)
-      return Integer
+     (Edges : Index_Array; Work : Index_Array; Leaf : Natural) return Integer
    is
       F : constant Integer := Edges'First;
    begin
       for P in 0 .. Edges'Length / 2 - 1 loop
          declare
-            A : constant Natural := Edges (F + 2 * P);
-            B : constant Natural := Edges (F + 2 * P + 1);
+            A     : constant Natural := Edges (F + 2 * P);
+            B     : constant Natural := Edges (F + 2 * P + 1);
             Other : Integer := -1;
          begin
             if A = Leaf then
@@ -156,7 +152,8 @@ is
       if Edges'Length /= Natural (Edge_Len) then
          return
            (Ok      => False,
-            Failure => Length_Error ("edges", Natural (Edge_Len), Edges'Length));
+            Failure =>
+              Length_Error ("edges", Natural (Edge_Len), Edges'Length));
       end if;
       Check := Capacity ("work", Work'Length, N);
       if not Check.Ok then
