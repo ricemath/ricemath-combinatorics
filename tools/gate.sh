@@ -43,6 +43,15 @@ target/release/c-smoke
 gcc -std=c99 -Wall -Wextra -Wpedantic -Werror -I capi/include capi/tests/example.c target/release/lib*_capi.a -ldl -lpthread -lm -o target/release/c-example
 target/release/c-example > target/release/c-example.out
 python3 -I tools/gen_capi.py --check-doc target/release/c-example.out
+step "Fortran binding: strict compile, fixture replay and documented example"
+for tool in gfortran fpm; do
+  command -v "$tool" >/dev/null 2>&1 || { echo "ERROR: $tool is not installed; Fortran checks are required"; exit 1; }
+done
+FORTRAN_FLAGS="-L$PWD/target/release -Wl,-rpath,$PWD/target/release -std=f2018 -Wall -Wextra -Werror -fcheck=all"
+fpm test --directory fortran --compiler gfortran --flag "$FORTRAN_FLAGS"
+fpm run --directory fortran --compiler gfortran --flag "$FORTRAN_FLAGS" --example rank > target/release/fortran-example.out
+# Check the complete example output without depending on fpm progress messages.
+python3 -I -c 'from pathlib import Path; text = Path("target/release/fortran-example.out").read_text(); assert text.splitlines().count("rank = 4") == 1, text'
 step "Java 22 binding: strict compile, fixture replay and API docs"
 for tool in javac java javadoc; do
   command -v "$tool" >/dev/null 2>&1 || { echo "ERROR: $tool is not installed; Java checks are required"; exit 1; }
