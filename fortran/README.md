@@ -79,6 +79,7 @@ Labels, ranks and returned positions start at zero, even when a Fortran array
 starts at one. Array lengths count elements, not bytes.
 
 Use `integer(c_size_t)` for lengths, labels and index arrays.
+These values must be nonnegative and fit that Fortran kind.
 Use `integer(c_int64_t)` for Gray codes and the items of `next_permutation`
 and `least_rotation`. Use `integer(c_int32_t)` for status and boolean outputs.
 A boolean output is one for true and zero for false.

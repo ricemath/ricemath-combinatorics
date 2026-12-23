@@ -328,7 +328,8 @@ contains
   ! Given boundary sizes, when called, then empty and two-vertex objects work.
   subroutine boundaries()
     integer(c_size_t) :: empty(0), pair(2), scratch(2), result(2)
-    integer(c_int64_t) :: empty_bits(0), index_out
+    integer(c_int64_t) :: empty_bits(0)
+    integer(c_size_t) :: index_out
     integer(c_int32_t) :: code, more
     type(rm_u128) :: value
     type(rm_detail) :: error
