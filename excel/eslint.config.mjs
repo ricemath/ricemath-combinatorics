@@ -17,6 +17,8 @@ const files = [
   'tests/dispatch.test.ts',
   'tests/replay.test.ts',
   'tests/lib/fixtures.ts',
+  'tests/docs.test.ts',
+  'examples/example.ts',
 ].map((name) => join(root, name));
 // One program over the sources and the tests: test types come from the host @types/node.
 const program = ts.createProgram(files, {

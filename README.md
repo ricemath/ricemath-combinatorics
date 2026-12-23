@@ -54,6 +54,8 @@ A pure Go port of every function is in `go/` (package `combinatorics`, standard 
 `wasm/` builds all 24 functions to WebAssembly, without `wasm-bindgen`. The package `@ricemath/combinatorics`
 in `wasm/js/` has an ES module and types. See [its guide](wasm/js/README.md). It is not published.
 
+- [Excel add-in](docs/excel.md)
+
 ## Python
 
 `python/` holds `pyrmathcombinatorics` for Python 3.10 or later. It wraps all 24 functions
