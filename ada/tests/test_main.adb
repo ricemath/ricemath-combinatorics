@@ -150,6 +150,12 @@ procedure Test_Main is
       Seen : Natural := 0;
    begin
       for R in 1 .. T.Rows loop
+         if Is_Row (T, R, "inverse")
+           or else Is_Row (T, R, "compose")
+           or else Is_Row (T, R, "cycle_type")
+           or else Is_Row (T, R, "inversions")
+           or else Is_Row (T, R, "order")
+         then
          declare
             P    : constant Index_Array := Items_Of (Arg (T, R, 1));
             Buf  : Index_Array (0 .. P'Length + 1) := [others => Natural'Last];
@@ -199,6 +205,7 @@ procedure Test_Main is
                end;
             end if;
          end;
+         end if;
       end loop;
       Assert (Seen = 36 + 157 + 36 + 36 + 36, "arithmetic rows replayed");
    end Replay_Arithmetic;
