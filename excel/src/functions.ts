@@ -8,7 +8,7 @@ function intList(name: string, range: number[][]): number[] {
   for (const row of range) {
     for (const cell of row) {
       if (!Number.isInteger(cell) || cell < 0 || cell > MAX_ITEM) {
-        throw excelError('#NUM!', `${name}: each item must be a whole number from 0 to ${String(MAX_ITEM)}`);
+        throw excelError('#NUM!', `${name}: each item must be a whole number, 0 to ${String(MAX_ITEM)}`);
       }
       items.push(cell);
     }
