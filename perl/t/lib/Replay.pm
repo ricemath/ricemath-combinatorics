@@ -190,3 +190,15 @@ sub replay_line {
 }
 
 1;
+
+__END__
+
+=head1 NAME
+
+Replay - helpers of the fixture replay test 10-replay.t
+
+=head1 DESCRIPTION
+
+Reads the fixture results file of the Rust core and runs each R line through the public subs of Math::RiceMath::Combinatorics.
+
+=cut
