@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>RiceMath.Combinatorics</AssemblyName>
+    <RootNamespace>RiceMath.Combinatorics</RootNamespace>
+    <Description>Ranking, listing and counting of small combinatorial objects over the C library.</Description>
+  </PropertyGroup>
+</Project>
