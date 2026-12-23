@@ -25,6 +25,8 @@ my %ARG_TYPES = (
     arr   => [ 'opaque', 'size_t' ],
     inout => [ 'opaque', 'size_t' ],
     out   => [ 'opaque', 'size_t' ],
+    arr64   => [ 'opaque', 'size_t' ],
+    inout64 => [ 'opaque', 'size_t' ],
 );
 
 # Result kinds: the C type, and a function from the result cell to the Perl value.
@@ -33,6 +35,8 @@ my %RESULT_TYPES = (
     u64   => 'uint64*',
     bool  => 'sint32*',
     count => 'size_t*',
+    size  => 'size_t*',
+    optlen => [ 'size_t*', 'sint32*' ],
 );
 
 # The table: name, C name, arguments (name:kind), result kind.
@@ -51,16 +55,31 @@ my @TABLE = (
     [ 'next_combination', 'rm_combinatorics_next_combination', [qw(n:n items:inout)], 'bool' ],
     [ 'gray_encode',      'rm_combinatorics_gray_encode',      [qw(value:u64)],       'u64' ],
     [ 'gray_decode',      'rm_combinatorics_gray_decode',      [qw(code:u64)],        'u64' ],
+    [ 'least_rotation',   'rm_combinatorics_least_rotation',   [qw(items:arr64)],     'size' ],
+    [ 'next_necklace',    'rm_combinatorics_next_necklace',    [qw(k:n items:inout)], 'bool' ],
+    [ 'necklace_count',   'rm_combinatorics_necklace_count',   [qw(n:n k:n)],         'u128' ],
+    [ 'bracelet_count',   'rm_combinatorics_bracelet_count',   [qw(n:n k:n)],         'u128' ],
+    [ 'set_partition_rank',   'rm_combinatorics_set_partition_rank',   [qw(growth:arr)],        'u128' ],
+    [ 'set_partition_unrank', 'rm_combinatorics_set_partition_unrank', [qw(rank:rank out:out)], 'none' ],
+    [ 'next_set_partition',   'rm_combinatorics_next_set_partition',   [qw(growth:inout)],      'bool' ],
+    [ 'next_integer_partition', 'rm_combinatorics_next_integer_partition', [qw(parts:inout len:n)], 'optlen' ],
+    [ 'rank',             'rm_combinatorics_permutation_rank',   [qw(permutation:arr)],   'u128' ],
+    [ 'unrank',           'rm_combinatorics_permutation_unrank', [qw(rank:rank out:out)], 'none' ],
+    [ 'next_permutation', 'rm_combinatorics_next_permutation',   [qw(items:inout64)],     'bool' ],
+    [ 'prufer_encode', 'rm_combinatorics_prufer_encode', [qw(n:n edges:arr work:out out:out)], 'none' ],
+    [ 'prufer_decode', 'rm_combinatorics_prufer_decode', [qw(code:arr work:out out:out)],      'none' ],
 );
 
 sub _prep_array {
     my ( $value, $kind ) = @_;
     my $count = scalar @{$value};
-    my $buf   = $kind eq 'out' ? "\0" x ( $count * $SIZE_B ) : pack "$SIZE_T*", @{$value};
+    my $wide  = $kind =~ m{64\z}xms;
+    my $fmt   = $wide ? 'Q' : $SIZE_T;
+    my $buf   = $kind eq 'out' ? "\0" x ( $count * $SIZE_B ) : pack "$fmt*", @{$value};
     my ($ptr) = FFI::Platypus::Buffer::scalar_to_buffer($buf);
     my $after;
-    if ( $kind ne 'arr' ) {
-        $after = sub { @{$value} = unpack "$SIZE_T*", $buf; return };
+    if ( $kind ne 'arr' && $kind ne 'arr64' ) {
+        $after = sub { @{$value} = unpack "$fmt*", $buf; return };
     }
     return ( [ $ptr, $count ], $after, \$buf );
 }
@@ -91,8 +110,17 @@ sub _result_cell {
     return \$zero;
 }
 
+sub _result_cells {
+    my ($rkind) = @_;
+    return ( _result_cell($rkind), _result_cell($rkind) ) if $rkind eq 'optlen';
+    return ( _result_cell($rkind) );
+}
+
 sub _result_value {
-    my ( $rkind, $cell, $out ) = @_;
+    my ( $rkind, $cell, $out, $flag ) = @_;
+    if ( $rkind eq 'optlen' ) {
+        return ${$flag} ? ${$cell} : undef;
+    }
     return { lo => $cell->lo, hi => $cell->hi } if $rkind eq 'u128';
     return ${$cell} ? 1 : 0                     if $rkind eq 'bool';
     if ( $rkind eq 'count' ) {
@@ -123,7 +151,8 @@ sub _make_sub {
     my ( $cname, $argspec, $rkind ) = @_;
     my @kinds = map { ( split /:/xms )[1] } @{$argspec};
     my @types = ( ( map { @{ $ARG_TYPES{$_} } } @kinds ), "record($DETAIL)*" );
-    splice @types, -1, 0, $RESULT_TYPES{$rkind} if $rkind ne 'none';
+    splice @types, -1, 0, ( ref $RESULT_TYPES{$rkind} ? @{ $RESULT_TYPES{$rkind} } : $RESULT_TYPES{$rkind} )
+        if $rkind ne 'none';
     my $function;
     return sub {
         $function //= Math::RiceMath::Combinatorics::FFI::function( $cname, \@types );
@@ -135,14 +164,14 @@ sub _make_sub {
             push @keep,  $keep;
             $last_array = $_[$i] if $ARG_TYPES{ $kinds[$i] }->[0] eq 'opaque';
         }
-        my $cell = $rkind eq 'none' ? undef : _result_cell($rkind);
-        push @cargs, $cell if defined $cell;
+        my @cells = $rkind eq 'none' ? () : _result_cells($rkind);
+        push @cargs, @cells;
         my $detail = $DETAIL->new( kind => 0, name => q{}, reason => q{} );
         my $status = $function->call( @cargs, $detail );
         _throw_detail( $status, $detail ) if $status != 0;
         $_->() for @after;
         return $last_array if $rkind eq 'none';
-        return _result_value( $rkind, $cell, $last_array );
+        return _result_value( $rkind, @cells[ 0, -1 ], $last_array );
     };
 }
 
