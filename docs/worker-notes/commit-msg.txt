@@ -1,6 +1,0 @@
-COMBINATORICS-PERL-2: fix perlcritic findings and MANIFEST
-
-Error.pm: croak, unpacked accessors; no-critic with reason for the
-multi-package files; rename @last in the test; list new files in MANIFEST.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
