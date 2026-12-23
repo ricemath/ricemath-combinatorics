@@ -400,6 +400,9 @@ static void check_new_udfs(HMODULE xll)
     check_prufer(xll);
 }
 
+// NOLINTNEXTLINE(bugprone-suspicious-include): the document check is one unit with the harness
+#include "docs.c"
+
 static void check_registration(void)
 {
     size_t n = sizeof k_expect / sizeof k_expect[0];
@@ -517,6 +520,7 @@ int main(int argc, char **argv)
         check_udfs(xll);
         check_new_udfs(xll);
         check_exports();
+        docs_run(xll);
         if (argc > 2) {
             check(replay_run(xll, argv[2]) == 0, "the replay of the results file");
         }
