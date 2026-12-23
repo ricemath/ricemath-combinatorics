@@ -51,6 +51,24 @@ typedef struct rm_ventry {
     rm_vthunk call;
 } rm_ventry;
 
+#define RM_MAX_BUFFER ((size_t)1 << 26)
+
+/* Subtract, and stop at zero. */
+static size_t rm_sat_sub(uint64_t value, size_t amount)
+{
+    return (value > amount) ? (size_t)(value - amount) : 0;
+}
+
+/* The buffer size of a partition: the sum of the parts, at least the length. */
+static size_t rm_sum_len(const rm_vec *v)
+{
+    size_t sum = 0;
+    for (size_t i = 0; i < v->len; i++) {
+        sum = (v->z[i] > RM_MAX_BUFFER - sum) ? RM_MAX_BUFFER : sum + v->z[i];
+    }
+    return (sum > v->len) ? sum : v->len;
+}
+
 typedef struct rm_entry {
     const char *name;
     size_t nargs;
@@ -105,7 +123,6 @@ static int32_t rm_vthunk_permutation_unrank(rm_call *c, rm_out *o,
 
 static size_t rm_vlens_permutation_unrank(const rm_call *c, size_t *work)
 {
-    (void)c;
     *work = 0;
     return c->s[0];
 }
@@ -126,7 +143,6 @@ static int32_t rm_vthunk_inverse(rm_call *c, rm_out *o,
 
 static size_t rm_vlens_inverse(const rm_call *c, size_t *work)
 {
-    (void)c;
     *work = 0;
     return c->in[0].len;
 }
@@ -140,7 +156,6 @@ static int32_t rm_vthunk_compose(rm_call *c, rm_out *o,
 
 static size_t rm_vlens_compose(const rm_call *c, size_t *work)
 {
-    (void)c;
     *work = 0;
     return c->in[0].len;
 }
@@ -169,7 +184,6 @@ static int32_t rm_vthunk_cycle_type(rm_call *c, rm_out *o,
 
 static size_t rm_vlens_cycle_type(const rm_call *c, size_t *work)
 {
-    (void)c;
     *work = 0;
     return c->in[0].len;
 }
@@ -197,7 +211,6 @@ static int32_t rm_vthunk_combination_unrank(rm_call *c, rm_out *o,
 
 static size_t rm_vlens_combination_unrank(const rm_call *c, size_t *work)
 {
-    (void)c;
     *work = 0;
     return c->s[1];
 }
@@ -225,7 +238,6 @@ static int32_t rm_vthunk_set_partition_unrank(rm_call *c, rm_out *o,
 
 static size_t rm_vlens_set_partition_unrank(const rm_call *c, size_t *work)
 {
-    (void)c;
     *work = 0;
     return c->s[0];
 }
@@ -248,7 +260,6 @@ static int32_t rm_vthunk_next_integer_partition(rm_call *c, rm_out *o,
 
 static size_t rm_vlens_next_integer_partition(const rm_call *c, size_t *work)
 {
-    (void)c;
     *work = 0;
     return rm_sum_len(&c->in[0]);
 }
@@ -276,7 +287,6 @@ static int32_t rm_vthunk_prufer_encode(rm_call *c, rm_out *o,
 
 static size_t rm_vlens_prufer_encode(const rm_call *c, size_t *work)
 {
-    (void)c;
     *work = (size_t)c->s[0];
     return rm_sat_sub(c->s[0], 2);
 }
@@ -290,7 +300,6 @@ static int32_t rm_vthunk_prufer_decode(rm_call *c, rm_out *o,
 
 static size_t rm_vlens_prufer_decode(const rm_call *c, size_t *work)
 {
-    (void)c;
     *work = c->in[0].len + 2;
     return 2 * c->in[0].len + 2;
 }

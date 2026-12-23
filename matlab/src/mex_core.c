@@ -48,11 +48,26 @@ static const rm_entry *rm_find(const char *name)
     return NULL;
 }
 
+static const size_t rm_vtable_len = sizeof(rm_vtable) / sizeof(rm_vtable[0]);
+
+static const rm_ventry *rm_vfind(const char *name)
+{
+    for (size_t i = 0; i < rm_vtable_len; i++) {
+        if (strcmp(rm_vtable[i].name, name) == 0) {
+            return &rm_vtable[i];
+        }
+    }
+    return NULL;
+}
+
 static void rm_command_functions(mxArray *plhs[])
 {
-    plhs[0] = mxCreateCellMatrix((mwSize)rm_table_len, 1);
+    plhs[0] = mxCreateCellMatrix((mwSize)(rm_table_len + rm_vtable_len), 1);
     for (size_t i = 0; i < rm_table_len; i++) {
         mxSetCell(plhs[0], (mwIndex)i, mxCreateString(rm_table[i].name));
+    }
+    for (size_t i = 0; i < rm_vtable_len; i++) {
+        mxSetCell(plhs[0], (mwIndex)(rm_table_len + i), mxCreateString(rm_vtable[i].name));
     }
 }
 
@@ -87,12 +102,12 @@ static mxArray *rm_new_u64(mwSize ndims, const mwSize *dims)
 }
 
 /* Create the result arrays. For a struct result, `lo` and `hi` are set. */
-static void rm_make_result(const rm_entry *entry, mwSize ndims, const mwSize *dims, mxArray *plhs[],
+static void rm_make_result(enum rm_out_kind kind, mwSize ndims, const mwSize *dims, mxArray *plhs[],
                            mxArray *parts[2])
 {
-    if (entry->kind == RM_OUT_I32) {
+    if (kind == RM_OUT_I32) {
         plhs[0] = mxCreateNumericArray(ndims, dims, mxINT32_CLASS, mxREAL);
-    } else if (entry->kind == RM_OUT_U128) {
+    } else if (kind == RM_OUT_U128) {
         const char *fields[] = {"lo", "hi"};
         plhs[0] = mxCreateStructMatrix(1, 1, 2, fields);
         parts[0] = rm_new_u64(ndims, dims);
@@ -105,20 +120,20 @@ static void rm_make_result(const rm_entry *entry, mwSize ndims, const mwSize *di
 }
 
 /* Store one result at index `idx`. */
-static void rm_store(const rm_entry *entry, const rm_out *out, size_t idx, mxArray *plhs[],
+static void rm_store(enum rm_out_kind kind, const rm_out *out, size_t idx, mxArray *plhs[],
                      mxArray *parts[2])
 {
-    if (entry->kind == RM_OUT_I32) {
+    if (kind == RM_OUT_I32) {
         int32_t *data = mxGetData(plhs[0]);
         data[idx] = out->i32;
-    } else if (entry->kind == RM_OUT_U128) {
+    } else if (kind == RM_OUT_U128) {
         uint64_t *lo = mxGetData(parts[0]);
         uint64_t *hi = mxGetData(parts[1]);
         lo[idx] = out->u128.lo;
         hi[idx] = out->u128.hi;
     } else {
         uint64_t *data = mxGetData(plhs[0]);
-        data[idx] = (entry->kind == RM_OUT_SIZE) ? (uint64_t)out->size : out->u64;
+        data[idx] = (kind == RM_OUT_SIZE) ? (uint64_t)out->size : out->u64;
     }
 }
 
@@ -133,7 +148,7 @@ static void rm_call_table(const rm_entry *entry, int nrhs, const mxArray *prhs[]
     const mwSize *dims = (shape != NULL) ? mxGetDimensions(shape) : one;
     const size_t count = (shape != NULL) ? mxGetNumberOfElements(shape) : 1;
     mxArray *parts[2] = {NULL, NULL};
-    rm_make_result(entry, ndims, dims, plhs, parts);
+    rm_make_result(entry->kind, ndims, dims, plhs, parts);
     for (size_t idx = 0; idx < count; idx++) {
         uint64_t args[4] = {0, 0, 0, 0};
         for (size_t a = 0; a < entry->nargs; a++) {
@@ -151,14 +166,167 @@ static void rm_call_table(const rm_entry *entry, int nrhs, const mxArray *prhs[]
             detail.reason[sizeof(detail.reason) - 1] = '\0';
             rm_fail(status, detail.name, detail.reason);
         }
-        rm_store(entry, &out, idx, plhs, parts);
+        rm_store(entry->kind, &out, idx, plhs, parts);
+    }
+}
+
+/* Read a whole number of a MATLAB value as size_t. */
+static size_t rm_to_size(double value, const char *fname)
+{
+    const uint64_t big = rm_to_u64(value, fname);
+    if (big > (uint64_t)SIZE_MAX) {
+        rm_fail(RM_COMBINATORICS_INVALID_INPUT, fname, "argument does not fit in a size");
+    }
+    return (size_t)big;
+}
+
+static void rm_vec_alloc(rm_vec *vec, size_t len, const char *fname)
+{
+    if (len > RM_MAX_BUFFER) {
+        rm_fail(RM_COMBINATORICS_LENGTH, fname, "the buffer is too long");
+    }
+    vec->len = len;
+    vec->z = mxCalloc(len + 1, sizeof(size_t));
+    vec->u = mxCalloc(len + 1, sizeof(uint64_t));
+}
+
+/* Copy a real vector (or an empty array) into both element types. */
+static void rm_read_vec(rm_vec *vec, const mxArray *arg, const char *fname)
+{
+    if (!mxIsDouble(arg) || mxIsComplex(arg)) {
+        rm_fail(RM_COMBINATORICS_INVALID_INPUT, fname, "argument is not a real double array");
+    }
+    const mwSize rows = mxGetM(arg);
+    const mwSize cols = mxGetN(arg);
+    if (mxGetNumberOfDimensions(arg) != 2 || (rows != 1 && cols != 1 && rows * cols != 0)) {
+        rm_fail(RM_COMBINATORICS_INVALID_INPUT, fname, "argument is not a vector");
+    }
+    const size_t count = mxGetNumberOfElements(arg);
+    rm_vec_alloc(vec, count, fname);
+    const double *values = mxGetPr(arg);
+    for (size_t i = 0; i < count; i++) {
+        vec->u[i] = rm_to_u64(values[i], fname);
+        vec->z[i] = rm_to_size(values[i], fname);
+    }
+}
+
+/* One 128-bit field of a struct: a uint64 or a double scalar. */
+static uint64_t rm_field_u64(const mxArray *arg, const char *field, const char *fname)
+{
+    const mxArray *item = mxGetField(arg, 0, field);
+    if (item == NULL || mxGetNumberOfElements(item) != 1 || mxIsComplex(item)) {
+        rm_fail(RM_COMBINATORICS_INVALID_INPUT, fname, "a 128-bit struct needs scalar fields lo and hi");
+    }
+    if (mxIsUint64(item)) {
+        const uint64_t *data = mxGetData(item);
+        return data[0];
+    }
+    if (!mxIsDouble(item)) {
+        rm_fail(RM_COMBINATORICS_INVALID_INPUT, fname, "a 128-bit field is not uint64 or double");
+    }
+    return rm_to_u64(mxGetPr(item)[0], fname);
+}
+
+static rm_combinatorics_u128 rm_read_u128(const mxArray *arg, const char *fname)
+{
+    rm_combinatorics_u128 value = {0, 0};
+    if (mxIsStruct(arg)) {
+        value.lo = rm_field_u64(arg, "lo", fname);
+        value.hi = rm_field_u64(arg, "hi", fname);
+    } else if (mxIsDouble(arg) && !mxIsComplex(arg) && mxGetNumberOfElements(arg) == 1) {
+        value.lo = rm_to_u64(mxGetPr(arg)[0], fname);
+    } else {
+        rm_fail(RM_COMBINATORICS_INVALID_INPUT, fname, "a rank is a whole number or a struct with lo and hi");
+    }
+    return value;
+}
+
+static void rm_read_call(const rm_ventry *entry, const mxArray *prhs[], rm_call *c)
+{
+    size_t nscalar = 0;
+    size_t nvec = 0;
+    for (size_t a = 0; a < entry->nargs; a++) {
+        const mxArray *arg = prhs[a + 1];
+        if (entry->args[a] == RM_ARG_VEC) {
+            rm_read_vec(&c->in[nvec], arg, entry->name);
+            nvec++;
+        } else if (entry->args[a] == RM_ARG_U128) {
+            c->r = rm_read_u128(arg, entry->name);
+        } else {
+            if (!mxIsDouble(arg) || mxIsComplex(arg) || mxGetNumberOfElements(arg) != 1) {
+                rm_fail(RM_COMBINATORICS_INVALID_INPUT, entry->name, "argument is not a real double scalar");
+            }
+            c->s[nscalar] = rm_to_u64(mxGetPr(arg)[0], entry->name);
+            nscalar++;
+        }
+    }
+}
+
+/* The result vector: a uint64 column vector of the first n elements. */
+static mxArray *rm_make_column(const rm_ventry *entry, const rm_call *c)
+{
+    const size_t count = (c->outn < c->out.len) ? c->outn : c->out.len;
+    mxArray *column = mxCreateNumericMatrix((mwSize)count, 1, mxUINT64_CLASS, mxREAL);
+    uint64_t *data = mxGetData(column);
+    for (size_t i = 0; i < count; i++) {
+        data[i] = entry->elem_u64 ? c->out.u[i] : (uint64_t)c->out.z[i];
+    }
+    return column;
+}
+
+static void rm_call_vtable(const rm_ventry *entry, int nlhs, int nrhs, const mxArray *prhs[],
+                           mxArray *plhs[])
+{
+    if ((size_t)(nrhs - 1) != entry->nargs) {
+        rm_fail(RM_COMBINATORICS_INVALID_INPUT, entry->name, "wrong number of arguments");
+    }
+    if (nlhs > ((entry->vec_out != 0 && entry->kind != RM_OUT_NONE) ? 2 : 1)) {
+        rm_fail(RM_COMBINATORICS_INVALID_INPUT, entry->name, "too many outputs");
+    }
+    rm_call c;
+    (void)memset(&c, 0, sizeof(c));
+    rm_read_call(entry, prhs, &c);
+    if (entry->vec_out == 1) {
+        size_t work = 0;
+        const size_t out_len = entry->lens(&c, &work);
+        rm_vec_alloc(&c.out, out_len, entry->name);
+        rm_vec_alloc(&c.work, work, entry->name);
+    } else if (entry->vec_out == 2) {
+        size_t unused = 0;
+        const size_t cap = (entry->lens != NULL) ? entry->lens(&c, &unused) : c.in[0].len;
+        rm_vec_alloc(&c.out, cap, entry->name);
+        (void)memcpy(c.out.z, c.in[0].z, c.in[0].len * sizeof(size_t));
+        (void)memcpy(c.out.u, c.in[0].u, c.in[0].len * sizeof(uint64_t));
+    }
+    c.outn = c.out.len;
+    rm_out out;
+    rm_combinatorics_detail detail;
+    (void)memset(&out, 0, sizeof(out));
+    (void)memset(&detail, 0, sizeof(detail));
+    const int32_t status = entry->call(&c, &out, &detail);
+    if (status != RM_COMBINATORICS_OK) {
+        detail.name[sizeof(detail.name) - 1] = '\0';
+        detail.reason[sizeof(detail.reason) - 1] = '\0';
+        rm_fail(status, detail.name, detail.reason);
+    }
+    mxArray *parts[2] = {NULL, NULL};
+    const mwSize one[2] = {1, 1};
+    if (entry->vec_out != 0) {
+        plhs[0] = rm_make_column(entry, &c);
+        if (entry->kind != RM_OUT_NONE && nlhs > 1) {
+            rm_make_result(entry->kind, 2, one, &plhs[1], parts);
+            rm_store(entry->kind, &out, 0, &plhs[1], parts);
+        }
+    } else {
+        rm_make_result(entry->kind, 2, one, plhs, parts);
+        rm_store(entry->kind, &out, 0, plhs, parts);
     }
 }
 
 void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
 {
-    if (nlhs > 1) {
-        rm_fail(RM_COMBINATORICS_INVALID_INPUT, "ricemath_combinatorics_mex", "at most one output");
+    if (nlhs > 2) {
+        rm_fail(RM_COMBINATORICS_INVALID_INPUT, "ricemath_combinatorics_mex", "at most two outputs");
         return;
     }
     if (nrhs < 1 || !mxIsChar(prhs[0])) {
@@ -176,10 +344,16 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
         rm_command_functions(plhs);
     } else {
         const rm_entry *entry = rm_find(name);
-        if (entry == NULL) {
-            rm_fail(RM_COMBINATORICS_INVALID_INPUT, name, "unknown function");
-        } else {
+        const rm_ventry *ventry = rm_vfind(name);
+        if (entry != NULL) {
+            if (nlhs > 1) {
+                rm_fail(RM_COMBINATORICS_INVALID_INPUT, name, "at most one output");
+            }
             rm_call_table(entry, nrhs, prhs, plhs);
+        } else if (ventry != NULL) {
+            rm_call_vtable(ventry, nlhs, nrhs, prhs, plhs);
+        } else {
+            rm_fail(RM_COMBINATORICS_INVALID_INPUT, name, "unknown function");
         }
     }
     mxFree(name);
