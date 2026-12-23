@@ -141,8 +141,7 @@ def table(bound: list[Func]) -> str:
             f"(size_t)args[{i}]" if t == "size_t" else f"args[{i}]"
             for i, (t, _) in enumerate(func["ins"])
         ]
-        args.append(f"&out->{OUT_FIELD[func['out_type']]}")
-        args.append("detail")
+        args.extend((f"&out->{OUT_FIELD[func['out_type']]}", "detail"))
         lines += [
             f"static int32_t rm_thunk_{func['name']}(const uint64_t *args, rm_out *out,",
             "    rm_combinatorics_detail *detail)",
