@@ -58,7 +58,7 @@ public final class Integration {
         eq(run(classes.toString(), List.of(emptySearch), library.toString(), probe), "4\n");
         eq(run(classes.toString(), List.of("-Dricemath.combinatorics.lib=", emptySearch),
             library.toString(), probe), "4\n");
-        eq(run(classes.toString(), List.of("-Djava.library.path=" + library.getParent()), null, probe), "4\n");
+        eq(run(classes.toString(), List.of("-Djava.library.path=" + library.getParent()), null, probe, "missing"), "missing library diagnostic ok\n");
         eq(run(classes.toString(), List.of(emptySearch), null, probe, "missing"), "missing library diagnostic ok\n");
         eq(run(classes.toString(), List.of("-Dricemath.combinatorics.lib=" + unavailable),
             library.toString(), probe, "missing"), "missing library diagnostic ok\n");
@@ -68,14 +68,23 @@ public final class Integration {
             for (Path file : files.filter(Files::isRegularFile).sorted().toList()) {
                 add(jar, classes.relativize(file).toString().replace('\\', '/'), file);
             }
-            add(jar, "native/" + System.mapLibraryName("ricemath_combinatorics_capi"), library);
+            add(jar, "native/" + NativeLibrary.platform() + "/" + System.mapLibraryName("ricemath_combinatorics_capi"), library);
         }
         eq(run(packed.toString(), List.of(emptySearch), null, probe), "4\n");
         eq(run(packed.toString(), List.of("-Dricemath.combinatorics.lib=" + unavailable),
             null, probe, "missing"), "missing library diagnostic ok\n");
         eq(run(packed.toString(), List.of(emptySearch), unavailable, probe, "missing"),
             "missing library diagnostic ok\n");
-        System.out.println("loader ok: property, environment, jar, system path and missing diagnostics");
+        eq(run(packed.toString(), List.of("-Dos.name=UnsupportedOS", "-Dos.arch=mystery", emptySearch),
+            null, probe, "unsupportedos-mystery"), "missing library diagnostic ok\n");
+        Path temporary = Files.createTempDirectory(output, "extraction-").toAbsolutePath();
+        eq(run(packed.toString(), List.of(emptySearch, "-Djava.io.tmpdir=" + temporary),
+            null, probe), "4\n");
+        try (var remaining = Files.list(temporary)) {
+            if (remaining.findAny().isPresent()) throw new AssertionError("Extracted library remains");
+        }
+        Files.delete(temporary);
+        System.out.println("loader ok: property, environment, jar, cleanup and missing diagnostics");
 
         String page = Files.readString(Path.of("java/README.md"));
         String source = page.split("```java\\n", 2)[1].split("```", 2)[0];
