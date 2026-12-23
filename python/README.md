@@ -1,5 +1,7 @@
 # pyrmathcombinatorics
 
+Languages: [Rust](../README.md) · [C](../docs/c-api.md) · [Python](README.md) · [JavaScript and TypeScript](../wasm/js/README.md) · [Java](../java/README.md)
+
 Exact combinatorial functions for Python 3.10 or later. The package calls the
 C library with `ctypes`. Each wheel includes that library. It has no Python
 runtime or build dependencies. The package is not published.
@@ -102,3 +104,5 @@ strings or necklaces, or `[n]` for integer partitions. Iterators validate the
 start before yielding. Each yielded list is independent.
 
 MIT OR Apache-2.0. Both licence texts are included in the wheel.
+
+<!-- user-page -->

@@ -1,5 +1,7 @@
 # ricemath-combinatorics
 
+Languages: [Rust](../../README.md) · [C](../c-api.md) · [Python](../../python/README.md) · [JavaScript and TypeScript](../../wasm/js/README.md) · [Java](../../java/README.md)
+
 ## In plain words
 
 This library numbers, lists and counts small collections of objects, such as orderings, subsets, ways to split a set, rings of beads and trees. It uses exact whole numbers and never allocates memory, so it also runs in tiny programs (the crate is <abbr title="Rust code that does not need the standard library, so it can run on small devices">no_std</abbr>).

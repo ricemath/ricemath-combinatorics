@@ -43,6 +43,16 @@ target/release/c-smoke
 gcc -std=c99 -Wall -Wextra -Wpedantic -Werror -I capi/include capi/tests/example.c target/release/lib*_capi.a -ldl -lpthread -lm -o target/release/c-example
 target/release/c-example > target/release/c-example.out
 python3 -I tools/gen_capi.py --check-doc target/release/c-example.out
+step "Java 22 binding: strict compile, fixture replay and API docs"
+for tool in javac java javadoc; do
+  command -v "$tool" >/dev/null 2>&1 || { echo "ERROR: $tool is not installed; Java checks are required"; exit 1; }
+done
+mkdir -p target/java-test target/java-doc
+javac --release 22 -Xlint:all -Werror -d target/java-test $(find java/src -name '*.java' | sort)
+JAVA_LIBRARY=$(python3 -I -c 'import pathlib, sys; name = "ricemath_combinatorics_capi.dll" if sys.platform == "win32" else "libricemath_combinatorics_capi.dylib" if sys.platform == "darwin" else "libricemath_combinatorics_capi.so"; print(pathlib.Path("target/release", name).resolve())')
+java --enable-native-access=ALL-UNNAMED -Dricemath.combinatorics.lib="$JAVA_LIBRARY" -cp target/java-test com.ricemath.combinatorics.Replay
+java --enable-native-access=ALL-UNNAMED -cp target/java-test com.ricemath.combinatorics.Integration "$JAVA_LIBRARY" target/java-test
+javadoc --release 22 -Xdoclint:all -Werror -quiet -d target/java-doc $(find java/src/main/java -name '*.java' | sort)
 step "JavaScript lint v1"
 JS_FILES=$(find wasm js tools \( -name '*.js' -o -name '*.mjs' \) 2>/dev/null | sort || true)
 if [ -z "$JS_FILES" ]; then echo "SKIPPED: no JavaScript files"; fi

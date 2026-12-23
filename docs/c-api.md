@@ -1,5 +1,7 @@
 # C API
 
+Languages: [Rust](../README.md) · [C](c-api.md) · [Python](../python/README.md) · [JavaScript and TypeScript](../wasm/js/README.md) · [Java](../java/README.md)
+
 Build the library and link a C99 program:
 
 ```sh
@@ -140,3 +142,5 @@ inverse = 1 3 0 2
 necklaces(6, 3) = 130
 status = 2, kind = 2, argument = out, reason = length 2, expected 4
 ```
+
+<!-- user-page -->
