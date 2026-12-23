@@ -47,6 +47,8 @@ assert_eq!(items, [1, 2, 1]);
 `capi/` exports all 24 functions with caller-owned buffers and status codes.
 See [the C API guide](docs/c-api.md) for types, build steps and an example.
 
+A pure Go port of every function is in `go/` (package `combinatorics`, standard library only); see [docs/go.md](docs/go.md).
+
 ## JavaScript and TypeScript
 
 `wasm/` builds all 24 functions to WebAssembly, without `wasm-bindgen`. The package `@ricemath/combinatorics`
