@@ -320,8 +320,10 @@ def table(allbound: list[Func]) -> str:
         "    size_t outn;",
         "} rm_call;",
         "",
-        "typedef int32_t (*rm_vthunk)(const rm_call *c, rm_out *o, size_t *count,\n"
-        "    rm_combinatorics_detail *detail);",
+        (
+            "typedef int32_t (*rm_vthunk)(const rm_call *c, rm_out *o, size_t *count,\n"
+            "    rm_combinatorics_detail *detail);"
+        ),
         "typedef size_t (*rm_vlens)(const rm_call *c, size_t *work);",
         "",
         "typedef struct rm_ventry {",
