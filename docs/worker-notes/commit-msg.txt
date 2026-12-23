@@ -1,7 +1,0 @@
-COMBINATORICS-ADA-4: Ada packages Partition, Permutation and Tree with fixture replay
-
-Adds the three packages (spec and body each), the replay of all fixture
-rows of their functions and ports of the Rust tests. Nothing is left over.
-tools/gate.sh ends with GATE GREEN.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
