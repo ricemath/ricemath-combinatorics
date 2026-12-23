@@ -285,7 +285,7 @@ int main(int argc, char **argv)
         check_udfs(xll);
     }
     check(g_free_count == g_coerce_count + g_name_count, "every host result is freed");
-    (void)printf("harness: %d checks, %d failures, %zu registrations\n", g_checks, g_failures,
-                 g_reg_count);
+    (void)printf("harness: %d checks, %d failures, %llu registrations\n", g_checks, g_failures,
+                 (unsigned long long)g_reg_count);
     return (g_failures == 0) ? 0 : 1;
 }
