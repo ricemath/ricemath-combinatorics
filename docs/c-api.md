@@ -169,4 +169,21 @@ necklaces(6, 3) = 130
 status = 2, kind = 2, argument = out, reason = length 2, expected 4
 ```
 
+## Fixture results file
+
+The program `wasm/examples/fixture_results.rs` prints the results of the Rust core for every row of `tests/fixtures/values.tsv`. Run it from the repository root:
+`cargo run --offline --locked --quiet -p ricemath-combinatorics-wasm --example fixture_results`.
+The replay tests of the other languages compare their results with this file.
+
+Each `R` line has eight fields, separated by tabs: `R`, type, function number, `name:case`, arguments, results, status, detail.
+
+- The type is `f64`, `f32`, or `text` for a function with text or integers only.
+- The function number is the position of the name in the sorted list of function names of the fixture file, from 0.
+- The case is the line number of the fixture row, because the fixture file has no case names.
+- Arguments and results are lists separated by commas. A floating-point number is its bits as 16 (`f64`) or 8 (`f32`) hexadecimal digits. An integer is `i` and its decimal digits. A text is `t` and its UTF-8 bytes as hexadecimal digits. A complex number is two numbers. An empty list is `-`.
+- A slice is `n` and its length, then its elements. A result that is a list of slices is `n` and the number of slices, then each slice.
+- The status is the C status number (0 is success). The detail is the name of the detail field that the C function sets, or `-`.
+
+The last line is `END` and the number of `R` lines. A fixture row that no public Rust function can run is named in the constant `EXCEPTIONS` of the program, with the reason. The list is empty now. The program ends with a failure status when a result differs from its fixture value.
+
 <!-- user-page -->
