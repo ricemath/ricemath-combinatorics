@@ -49,6 +49,8 @@ See [the C API guide](docs/c-api.md) for types, build steps and an example.
 
 A pure Go port of every function is in `go/` (package `combinatorics`, standard library only); see [docs/go.md](docs/go.md).
 
+The Perl binding `perl/` (`Math::RiceMath::Combinatorics`) wraps the C library with FFI::Platypus; see [docs/perl.md](docs/perl.md).
+
 - [Excel XLL](docs/excel-xll.md)
 
 ## JavaScript and TypeScript
