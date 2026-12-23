@@ -3,7 +3,7 @@
 # Offline on purpose: nothing here may reach the network. The last line of a green run is
 # "GATE GREEN".
 set -euo pipefail
-export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH"
+export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$HOME/.local/rlang/bin:$PATH"
 cd "$(dirname "$0")/.."
 export CARGO_NET_OFFLINE=true
 J="-j 2"
@@ -64,6 +64,14 @@ PYTHON_WHEEL=$(python3 -I python/build_backend.py target/python-dist)
 python3 -I python/tests/run.py "target/python-dist/$PYTHON_WHEEL"
 if have ruff; then ruff check --config tools/lint/ruff.toml python; fi
 if have mypy; then mypy --strict python/pyrmathcombinatorics; fi
+step "R package: build against the C library and replay the fixtures with testthat"
+if have Rscript && have R && Rscript -e 'quit(status = !requireNamespace("testthat", quietly = TRUE))' >/dev/null 2>&1; then
+  mkdir -p target/rlib
+  R CMD INSTALL --no-docs --library=target/rlib r
+  R_LIBS="$PWD/target/rlib${R_LIBS:+:$R_LIBS}" Rscript -e 'library(testthat); library(ricemathcombinatorics); test_dir("r/tests/testthat", reporter = "summary", stop_on_failure = TRUE)'
+else
+  echo "SKIPPED: Rscript, R or testthat is not installed"
+fi
 step "shell lint v1"
 for f in $(find tools -name '*.sh' | sort); do bash -n "$f"; done
 
