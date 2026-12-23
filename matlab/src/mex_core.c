@@ -196,8 +196,8 @@ static void rm_read_vec(rm_vec *vec, const mxArray *arg, const char *fname)
     if (!mxIsDouble(arg) || mxIsComplex(arg)) {
         rm_fail(RM_COMBINATORICS_INVALID_INPUT, fname, "argument is not a real double array");
     }
-    const mwSize rows = mxGetM(arg);
-    const mwSize cols = mxGetN(arg);
+    const size_t rows = mxGetM(arg);
+    const size_t cols = mxGetN(arg);
     if (mxGetNumberOfDimensions(arg) != 2 || (rows != 1 && cols != 1 && rows * cols != 0)) {
         rm_fail(RM_COMBINATORICS_INVALID_INPUT, fname, "argument is not a vector");
     }

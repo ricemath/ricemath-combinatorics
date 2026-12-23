@@ -239,6 +239,8 @@ def vec_thunks(vbound: list[Func]) -> list[str]:
             "    rm_combinatorics_detail *detail)",
             "{",
         ]
+        if "o->" not in call:
+            lines.append("    (void)o;")
         if "pre" in spec:
             lines.append(f"    {spec['pre']}")
         lines.append(f"    const int32_t status = {PREFIX}{name}({call}, detail);")

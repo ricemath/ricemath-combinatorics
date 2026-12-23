@@ -117,6 +117,7 @@ static int32_t rm_vthunk_permutation_rank(rm_call *c, rm_out *o,
 static int32_t rm_vthunk_permutation_unrank(rm_call *c, rm_out *o,
     rm_combinatorics_detail *detail)
 {
+    (void)o;
     const int32_t status = rm_combinatorics_permutation_unrank(c->r, c->out.z, c->out.len, detail);
     return status;
 }
@@ -137,6 +138,7 @@ static int32_t rm_vthunk_next_permutation(rm_call *c, rm_out *o,
 static int32_t rm_vthunk_inverse(rm_call *c, rm_out *o,
     rm_combinatorics_detail *detail)
 {
+    (void)o;
     const int32_t status = rm_combinatorics_inverse(c->in[0].z, c->in[0].len, c->out.z, c->out.len, detail);
     return status;
 }
@@ -150,6 +152,7 @@ static size_t rm_vlens_inverse(const rm_call *c, size_t *work)
 static int32_t rm_vthunk_compose(rm_call *c, rm_out *o,
     rm_combinatorics_detail *detail)
 {
+    (void)o;
     const int32_t status = rm_combinatorics_compose(c->in[0].z, c->in[0].len, c->in[1].z, c->in[1].len, c->out.z, c->out.len, detail);
     return status;
 }
@@ -177,6 +180,7 @@ static int32_t rm_vthunk_is_even(rm_call *c, rm_out *o,
 static int32_t rm_vthunk_cycle_type(rm_call *c, rm_out *o,
     rm_combinatorics_detail *detail)
 {
+    (void)o;
     const int32_t status = rm_combinatorics_cycle_type(c->in[0].z, c->in[0].len, c->out.z, c->out.len, &c->count, detail);
     if (status == RM_COMBINATORICS_OK) { c->outn = c->count; }
     return status;
@@ -205,6 +209,7 @@ static int32_t rm_vthunk_combination_rank(rm_call *c, rm_out *o,
 static int32_t rm_vthunk_combination_unrank(rm_call *c, rm_out *o,
     rm_combinatorics_detail *detail)
 {
+    (void)o;
     const int32_t status = rm_combinatorics_combination_unrank((size_t)c->s[0], c->r, c->out.z, c->out.len, detail);
     return status;
 }
@@ -232,6 +237,7 @@ static int32_t rm_vthunk_set_partition_rank(rm_call *c, rm_out *o,
 static int32_t rm_vthunk_set_partition_unrank(rm_call *c, rm_out *o,
     rm_combinatorics_detail *detail)
 {
+    (void)o;
     const int32_t status = rm_combinatorics_set_partition_unrank(c->r, c->out.z, c->out.len, detail);
     return status;
 }
@@ -281,6 +287,7 @@ static int32_t rm_vthunk_next_necklace(rm_call *c, rm_out *o,
 static int32_t rm_vthunk_prufer_encode(rm_call *c, rm_out *o,
     rm_combinatorics_detail *detail)
 {
+    (void)o;
     const int32_t status = rm_combinatorics_prufer_encode((size_t)c->s[0], c->in[0].z, c->in[0].len, c->work.z, c->work.len, c->out.z, c->out.len, detail);
     return status;
 }
@@ -294,6 +301,7 @@ static size_t rm_vlens_prufer_encode(const rm_call *c, size_t *work)
 static int32_t rm_vthunk_prufer_decode(rm_call *c, rm_out *o,
     rm_combinatorics_detail *detail)
 {
+    (void)o;
     const int32_t status = rm_combinatorics_prufer_decode(c->in[0].z, c->in[0].len, c->work.z, c->work.len, c->out.z, c->out.len, detail);
     return status;
 }
