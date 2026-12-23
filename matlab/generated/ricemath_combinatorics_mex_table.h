@@ -107,6 +107,7 @@ static const rm_entry rm_table[] = {
     {"bracelet_count", 2, RM_OUT_U128, rm_thunk_bracelet_count},
 };
 
+/* cppcheck-suppress constParameterCallback ; all thunks of the table share one type */
 static int32_t rm_vthunk_permutation_rank(rm_call *c, rm_out *o,
     rm_combinatorics_detail *detail)
 {
@@ -114,6 +115,7 @@ static int32_t rm_vthunk_permutation_rank(rm_call *c, rm_out *o,
     return status;
 }
 
+/* cppcheck-suppress constParameterCallback ; all thunks of the table share one type */
 static int32_t rm_vthunk_permutation_unrank(rm_call *c, rm_out *o,
     rm_combinatorics_detail *detail)
 {
@@ -128,6 +130,7 @@ static size_t rm_vlens_permutation_unrank(const rm_call *c, size_t *work)
     return c->s[0];
 }
 
+/* cppcheck-suppress constParameterCallback ; all thunks of the table share one type */
 static int32_t rm_vthunk_next_permutation(rm_call *c, rm_out *o,
     rm_combinatorics_detail *detail)
 {
@@ -135,6 +138,7 @@ static int32_t rm_vthunk_next_permutation(rm_call *c, rm_out *o,
     return status;
 }
 
+/* cppcheck-suppress constParameterCallback ; all thunks of the table share one type */
 static int32_t rm_vthunk_inverse(rm_call *c, rm_out *o,
     rm_combinatorics_detail *detail)
 {
@@ -149,6 +153,7 @@ static size_t rm_vlens_inverse(const rm_call *c, size_t *work)
     return c->in[0].len;
 }
 
+/* cppcheck-suppress constParameterCallback ; all thunks of the table share one type */
 static int32_t rm_vthunk_compose(rm_call *c, rm_out *o,
     rm_combinatorics_detail *detail)
 {
@@ -163,6 +168,7 @@ static size_t rm_vlens_compose(const rm_call *c, size_t *work)
     return c->in[0].len;
 }
 
+/* cppcheck-suppress constParameterCallback ; all thunks of the table share one type */
 static int32_t rm_vthunk_inversions(rm_call *c, rm_out *o,
     rm_combinatorics_detail *detail)
 {
@@ -170,6 +176,7 @@ static int32_t rm_vthunk_inversions(rm_call *c, rm_out *o,
     return status;
 }
 
+/* cppcheck-suppress constParameterCallback ; all thunks of the table share one type */
 static int32_t rm_vthunk_is_even(rm_call *c, rm_out *o,
     rm_combinatorics_detail *detail)
 {
@@ -192,6 +199,7 @@ static size_t rm_vlens_cycle_type(const rm_call *c, size_t *work)
     return c->in[0].len;
 }
 
+/* cppcheck-suppress constParameterCallback ; all thunks of the table share one type */
 static int32_t rm_vthunk_order(rm_call *c, rm_out *o,
     rm_combinatorics_detail *detail)
 {
@@ -199,6 +207,7 @@ static int32_t rm_vthunk_order(rm_call *c, rm_out *o,
     return status;
 }
 
+/* cppcheck-suppress constParameterCallback ; all thunks of the table share one type */
 static int32_t rm_vthunk_combination_rank(rm_call *c, rm_out *o,
     rm_combinatorics_detail *detail)
 {
@@ -206,6 +215,7 @@ static int32_t rm_vthunk_combination_rank(rm_call *c, rm_out *o,
     return status;
 }
 
+/* cppcheck-suppress constParameterCallback ; all thunks of the table share one type */
 static int32_t rm_vthunk_combination_unrank(rm_call *c, rm_out *o,
     rm_combinatorics_detail *detail)
 {
@@ -220,6 +230,7 @@ static size_t rm_vlens_combination_unrank(const rm_call *c, size_t *work)
     return c->s[1];
 }
 
+/* cppcheck-suppress constParameterCallback ; all thunks of the table share one type */
 static int32_t rm_vthunk_next_combination(rm_call *c, rm_out *o,
     rm_combinatorics_detail *detail)
 {
@@ -227,6 +238,7 @@ static int32_t rm_vthunk_next_combination(rm_call *c, rm_out *o,
     return status;
 }
 
+/* cppcheck-suppress constParameterCallback ; all thunks of the table share one type */
 static int32_t rm_vthunk_set_partition_rank(rm_call *c, rm_out *o,
     rm_combinatorics_detail *detail)
 {
@@ -234,6 +246,7 @@ static int32_t rm_vthunk_set_partition_rank(rm_call *c, rm_out *o,
     return status;
 }
 
+/* cppcheck-suppress constParameterCallback ; all thunks of the table share one type */
 static int32_t rm_vthunk_set_partition_unrank(rm_call *c, rm_out *o,
     rm_combinatorics_detail *detail)
 {
@@ -248,6 +261,7 @@ static size_t rm_vlens_set_partition_unrank(const rm_call *c, size_t *work)
     return c->s[0];
 }
 
+/* cppcheck-suppress constParameterCallback ; all thunks of the table share one type */
 static int32_t rm_vthunk_next_set_partition(rm_call *c, rm_out *o,
     rm_combinatorics_detail *detail)
 {
@@ -270,6 +284,7 @@ static size_t rm_vlens_next_integer_partition(const rm_call *c, size_t *work)
     return rm_sum_len(&c->in[0]);
 }
 
+/* cppcheck-suppress constParameterCallback ; all thunks of the table share one type */
 static int32_t rm_vthunk_least_rotation(rm_call *c, rm_out *o,
     rm_combinatorics_detail *detail)
 {
@@ -277,6 +292,7 @@ static int32_t rm_vthunk_least_rotation(rm_call *c, rm_out *o,
     return status;
 }
 
+/* cppcheck-suppress constParameterCallback ; all thunks of the table share one type */
 static int32_t rm_vthunk_next_necklace(rm_call *c, rm_out *o,
     rm_combinatorics_detail *detail)
 {
@@ -284,6 +300,7 @@ static int32_t rm_vthunk_next_necklace(rm_call *c, rm_out *o,
     return status;
 }
 
+/* cppcheck-suppress constParameterCallback ; all thunks of the table share one type */
 static int32_t rm_vthunk_prufer_encode(rm_call *c, rm_out *o,
     rm_combinatorics_detail *detail)
 {
@@ -298,6 +315,7 @@ static size_t rm_vlens_prufer_encode(const rm_call *c, size_t *work)
     return rm_sat_sub(c->s[0], 2);
 }
 
+/* cppcheck-suppress constParameterCallback ; all thunks of the table share one type */
 static int32_t rm_vthunk_prufer_decode(rm_call *c, rm_out *o,
     rm_combinatorics_detail *detail)
 {

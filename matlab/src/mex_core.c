@@ -305,11 +305,15 @@ static void rm_call_vtable(const rm_ventry *entry, int nlhs, int nrhs, const mxA
     rm_combinatorics_detail detail;
     (void)memset(&out, 0, sizeof(out));
     (void)memset(&detail, 0, sizeof(detail));
-    const int32_t status = entry->call(&c, &out, &detail);
+    size_t count = c.in[0].len;
+    const int32_t status = entry->call(&c, &out, &count, &detail);
     if (status != RM_COMBINATORICS_OK) {
         detail.name[sizeof(detail.name) - 1] = '\0';
         detail.reason[sizeof(detail.reason) - 1] = '\0';
         rm_fail(status, detail.name, detail.reason);
+    }
+    if (entry->trim != 0) {
+        c.outn = count;
     }
     mxArray *parts[2] = {NULL, NULL};
     const mwSize one[2] = {1, 1};

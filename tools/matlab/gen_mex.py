@@ -74,8 +74,8 @@ VEC_SPECS: dict[str, dict[str, Any]] = {
         "args": [("p", "vec")],
         "vec": "new",
         "out_len": "c->in[0].len",
-        "call": "P, c->out.z, c->out.len, &c->count",
-        "after": "c->outn = c->count;",
+        "call": "P, c->out.z, c->out.len, count",
+        "trim": True,
     },
     "order": {"args": [("p", "vec")], "out": "u128", "call": "P, &o->u128"},
     "combination_rank": {
@@ -128,9 +128,8 @@ VEC_SPECS: dict[str, dict[str, Any]] = {
         "out": "i32",
         "vec": "inout",
         "out_len": "rm_sum_len(&c->in[0])",
-        "call": "c->out.z, c->out.len, c->in[0].len, &c->count, &o->i32",
-        "pre": "c->count = c->in[0].len;",
-        "after": "c->outn = c->count;",
+        "call": "c->out.z, c->out.len, c->in[0].len, count, &o->i32",
+        "trim": True,
     },
     "prufer_encode": {
         "args": [("n", "u64"), ("edges", "vec")],
@@ -235,14 +234,14 @@ def vec_thunks(vbound: list[Func]) -> list[str]:
         spec, name = func["spec"], func["name"]
         call = spec["call"].replace("P", "c->in[0].z, c->in[0].len")
         lines += [
-            f"static int32_t rm_vthunk_{name}(rm_call *c, rm_out *o,",
+            f"static int32_t rm_vthunk_{name}(const rm_call *c, rm_out *o, size_t *count,",
             "    rm_combinatorics_detail *detail)",
             "{",
         ]
         if "o->" not in call:
             lines.append("    (void)o;")
-        if "pre" in spec:
-            lines.append(f"    {spec['pre']}")
+        if "count" not in call:
+            lines.append("    (void)count;")
         lines.append(f"    const int32_t status = {PREFIX}{name}({call}, detail);")
         if "after" in spec:
             lines.append(
@@ -264,12 +263,13 @@ def vec_thunks(vbound: list[Func]) -> list[str]:
         arg_kinds = ", ".join(kinds[k] for _, k in spec["args"])
         out = OUT_KINDS[SCALAR_TYPE[spec["out"]]] if "out" in spec else "RM_OUT_NONE"
         vec = {"new": 1, "inout": 2}.get(spec.get("vec"), 0)
+        trim = 1 if spec.get("trim") else 0
         elem = 1 if spec.get("elem") == U else 0
         lens = (
             f"rm_vlens_{name}" if ("out_len" in spec or "work_len" in spec) else "NULL"
         )
         lines.append(
-            f'    {{"{name}", {len(spec["args"])}, {{{arg_kinds}}}, {out}, {vec}, {elem}, '
+            f'    {{"{name}", {len(spec["args"])}, {{{arg_kinds}}}, {out}, {vec}, {trim}, {elem}, '
             f"{lens}, rm_vthunk_{name}}},"
         )
     lines += ["};", ""]
@@ -320,7 +320,7 @@ def table(allbound: list[Func]) -> str:
         "    size_t outn;",
         "} rm_call;",
         "",
-        "typedef int32_t (*rm_vthunk)(rm_call *c, rm_out *o, rm_combinatorics_detail *detail);",
+        "typedef int32_t (*rm_vthunk)(const rm_call *c, rm_out *o, size_t *count,\n    rm_combinatorics_detail *detail);",
         "typedef size_t (*rm_vlens)(const rm_call *c, size_t *work);",
         "",
         "typedef struct rm_ventry {",
@@ -329,6 +329,7 @@ def table(allbound: list[Func]) -> str:
         "    enum rm_arg_kind args[3];",
         "    enum rm_out_kind kind;",
         "    int vec_out; /* 0 none, 1 new buffer, 2 slice changed in place */",
+        "    int trim; /* the result has `count` elements */",
         "    int elem_u64; /* the vector result holds uint64_t (else size_t) */",
         "    rm_vlens lens;",
         "    rm_vthunk call;",
