@@ -1,6 +1,6 @@
 # pyrmathcombinatorics
 
-Languages: [Rust](../README.md) · [C](../docs/c-api.md) · [Python](README.md) · [JavaScript and TypeScript](../wasm/js/README.md) · [Java](../java/README.md)
+Languages: [Rust](../README.md) · [C](../docs/c-api.md) · [Python](README.md) · [JavaScript and TypeScript](../wasm/js/README.md) · [Java](../java/README.md) · [C# and .NET](../csharp/README.md)
 
 Exact combinatorial functions for Python 3.10 or later. The package calls the
 C library with `ctypes`. Each wheel includes that library. It has no Python

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add `csharp/`: all 24 C functions as the .NET assembly `RiceMath.Combinatorics` (`net10.0`, `LibraryImport`).
+  Replay exact fixtures. Check errors, four threads, strict build and format. Add the user page.
 - Add the workflow `c-release.yml`: prebuilt C library archives for Linux, macOS and Windows, published on a version tag.
 - Add `fortran/`: ISO C interfaces for all 24 C functions.
   Replay the fixtures. Check errors and the complete example with fpm.
