@@ -48,9 +48,13 @@ procedure Test_Main is
 
    --  The message of the Bad_Row that Parse raises for Text ("" if none).
    function Bad_Row_Message (Text : String) return String is
-      T : constant Fixture_Reader.Table := Fixture_Reader.Parse (Text, "x");
    begin
-      return (if T.Rows = 0 then "" else "");
+      declare
+         T : constant Fixture_Reader.Table :=
+           Fixture_Reader.Parse (Text, "x");
+      begin
+         return (if T.Rows = 0 then "" else "");
+      end;
    exception
       when E : Fixture_Reader.Bad_Row =>
          return Ada.Exceptions.Exception_Message (E);
