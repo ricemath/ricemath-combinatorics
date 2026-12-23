@@ -17,3 +17,9 @@ The Rust crate `math-prime-util` and Perl modules under the Perl licence: do not
 | Tool | Licence | Use |
 |---|---|---|
 | Python standard library | PSF-2.0 | the fixture generator and the gate checks |
+
+## Workflow template
+
+| Source | Commit | Licence | Use |
+|---|---|---|---|
+| ricemath-roots `.github/workflows/c-release.yml` | 15fc77b485c44db343662499f8178473234f911f | MIT OR Apache-2.0 | copied with the library names changed: `.github/workflows/c-release.yml` |

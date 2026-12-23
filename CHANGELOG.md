@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add the workflow `c-release.yml`: prebuilt C library archives for Linux, macOS and Windows, published on a version tag.
+
 - Add `python/`: the typed `pyrmathcombinatorics` package over the C library.
   Bundle the library in a wheel. Replay fixtures, examples, errors and four threads offline.
   Declare public exports. Share Gray code calls and partition iterator logic.
