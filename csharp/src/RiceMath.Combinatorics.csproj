@@ -3,5 +3,21 @@
     <AssemblyName>RiceMath.Combinatorics</AssemblyName>
     <RootNamespace>RiceMath.Combinatorics</RootNamespace>
     <Description>Ranking, listing and counting of small combinatorial objects over the C library.</Description>
+    <!-- The version is the version of Cargo.toml. -->
+    <CargoText>$([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)../../Cargo.toml'))</CargoText>
+    <Version>$([System.Text.RegularExpressions.Regex]::Match($(CargoText), '(?m)^version = "([^"]+)"').Groups[1].Value)</Version>
+    <PackageId>RiceMath.Combinatorics</PackageId>
+    <Authors>RiceMath</Authors>
+    <PackageProjectUrl>https://ricemath.com</PackageProjectUrl>
+    <PackageLicenseExpression>MIT OR Apache-2.0</PackageLicenseExpression>
+    <RepositoryUrl>https://github.com/ricemath/ricemath-combinatorics</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageTags>combinatorics;permutation;gray-code;ranking;necklace</PackageTags>
   </PropertyGroup>
+  <ItemGroup>
+    <None Include="../README.md" Pack="true" PackagePath="/" />
+    <!-- NativeStage holds runtimes/&lt;rid&gt;/native/ with the C library of each built platform. -->
+    <None Include="$(NativeStage)/runtimes/**" Pack="true" PackagePath="runtimes/" Condition="'$(NativeStage)' != ''" />
+  </ItemGroup>
 </Project>

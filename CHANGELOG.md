@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add the NuGet package `RiceMath.Combinatorics` with the C library for each built platform, and the workflow `nuget.yml`.
+  The gate packs it and replays the C# tests from the package.
 - Add `csharp/`: all 24 C functions as the .NET assembly `RiceMath.Combinatorics` (`net10.0`, `LibraryImport`).
   Replay exact fixtures. Check errors, four threads, strict build and format. Add the user page.
 - Add the workflow `c-release.yml`: prebuilt C library archives for Linux, macOS and Windows, published on a version tag.
