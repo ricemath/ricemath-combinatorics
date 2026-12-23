@@ -287,7 +287,7 @@ static void rp_line(HMODULE xll, char **f, RpCounts *c)
         return;
     }
     memset(x, 0, sizeof x);
-    status = atoi(f[6]);
+    status = (int)strtol(f[6], NULL, 10);
     if (rp_parse(f[4], g_rp_args, RP_MAX_ARGS, &nvals, &why) != 0 || rp_build(spec, nvals, x, d, &why) != 0) {
         c->skipped[why]++;
         return;
@@ -321,7 +321,10 @@ static int rp_split(char *line, char **f)
 {
     size_t n = 0;
     char *s = line;
-    line[strcspn(line, "\r\n")] = '\0';
+    char *eol = strpbrk(line, "\r\n");
+    if (eol != NULL) {
+        *eol = 0;
+    }
     if (line[0] != 'R' || line[1] != '\t') {
         return 0;
     }

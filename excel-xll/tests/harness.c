@@ -173,6 +173,7 @@ static int row_matches(const XLOPER12 *r, const size_t *want, size_t n)
     return 1;
 }
 
+// NOLINTNEXTLINE(bugprone-suspicious-include): the replay is one unit with the harness
 #include "replay.c"
 
 /* Every C export of ricemath_combinatorics.h (none takes a callback). A row has the same name, except the
