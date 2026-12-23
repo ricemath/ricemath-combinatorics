@@ -1,7 +1,0 @@
-COMBINATORICS-EXCEL-4: Excel document, checked Node example and README bullet
-
-Add docs/excel.md, excel/examples/example.ts, excel/tests/docs.test.ts and one README bullet.
-Add the two new TypeScript files to the program list of excel/eslint.config.mjs.
-Functions the wrapper does not give: none (the unbound list is empty).
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
