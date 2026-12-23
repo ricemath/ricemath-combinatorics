@@ -295,8 +295,10 @@ static void rm_call_vtable(const rm_ventry *entry, int nlhs, int nrhs, const mxA
         size_t unused = 0;
         const size_t cap = (entry->lens != NULL) ? entry->lens(&c, &unused) : c.in[0].len;
         rm_vec_alloc(&c.out, cap, entry->name);
-        (void)memcpy(c.out.z, c.in[0].z, c.in[0].len * sizeof(size_t));
-        (void)memcpy(c.out.u, c.in[0].u, c.in[0].len * sizeof(uint64_t));
+        for (size_t i = 0; i < c.in[0].len && i < c.out.len; i++) {
+            c.out.z[i] = c.in[0].z[i];
+            c.out.u[i] = c.in[0].u[i];
+        }
     }
     c.outn = c.out.len;
     rm_out out;
