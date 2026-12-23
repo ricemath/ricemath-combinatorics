@@ -205,13 +205,13 @@ static void check_udfs(HMODULE xll)
     uint64_t inv = 0;
     int32_t even = 0;
     XLOPER12 xp = make_row(cells_p, pv, 4);
-    XLOPER12 xq = make_row(cells_q, qv, 4);
+    XLOPER12 xq;
     XLOPER12 xbad = make_row(cells_q, bad, 3);
     Udf1 f_inverse = (Udf1)(void (*)(void))GetProcAddress(xll, "xll_inverse");
     Udf2 f_compose = (Udf2)(void (*)(void))GetProcAddress(xll, "xll_compose");
     Udf1 f_inversions = (Udf1)(void (*)(void))GetProcAddress(xll, "xll_inversions");
     Udf1 f_is_even = (Udf1)(void (*)(void))GetProcAddress(xll, "xll_is_even");
-    XLOPER12 *r;
+    const XLOPER12 *r;
 
     check(f_inverse != NULL && f_compose != NULL && f_inversions != NULL && f_is_even != NULL,
           "UDF exports found");

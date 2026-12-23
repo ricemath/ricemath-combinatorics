@@ -309,7 +309,7 @@ static int register_row(const UdfRow *row, const XLOPER12 *module)
 
 XLL_EXPORT int xlAutoOpen(void);
 XLL_EXPORT int xlAutoClose(void);
-XLL_EXPORT XLOPER12 *xlAddInManagerInfo12(XLOPER12 *action);
+XLL_EXPORT XLOPER12 *xlAddInManagerInfo12(const XLOPER12 *action);
 
 XLL_EXPORT int xlAutoOpen(void)
 {
@@ -339,7 +339,7 @@ XLL_EXPORT int xlAutoClose(void)
     return 1;
 }
 
-XLL_EXPORT XLOPER12 *xlAddInManagerInfo12(XLOPER12 *action)
+XLL_EXPORT XLOPER12 *xlAddInManagerInfo12(const XLOPER12 *action)
 {
     static const char title[] = "ricemath combinatorics";
     if (action != NULL && (action->xltype & TYPE_MASK) == xltypeNum && action->val.num == 1.0) {
