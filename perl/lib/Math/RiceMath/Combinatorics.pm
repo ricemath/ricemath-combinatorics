@@ -38,27 +38,25 @@ my %RESULT_TYPES = (
 # The table: name, C name, arguments (name:kind), result kind.
 # 'none' returns the last array argument.
 my @TABLE = (
-    [ 'inverse',          'rm_combinatorics_inverse',          [qw(p:arr out:out)],        'none' ],
-    [ 'compose',          'rm_combinatorics_compose',          [qw(p:arr q:arr out:out)],  'none' ],
-    [ 'inversions',       'rm_combinatorics_inversions',       [qw(p:arr)],                'u64' ],
-    [ 'is_even',          'rm_combinatorics_is_even',          [qw(p:arr)],                'bool' ],
-    [ 'cycle_type',       'rm_combinatorics_cycle_type',       [qw(p:arr out:out)],        'count' ],
-    [ 'order',            'rm_combinatorics_order',            [qw(p:arr)],                'u128' ],
+    [ 'inverse',          'rm_combinatorics_inverse',          [qw(p:arr out:out)],       'none' ],
+    [ 'compose',          'rm_combinatorics_compose',          [qw(p:arr q:arr out:out)], 'none' ],
+    [ 'inversions',       'rm_combinatorics_inversions',       [qw(p:arr)],               'u64' ],
+    [ 'is_even',          'rm_combinatorics_is_even',          [qw(p:arr)],               'bool' ],
+    [ 'cycle_type',       'rm_combinatorics_cycle_type',       [qw(p:arr out:out)],       'count' ],
+    [ 'order',            'rm_combinatorics_order',            [qw(p:arr)],               'u128' ],
     [ 'combination_rank', 'rm_combinatorics_combination_rank', [qw(n:n items:arr)],       'u128' ],
-    [   'combination_unrank', 'rm_combinatorics_combination_unrank',
+    [   'combination_unrank',        'rm_combinatorics_combination_unrank',
         [qw(n:n rank:rank out:out)], 'none'
     ],
-    [   'next_combination', 'rm_combinatorics_next_combination',
-        [qw(n:n items:inout)], 'bool'
-    ],
-    [ 'gray_encode', 'rm_combinatorics_gray_encode', [qw(value:u64)], 'u64' ],
-    [ 'gray_decode', 'rm_combinatorics_gray_decode', [qw(code:u64)],  'u64' ],
+    [ 'next_combination', 'rm_combinatorics_next_combination', [qw(n:n items:inout)], 'bool' ],
+    [ 'gray_encode',      'rm_combinatorics_gray_encode',      [qw(value:u64)],       'u64' ],
+    [ 'gray_decode',      'rm_combinatorics_gray_decode',      [qw(code:u64)],        'u64' ],
 );
 
 sub _prep_array {
     my ( $value, $kind ) = @_;
     my $count = scalar @{$value};
-    my $buf = $kind eq 'out' ? "\0" x ( $count * $SIZE_B ) : pack "$SIZE_T*", @{$value};
+    my $buf   = $kind eq 'out' ? "\0" x ( $count * $SIZE_B ) : pack "$SIZE_T*", @{$value};
     my ($ptr) = FFI::Platypus::Buffer::scalar_to_buffer($buf);
     my $after;
     if ( $kind ne 'arr' ) {
@@ -69,8 +67,8 @@ sub _prep_array {
 
 sub _prep_rank {
     my ($value) = @_;
-    my %part = ref $value eq 'HASH' ? %{$value} : ( lo => $value );
-    my $rec = $U128->new( lo => $part{lo} // 0, hi => $part{hi} // 0 );
+    my %part    = ref $value eq 'HASH' ? %{$value} : ( lo => $value );
+    my $rec     = $U128->new( lo => $part{lo} // 0, hi => $part{hi} // 0 );
     return ( [$rec], undef, $rec );
 }
 
@@ -82,7 +80,7 @@ sub _prep_scalar {
 sub _prepare {
     my ( $kind, $value ) = @_;
     return _prep_array( $value, $kind ) if $ARG_TYPES{$kind}->[0] eq 'opaque';
-    return _prep_rank($value) if $kind eq 'rank';
+    return _prep_rank($value)           if $kind eq 'rank';
     return _prep_scalar($value);
 }
 
@@ -96,7 +94,7 @@ sub _result_cell {
 sub _result_value {
     my ( $rkind, $cell, $out ) = @_;
     return { lo => $cell->lo, hi => $cell->hi } if $rkind eq 'u128';
-    return ${$cell} ? 1 : 0 if $rkind eq 'bool';
+    return ${$cell} ? 1 : 0                     if $rkind eq 'bool';
     if ( $rkind eq 'count' ) {
         splice @{$out}, ${$cell};
         return ${$cell};
