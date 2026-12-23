@@ -58,7 +58,7 @@ public final class Integration {
         eq(run(classes.toString(), List.of(emptySearch), library.toString(), probe), "4\n");
         eq(run(classes.toString(), List.of("-Dricemath.combinatorics.lib=", emptySearch),
             library.toString(), probe), "4\n");
-        eq(run(classes.toString(), List.of("-Djava.library.path=" + library.getParent()), null, probe), "4\n");
+        eq(run(classes.toString(), List.of("-Djava.library.path=" + library.getParent()), null, probe, "missing"), "missing library diagnostic ok\n");
         eq(run(classes.toString(), List.of(emptySearch), null, probe, "missing"), "missing library diagnostic ok\n");
         eq(run(classes.toString(), List.of("-Dricemath.combinatorics.lib=" + unavailable),
             library.toString(), probe, "missing"), "missing library diagnostic ok\n");
@@ -84,7 +84,7 @@ public final class Integration {
             if (remaining.findAny().isPresent()) throw new AssertionError("Extracted library remains");
         }
         Files.delete(temporary);
-        System.out.println("loader ok: property, environment, jar, system path and missing diagnostics");
+        System.out.println("loader ok: property, environment, jar, cleanup and missing diagnostics");
 
         String page = Files.readString(Path.of("java/README.md"));
         String source = page.split("```java\\n", 2)[1].split("```", 2)[0];
