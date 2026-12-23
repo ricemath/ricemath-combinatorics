@@ -108,9 +108,15 @@ sub _throw_detail {
     return $class->throw(
         status => $status,
         kind   => $detail->kind,
-        field  => $detail->name,
-        reason => $detail->reason,
+        field  => _trim( $detail->name ),
+        reason => _trim( $detail->reason ),
     );
+}
+
+sub _trim {
+    my ($text) = @_;
+    $text =~ s{\0.*}{}xms;
+    return $text;
 }
 
 sub _make_sub {
