@@ -1,0 +1,3 @@
+# The C library is built first by tools/gate.sh (cargo build --release -p ricemath-combinatorics-capi).
+PKG_CPPFLAGS = -I../../capi/include
+PKG_LIBS = ../../target/release/libricemath_combinatorics_capi.a -ldl -lpthread -lm
