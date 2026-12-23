@@ -12,7 +12,11 @@ use Replay qw(results_path read_results replay_line function_names);
 {
     local %ENV = %ENV;
     delete $ENV{RICEMATH_COMBINATORICS_RESULTS};
-    like( dies { results_path() }, qr/RICEMATH_COMBINATORICS_RESULTS/xms, 'unset variable is named' );
+    like(
+        dies { results_path() },
+        qr/RICEMATH_COMBINATORICS_RESULTS/xms,
+        'unset variable is named'
+    );
 }
 
 my $path = results_path();
