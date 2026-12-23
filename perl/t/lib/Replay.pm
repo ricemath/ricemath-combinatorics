@@ -172,7 +172,7 @@ sub read_results {
     my ( @rows, $end );
     while ( my $text = <$fh> ) {
         $text =~ s/[\r\n]+\z//xms;
-        my @f = split /\t/xms, $text, -1;
+        my @f = split /[\t ]/xms, $text, -1;
         if    ( $f[0] eq 'R' )   { push @rows, \@f }
         elsif ( $f[0] eq 'END' ) { $end = $f[1] }
     }
