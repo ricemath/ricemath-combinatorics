@@ -4,6 +4,10 @@ function test_docs()
     %   Copyright (c) 2026 Kevin J. Rice
 end
 
+%!function lines = read_lines(file)
+%!  lines = strsplit(fileread(file), "\n", 'CollapseDelimiters', false);
+%!endfunction
+
 %!function text = doc_block(lines, start, fence)
 %!  text = '';
 %!  first = 0;
@@ -23,7 +27,7 @@ end
 
 %!test
 %! root = fullfile(fileparts(which('run_tests')), '..', '..');
-%! lines = strsplit(fileread(fullfile(root, 'docs', 'matlab.md')), "\n", 'CollapseDelimiters', false);
+%! lines = read_lines(fullfile(root, 'docs', 'matlab.md'));
 %! marker = find(strcmp(lines, '<!-- expected output of matlab/examples/example.m -->'));
 %! assert(numel(marker) == 1, 'the marker line must be in docs/matlab.md one time');
 %! expected = doc_block(lines, marker, 'text');
@@ -39,7 +43,7 @@ end
 
 %!test
 %! root = fullfile(fileparts(which('run_tests')), '..', '..');
-%! lines = strsplit(fileread(fullfile(root, 'docs', 'matlab.md')), "\n", 'CollapseDelimiters', false);
+%! lines = read_lines(fullfile(root, 'docs', 'matlab.md'));
 %! marker = find(strcmp(lines, '<!-- expected output of matlab/examples/example.m -->'));
 %! script = strtrim(fileread(fullfile(root, 'matlab', 'examples', 'example.m')));
 %! start = find(strcmp(lines, '## Example'));
@@ -50,7 +54,8 @@ end
 %!test
 %! root = fullfile(fileparts(which('run_tests')), '..', '..');
 %! doc = fileread(fullfile(root, 'docs', 'matlab.md'));
-%! [status, text] = system(['python3 -I "' fullfile(root, 'tools', 'matlab', 'gen_mex.py') '" --list']);
+%! script = fullfile(root, 'tools', 'matlab', 'gen_mex.py');
+%! [status, text] = system(['python3 -I "' script '" --list']);
 %! assert(status, 0);
 %! names = strsplit(strtrim(text), "\n");
 %! assert(numel(names) >= 24);

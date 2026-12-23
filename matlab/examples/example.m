@@ -13,4 +13,5 @@ fprintf('next_permutation([1 1 2]) = %s, has_next = %d\n', mat2str(double(items'
 cycles = ricemath.combinatorics.cycle_type([1 0 2]);
 fprintf('cycle_type([1 0 2]) = %s\n', mat2str(double(cycles')));
 [result, err] = ricemath.combinatorics.necklace_count(3, 0);
-fprintf('error: status = %d, kind = %s, result empty = %d\n', err.status, err.kind_name, isempty(result));
+fprintf('error: status = %d, kind = %s, result empty = %d\n', ...
+        err.status, err.kind_name, isempty(result));
