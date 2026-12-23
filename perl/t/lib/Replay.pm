@@ -150,7 +150,10 @@ my %TABLE = (
     set_partition_rank => sub { u128_field( $C->can('set_partition_rank')->( @{ $_[0] } ) ) },
 );
 
-sub function_names { return sort keys %TABLE }
+sub function_names {
+    my @names = sort keys %TABLE;
+    return @names;
+}
 
 sub results_path {
     my $path = $ENV{RICEMATH_COMBINATORICS_RESULTS};

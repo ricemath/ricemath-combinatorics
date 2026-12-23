@@ -32,9 +32,11 @@ for my $row ( @{$rows} ) {
 
 is( [ sort keys %seen ], [ function_names() ], 'every function has a line' );
 
-my $last = @diff < 10 ? $#diff : 9;
-note($_) for @diff[ 0 .. $last ];
+my $upto = @diff < 10 ? $#diff : 9;
+note($_) for @diff[ 0 .. $upto ];
 note( 'replayed ' . scalar @{$rows} . ' lines, ' . scalar @diff . ' differences' );
 is( scalar @diff, 0, 'status, bits and detail equal the Rust core' );
 
 done_testing;
+
+1;
