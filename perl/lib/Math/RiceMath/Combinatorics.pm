@@ -19,23 +19,23 @@ my $SIZE_B = $Config{sizesize};
 # Input kinds: the C types, and a preparer. A preparer returns the C
 # arguments, an optional after-call code ref and the buffers to keep alive.
 my %ARG_TYPES = (
-    n     => ['size_t'],
-    u64   => ['uint64'],
-    rank  => ["record($U128)"],
-    arr   => [ 'opaque', 'size_t' ],
-    inout => [ 'opaque', 'size_t' ],
-    out   => [ 'opaque', 'size_t' ],
+    n       => ['size_t'],
+    u64     => ['uint64'],
+    rank    => ["record($U128)"],
+    arr     => [ 'opaque', 'size_t' ],
+    inout   => [ 'opaque', 'size_t' ],
+    out     => [ 'opaque', 'size_t' ],
     arr64   => [ 'opaque', 'size_t' ],
     inout64 => [ 'opaque', 'size_t' ],
 );
 
 # Result kinds: the C type, and a function from the result cell to the Perl value.
 my %RESULT_TYPES = (
-    u128  => "record($U128)*",
-    u64   => 'uint64*',
-    bool  => 'sint32*',
-    count => 'size_t*',
-    size  => 'size_t*',
+    u128   => "record($U128)*",
+    u64    => 'uint64*',
+    bool   => 'sint32*',
+    count  => 'size_t*',
+    size   => 'size_t*',
     optlen => [ 'size_t*', 'sint32*' ],
 );
 
@@ -248,6 +248,58 @@ C<gray_encode( $value )> returns the binary Gray code.
 =head2 gray_decode
 
 C<gray_decode( $code )> returns the value of a binary Gray code.
+
+=head2 least_rotation
+
+C<least_rotation( $items )> returns the start index of the least rotation of the items.
+
+=head2 next_necklace
+
+C<next_necklace( $k, $items )> replaces C<$items> with the next necklace over C<k> symbols, and returns 1, or 0 at the last one.
+
+=head2 necklace_count
+
+C<necklace_count( $n, $k )> returns the number of necklaces as a 128-bit hash ref.
+
+=head2 bracelet_count
+
+C<bracelet_count( $n, $k )> returns the number of bracelets as a 128-bit hash ref.
+
+=head2 set_partition_rank
+
+C<set_partition_rank( $growth )> returns the rank of a restricted growth string as a 128-bit hash ref.
+
+=head2 set_partition_unrank
+
+C<set_partition_unrank( $rank, $out )> fills C<$out> with the growth string of that rank, and returns C<$out>.
+
+=head2 next_set_partition
+
+C<next_set_partition( $growth )> replaces C<$growth> with the next string, and returns 1, or 0 at the last one.
+
+=head2 next_integer_partition
+
+C<next_integer_partition( $parts, $len )> replaces the first C<$len> parts with the next partition, and returns the new number of parts, or undef at the last one.
+
+=head2 rank
+
+C<rank( $permutation )> returns the lexicographic rank of a permutation as a 128-bit hash ref.
+
+=head2 unrank
+
+C<unrank( $rank, $out )> fills C<$out> with the permutation of that rank, and returns C<$out>.
+
+=head2 next_permutation
+
+C<next_permutation( $items )> replaces C<$items> with the next permutation, and returns 1, or 0 at the last one.
+
+=head2 prufer_encode
+
+C<prufer_encode( $n, $edges, $work, $out )> fills C<$out> with the Pruefer code of a tree, and returns C<$out>. C<$edges> is a flat list of 2 (n - 1) labels. C<$work> has at least C<n> items.
+
+=head2 prufer_decode
+
+C<prufer_decode( $code, $work, $out )> fills C<$out> with the flat edge list of the tree of a Pruefer code, and returns C<$out>.
 
 =head1 ERRORS
 
