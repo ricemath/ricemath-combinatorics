@@ -272,4 +272,51 @@ else
   RICEMATH_COMBINATORICS_LIB="$PWD/target/release/libricemath_combinatorics_capi.so" RICEMATH_COMBINATORICS_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
 fi
 
+XLL_CC=x86_64-w64-mingw32-gcc
+XLL_TARGET=x86_64-pc-windows-gnu
+# Gate tools are required: a missing tool or Rust target fails the step and names what is missing.
+xll_need() {
+  command -v "$1" >/dev/null 2>&1 || { echo "ERROR: $1 is not installed; the XLL steps need it"; exit 1; }
+}
+xll_need_target() {
+  if ! rustup target list --installed 2>/dev/null | grep -qx "$XLL_TARGET"; then
+    echo "ERROR: the Rust target $XLL_TARGET is not installed; the XLL steps need it"; exit 1
+  fi
+}
+XLL_FLAGS="-std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -Icapi/include -Iexcel-xll/src"
+XLL_LIB="target/$XLL_TARGET/release/libricemath_combinatorics_capi.a"
+
+step "XLL: capi static library (windows-gnu)"
+xll_need_target
+cargo build --offline --locked $J --release --target "$XLL_TARGET" -p ricemath-combinatorics-capi
+
+step "XLL: cross build with -Werror"
+xll_need "$XLL_CC"
+mkdir -p target/xll
+XLL_NATIVE=$(cargo rustc --offline --locked $J --release --target "$XLL_TARGET" -p ricemath-combinatorics-capi --lib --crate-type staticlib -- --print native-static-libs 2>&1 | sed -n 's/.*native-static-libs: //p' | tail -n 1 || true)
+if [ -z "$XLL_NATIVE" ]; then XLL_NATIVE="-lkernel32 -ladvapi32 -lntdll -luserenv -lws2_32 -lbcrypt"; fi
+# shellcheck disable=SC2086
+"$XLL_CC" $XLL_FLAGS -shared -static-libgcc excel-xll/src/xll.c "$XLL_LIB" $XLL_NATIVE -o target/xll/ricemath_combinatorics.xll
+# shellcheck disable=SC2086
+"$XLL_CC" $XLL_FLAGS -static-libgcc excel-xll/tests/harness.c "$XLL_LIB" $XLL_NATIVE -o target/xll/harness.exe
+
+step "XLL: clang-tidy and cppcheck"
+xll_need clang-tidy
+xll_need cppcheck
+XLL_MINGW_INC=/usr/x86_64-w64-mingw32/include
+clang-tidy --config-file=excel-xll/.clang-tidy --quiet excel-xll/src/xll.c excel-xll/tests/harness.c -- -std=c11 --target=x86_64-w64-mingw32 -isystem "$XLL_MINGW_INC" -Icapi/include -Iexcel-xll/src
+cppcheck --platform=win64 --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c11 --quiet -D_WIN64 -Icapi/include -Iexcel-xll/src excel-xll/src/xll.c excel-xll/tests/harness.c
+
+step "XLL: UDF harness under wine"
+xll_need wine
+mkdir -p target/xll/run target/xll/tmp
+chmod 700 target/xll/run
+if [ -f wasm/examples/fixture_results.rs ]; then
+  cargo run --offline --locked $J --quiet -p ricemath-combinatorics-wasm --example fixture_results > target/xll/fixture_results.tsv
+else
+  echo "NOTE: wasm/examples/fixture_results.rs does not exist yet; the results file is empty"
+  : > target/xll/fixture_results.tsv
+fi
+XDG_RUNTIME_DIR="$PWD/target/xll/run" TMPDIR="$PWD/target/xll/tmp" WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_combinatorics.xll target/xll/fixture_results.tsv tests/fixtures
+
 printf '\nGATE GREEN\n'
