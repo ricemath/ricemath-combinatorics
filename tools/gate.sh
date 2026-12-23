@@ -62,6 +62,16 @@ JAVA_LIBRARY=$(python3 -I -c 'import pathlib, sys; name = "ricemath_combinatoric
 java --enable-native-access=ALL-UNNAMED -Dricemath.combinatorics.lib="$JAVA_LIBRARY" -cp target/java-test com.ricemath.combinatorics.Replay
 java --enable-native-access=ALL-UNNAMED -cp target/java-test com.ricemath.combinatorics.Integration "$JAVA_LIBRARY" target/java-test
 javadoc --release 22 -Xdoclint:all -Werror -quiet -d target/java-doc $(find java/src/main/java -name '*.java' | sort)
+step "Java jar with the C library: replay from the jar with no library property"
+JAVA_PLATFORM=$(java -cp target/java-test com.ricemath.combinatorics.Packaging platform)
+java -cp target/java-test com.ricemath.combinatorics.Packaging
+mkdir -p "target/java-jar-res/native/$JAVA_PLATFORM" target/java-jar-test
+cp "$JAVA_LIBRARY" "target/java-jar-res/native/$JAVA_PLATFORM/"
+java/tools/jar.sh target/java-jar-res target/ricemath-combinatorics-test.jar
+javac --release 22 -Xlint:all -Werror -cp target/ricemath-combinatorics-test.jar -d target/java-jar-test \
+  java/src/test/java/com/ricemath/combinatorics/Replay.java
+env -u RICEMATH_COMBINATORICS_LIB java --enable-native-access=ALL-UNNAMED \
+  -cp target/ricemath-combinatorics-test.jar:target/java-jar-test com.ricemath.combinatorics.Replay
 step "JavaScript lint v1"
 JS_FILES=$(find wasm js tools \( -name '*.js' -o -name '*.mjs' \) 2>/dev/null | sort || true)
 if [ -z "$JS_FILES" ]; then echo "SKIPPED: no JavaScript files"; fi
