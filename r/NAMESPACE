@@ -1,6 +1,6 @@
 useDynLib(ricemathcombinatorics, .registration = TRUE)
 export(permutation_rank, permutation_unrank, next_permutation, inverse, compose,
-       inversions, is_even, cycle_type, order, combination_rank, combination_unrank,
+       inversions, is_even, cycle_type, permutation_order, combination_rank, combination_unrank,
        next_combination, gray_encode, gray_decode, set_partition_rank,
        set_partition_unrank, next_set_partition, next_integer_partition,
        least_rotation, next_necklace, necklace_count, bracelet_count,

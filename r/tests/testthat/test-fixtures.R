@@ -51,7 +51,7 @@ replay <- function(fn, args, value) {
     expect_equal(norm_edges(prufer_decode(code)), norm_edges(e))
     return(text(code))
   }
-  r <- get(fn)(nums(args))
+  r <- get(if (fn == "order") "permutation_order" else fn)(nums(args))
   if (is.numeric(r)) text(r) else as.character(r)
 }
 
@@ -71,7 +71,7 @@ test_that("every function agrees with the generated fixtures", {
 
 test_that("all functions of the header are exported", {
   fns <- c("permutation_rank", "permutation_unrank", "next_permutation", "inverse", "compose",
-           "inversions", "is_even", "cycle_type", "order", "combination_rank",
+           "inversions", "is_even", "cycle_type", "permutation_order", "combination_rank",
            "combination_unrank", "next_combination", "gray_encode", "gray_decode",
            "set_partition_rank", "set_partition_unrank", "next_set_partition",
            "next_integer_partition", "least_rotation", "next_necklace", "necklace_count",

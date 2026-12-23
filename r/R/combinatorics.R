@@ -43,7 +43,7 @@ compose <- function(p, q) .ok(.Call(rc_compose, .vec(p), .vec(q)))
 inversions <- function(p) .ok(.Call(rc_inversions, .vec(p)))
 is_even <- function(p) .ok(.Call(rc_is_even, .vec(p)))
 cycle_type <- function(p) .ok(.Call(rc_cycle_type, .vec(p)))
-order <- function(p) .ok(.Call(rc_order, .vec(p)))
+permutation_order <- function(p) .ok(.Call(rc_order, .vec(p)))
 combination_rank <- function(n, items) .ok(.Call(rc_combination_rank, .int(n), .vec(items)))
 combination_unrank <- function(n, rank, k) {
   .ok(.Call(rc_combination_unrank, .int(n), .big(rank), .int(k)))

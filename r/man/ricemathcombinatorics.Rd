@@ -8,7 +8,7 @@
 \alias{inversions}
 \alias{is_even}
 \alias{cycle_type}
-\alias{order}
+\alias{permutation_order}
 \alias{combination_rank}
 \alias{combination_unrank}
 \alias{next_combination}
@@ -41,7 +41,7 @@ compose(p, q)
 inversions(p)
 is_even(p)
 cycle_type(p)
-order(p)
+permutation_order(p)
 combination_rank(n, items)
 combination_unrank(n, rank, k)
 next_combination(n, items)
