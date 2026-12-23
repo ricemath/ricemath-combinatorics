@@ -396,10 +396,13 @@ def vec_wrapper(func: Func) -> str:
     arglist = ", ".join(ins)
     inout = spec.get("vec") == "inout"
     head = f"[{ins[-1]}, has_next]" if inout else "result"
+    full = f"[{ins[-1]}, has_next, err]" if inout else "[result, err]"
+    natural = 2 if inout else 1
     lines = [
-        f"function {head} = {name}({arglist})",
+        f"function {full} = {name}({arglist})",
         f"%{name.upper()} {func['doc']}",
         f"%   {head} = ricemath.combinatorics.{name}({arglist})",
+        f"%   {full} = ricemath.combinatorics.{name}({arglist})",
         "%",
         "%   Inputs are real arrays of whole numbers. Values are converted to double.",
     ]
@@ -429,10 +432,12 @@ def vec_wrapper(func: Func) -> str:
     lines += [
         "%   Errors: ricemath:combinatorics:<kind> with the detail text of the C library,",
         "%   where kind is invalid_input, length, overflow, null_pointer or internal.",
+        "%   With one more output, ERR is [] on success, and on a C status the call does not",
+        "%   throw: the result is [] and ERR has status, kind_name, message, name and reason.",
         "%",
         f"%   {copyright_line()}",
         "",
-        f"    {head} = ricemath_combinatorics_call('{name}'"
+        f"    {full} = ricemath_combinatorics_call(nargout, {natural}, '{name}'"
         + "".join(f", {n}" for n in ins)
         + ");",
         "end",
@@ -449,9 +454,10 @@ def wrapper(func: Func) -> str:
     ins = [n for _, n in func["ins"]]
     arglist = ", ".join(ins)
     lines = [
-        f"function result = {name}({arglist})",
+        f"function [result, err] = {name}({arglist})",
         f"%{name.upper()} {func['doc']}",
         f"%   RESULT = ricemath.combinatorics.{name}({arglist})",
+        f"%   [RESULT, ERR] = ricemath.combinatorics.{name}({arglist})",
         "%",
         "%   Inputs are real arrays of whole numbers. Scalars broadcast; all other",
         "%   inputs must have the same size. Values are converted to double.",
@@ -464,10 +470,12 @@ def wrapper(func: Func) -> str:
         f"%   Output: RESULT is {OUT_DOC[func['out_type']]}.",
         "%   Errors: ricemath:combinatorics:<kind> with the detail text of the C library,",
         "%   where kind is invalid_input, length, overflow, null_pointer or internal.",
+        "%   With two outputs, ERR is [] on success, and on a C status the call does not",
+        "%   throw: RESULT is [] and ERR has status, kind_name, message, name and reason.",
         "%",
         f"%   {copyright_line()}",
         "",
-        f"    result = ricemath_combinatorics_call('{name}'"
+        f"    [result, err] = ricemath_combinatorics_call(nargout, 1, '{name}'"
         + "".join(f", {n}" for n in ins)
         + ");",
         "end",
