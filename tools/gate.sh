@@ -4,11 +4,19 @@
 # "GATE GREEN".
 set -euo pipefail
 export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$HOME/.local/rlang/bin:$PATH"
+[ -d "$HOME/.local/opt/gnatcheck/gate-bin" ] && PATH="$PATH:$HOME/.local/opt/gnatcheck/gate-bin"
 cd "$(dirname "$0")/.."
 export CARGO_NET_OFFLINE=true
 J="-j 2"
 
 step() { printf '\n== %s\n' "$*"; }
+
+require_tool() {
+  if ! command -v "$1" >/dev/null 2>&1; then
+    echo "GATE FAILED: required tool $1 is missing" >&2
+    exit 1
+  fi
+}
 
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
@@ -223,6 +231,32 @@ if have_go "no Go cross builds"; then
   done
   (cd go && CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...)
 fi
+
+step "Ada: required tools (a missing tool fails the gate with its name)"
+for tool in gnat gprbuild gnatformat gnatcheck gnatprove; do
+  require_tool "$tool"
+done
+if [ ! -f /usr/share/gpr/aunit.gpr ] && [ ! -f "$HOME/.local/share/gpr/aunit.gpr" ] && [ -z "${GPR_PROJECT_PATH:-}" ]; then
+  echo "GATE FAILED: required tool AUnit (aunit.gpr) is missing" >&2
+  exit 1
+fi
+ADA_OUT="$PWD/target/ada"
+
+step "Ada: build, warnings are errors"
+gprbuild -q -P ada/ricemath_combinatorics.gpr -XADA_BUILD_DIR="$ADA_OUT"
+
+step "Ada: gnatformat --check"
+gnatformat --check -P ada/ricemath_combinatorics.gpr -XADA_BUILD_DIR="$ADA_OUT"
+
+step "Ada: gnatcheck"
+(cd ada && gnatcheck -q -P ricemath_combinatorics.gpr -XADA_BUILD_DIR="$ADA_OUT" --subdirs=check -rules -from=gnatcheck.rules)
+
+step "Ada: gnatprove level 2, silver"
+gnatprove -P ada/ricemath_combinatorics.gpr -XADA_BUILD_DIR="$ADA_OUT" --level=2 --mode=silver -j2 --warnings=error
+
+step "Ada: AUnit tests (Float and Long_Float)"
+gprbuild -q -P ada/tests/ricemath_tests.gpr -XADA_BUILD_DIR="$ADA_OUT"
+"$ADA_OUT/test_main" "$PWD/Cargo.toml"
 
 PATH="$PATH:$HOME/perl5/bin"; export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 PERL_FILES=$(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort)
