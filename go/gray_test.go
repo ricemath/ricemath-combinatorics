@@ -36,6 +36,15 @@ func TestGrayEncodeNeighboursDifferInOneBit(t *testing.T) {
 	}
 }
 
+func TestReplayGrayEncodeFloatShape(t *testing.T) {
+	rep := replayFloat(t, "gray_encode", func(a []float64) (float64, error) {
+		return float64(GrayEncode(uint64(a[0]))), nil
+	})
+	if rep.Rows == 0 || rep.Worst != 0 {
+		t.Errorf("rows %d worst %g", rep.Rows, rep.Worst)
+	}
+}
+
 func TestGrayDecodeKnownValues(t *testing.T) {
 	if GrayEncode(3) != 2 || GrayDecode(2) != 3 || GrayDecode(GrayEncode(1000)) != 1000 {
 		t.Error("known values")

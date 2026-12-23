@@ -86,16 +86,6 @@ func list[T int | uint64](t *testing.T, text string) []T {
 	return items
 }
 
-// parseInt reads a decimal integer of any size.
-func parseInt(t *testing.T, s string) *big.Int {
-	t.Helper()
-	v, ok := new(big.Int).SetString(s, 10)
-	if !ok {
-		t.Fatalf("not an integer: %q", s)
-	}
-	return v
-}
-
 // errorKind names an error as "kind:name" for the comparison with a row.
 func errorKind(err error) string {
 	var in *InvalidInputError
