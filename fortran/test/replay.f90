@@ -176,6 +176,7 @@ program replay
   end do
   close(unit)
   call errors()
+  call boundaries()
   print '(A,I0,A)', 'Fortran: ', rows, ' fixture rows; all 24 functions and errors passed'
 contains
   subroutine ok(code)
@@ -322,6 +323,40 @@ contains
     call rejected(code, RM_LENGTH, error)
     code = prufer_decode(bad, 2_c_size_t, scratch, 0_c_size_t, buffer, 6_c_size_t, error)
     call rejected(code, RM_LENGTH, error)
+  end subroutine
+
+  ! Given boundary sizes, when called, then empty and two-vertex objects work.
+  subroutine boundaries()
+    integer(c_size_t) :: empty(0), pair(2), scratch(2), result(2)
+    integer(c_int64_t) :: empty_bits(0), index_out
+    integer(c_int32_t) :: code, more
+    type(rm_u128) :: value
+    type(rm_detail) :: error
+    value = rm_u128(0_c_int64_t, 0_c_int64_t)
+    error%kind = -1
+    code = permutation_unrank(value, empty, 0_c_size_t, error)
+    call ok(code)
+    if (error%kind /= -1) error stop 'success changed error detail'
+    code = next_permutation(empty_bits, 0_c_size_t, more, error)
+    call ok(code)
+    if (more /= 0) error stop 'empty permutation successor'
+    code = least_rotation(empty_bits, 0_c_size_t, index_out, error)
+    call ok(code)
+    if (index_out /= 0) error stop 'empty rotation'
+    code = next_set_partition(empty, 0_c_size_t, more, error)
+    call ok(code)
+    if (more /= 0) error stop 'empty growth successor'
+    code = next_combination(0_c_size_t, empty, 0_c_size_t, more, error)
+    call ok(code)
+    if (more /= 0) error stop 'empty subset successor'
+    code = prufer_decode(empty, 0_c_size_t, scratch, 2_c_size_t, pair, 2_c_size_t, error)
+    call ok(code)
+    code = prufer_encode(2_c_size_t, pair, 2_c_size_t, scratch, 2_c_size_t, empty, 0_c_size_t, error)
+    call ok(code)
+    result = -1
+    code = inverse(pair, 2_c_size_t, result, 1_c_size_t, error)
+    call rejected(code, RM_LENGTH, error)
+    if (any(result /= -1)) error stop 'error changed output'
   end subroutine
 
   subroutine rejected(code, expected_code, error)
