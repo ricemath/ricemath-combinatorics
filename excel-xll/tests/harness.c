@@ -114,7 +114,7 @@ typedef struct Expect {
     const char *name;
 } Expect;
 
-#define RM_UDF(name, id, shape, types, args, help, h1, h2) {"xll_" #name, types, "COMBINATORICS." id},
+#define RM_UDF(name, id, shape, types, args, help, h1, h2, h3, h4) {"xll_" #name, types, "COMBINATORICS." id},
 static const Expect k_expect[] = {
 #include "udf_list.h"
 };
@@ -171,6 +171,233 @@ static int row_matches(const XLOPER12 *r, const size_t *want, size_t n)
         }
     }
     return 1;
+}
+
+// NOLINTNEXTLINE(bugprone-suspicious-include): the replay is one unit with the harness
+#include "replay.c"
+
+/* Every C export of ricemath_combinatorics.h (none takes a callback). A row has the same name, except the
+ * two exports of k_deferred: no UDF of the XLL takes them yet, and the check fails when this list changes. */
+static const char *const k_exports[] = {
+    "permutation_rank", "permutation_unrank", "next_permutation", "inverse", "compose", "inversions",
+    "is_even", "cycle_type", "order", "combination_rank", "combination_unrank", "next_combination",
+    "gray_encode", "gray_decode", "set_partition_rank", "set_partition_unrank", "next_set_partition",
+    "next_integer_partition", "least_rotation", "next_necklace", "necklace_count", "bracelet_count",
+    "prufer_encode", "prufer_decode"};
+static const char *const k_deferred[] = {"permutation_rank", "permutation_unrank"};
+
+static int is_deferred(const char *name)
+{
+    for (size_t i = 0; i < sizeof k_deferred / sizeof k_deferred[0]; i++) {
+        if (strcmp(k_deferred[i], name) == 0) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+static void check_exports(void)
+{
+    size_t rows = sizeof k_expect / sizeof k_expect[0];
+    size_t deferred = 0;
+    char proc[MAX_NAME];
+    for (size_t i = 0; i < sizeof k_exports / sizeof k_exports[0]; i++) {
+        int found = 0;
+        (void)snprintf(proc, sizeof proc, "xll_%s", k_exports[i]);
+        for (size_t j = 0; j < rows; j++) {
+            found += (strcmp(k_expect[j].procedure, proc) == 0);
+        }
+        if (is_deferred(k_exports[i])) {
+            deferred++;
+            check(found == 0, "a deferred export has no row: update k_deferred");
+        } else if (found != 1) {
+            (void)printf("FAIL: the C export %s has no UDF row\n", k_exports[i]);
+            check(0, "every C export has a UDF row");
+        }
+    }
+    check(deferred == sizeof k_deferred / sizeof k_deferred[0], "the deferred list is exact");
+    check(rows + deferred == sizeof k_exports / sizeof k_exports[0], "no UDF row without a C export");
+}
+
+static void expect_row(const XLOPER12 *r, const size_t *want, size_t n, const char *what)
+{
+    check(row_matches(r, want, n), what);
+}
+
+static void expect_num(const XLOPER12 *r, double want, const char *what)
+{
+    check(r != NULL && r->xltype == xltypeNum && same_bits(r->val.num, want), what);
+}
+
+static RpAny udf_ptr(HMODULE xll, const char *name)
+{
+    RpAny f = (RpAny)GetProcAddress(xll, name);
+    check(f != NULL, name);
+    return f;
+}
+
+typedef XLOPER12 *(*UdfQB)(XLOPER12 *, double);
+typedef XLOPER12 *(*UdfBQ)(double, XLOPER12 *);
+typedef XLOPER12 *(*UdfB)(double);
+typedef XLOPER12 *(*UdfBB)(double, double);
+typedef XLOPER12 *(*UdfBBB)(double, double, double);
+typedef XLOPER12 *(*UdfBQBB)(double, XLOPER12 *, double, double);
+typedef XLOPER12 *(*UdfQBB)(XLOPER12 *, double, double);
+
+/* The UDFs that take a permutation, a combination or a growth string. */
+static void check_arithmetic_combination(HMODULE xll)
+{
+    XLOPER12 cells[MAX_CELLS];
+    const double pv[4] = {2.0, 0.0, 1.0, 3.0};
+    const double items[3] = {0.0, 2.0, 4.0};
+    const double next_items[3] = {0.0, 1.0, 4.0};
+    size_t p[4];
+    size_t it[3];
+    size_t want[4];
+    size_t count = 0;
+    int32_t has_next = 0;
+    rm_combinatorics_u128 big = {0, 0};
+    XLOPER12 xp = make_row(cells, pv, 4);
+    XLOPER12 xi;
+    to_sizes(pv, p, 4);
+
+    check(rm_combinatorics_cycle_type(p, 4, want, 4, &count, NULL) == RM_COMBINATORICS_OK, "C cycle_type");
+    expect_row(((UdfQB)udf_ptr(xll, "xll_cycle_type"))(&xp, 4.0), want, count, "cycle_type bits");
+    check(is_error(((UdfQB)udf_ptr(xll, "xll_cycle_type"))(&xp, 0.0), xlerrValue), "cycle_type empty buffer is #VALUE!");
+    check(rm_combinatorics_order(p, 4, &big, NULL) == RM_COMBINATORICS_OK, "C order");
+    expect_num(((Udf1)udf_ptr(xll, "xll_order"))(&xp), (double)big.lo, "order bits");
+
+    to_sizes(items, it, 3);
+    xi = make_row(cells, items, 3);
+    check(rm_combinatorics_combination_rank(5, it, 3, &big, NULL) == RM_COMBINATORICS_OK, "C combination_rank");
+    expect_num(((UdfBQ)udf_ptr(xll, "xll_combination_rank"))(5.0, &xi), (double)big.lo, "combination_rank bits");
+    check(is_error(((UdfBQ)udf_ptr(xll, "xll_combination_rank"))(2.0, &xi), xlerrNum),
+          "combination_rank invalid input is #NUM!");
+    check(rm_combinatorics_combination_unrank(5, big, want, 3, NULL) == RM_COMBINATORICS_OK, "C combination_unrank");
+    expect_row(((UdfBBB)udf_ptr(xll, "xll_combination_unrank"))(5.0, (double)big.lo, 3.0), want, 3,
+               "combination_unrank bits");
+    check(is_error(((UdfBBB)udf_ptr(xll, "xll_combination_unrank"))(5.0, -1.0, 3.0), xlerrNum),
+          "combination_unrank negative rank is #NUM!");
+
+    xi = make_row(cells, next_items, 3);
+    to_sizes(next_items, it, 3);
+    check(rm_combinatorics_next_combination(5, it, 3, &has_next, NULL) == RM_COMBINATORICS_OK && has_next == 1,
+          "C next_combination");
+    expect_row(((UdfBQ)udf_ptr(xll, "xll_next_combination"))(5.0, &xi), it, 3, "next_combination bits");
+    {
+        const double last[3] = {2.0, 3.0, 4.0};
+        XLOPER12 xl = make_row(cells, last, 3);
+        check(is_error(((UdfBQ)udf_ptr(xll, "xll_next_combination"))(5.0, &xl), xlerrNum),
+              "next_combination after the last is #NUM!");
+    }
+}
+
+/* The UDFs of gray, necklace, partition, permutation and tree. */
+static void check_other_udfs(HMODULE xll)
+{
+    XLOPER12 cells[MAX_CELLS];
+    XLOPER12 x;
+    uint64_t g = 0;
+    size_t idx = 0;
+    size_t want[8];
+    size_t buf[8];
+    int32_t has_next = 0;
+    size_t new_len = 0;
+    rm_combinatorics_u128 big = {0, 0};
+
+    check(rm_combinatorics_gray_encode(6, &g, NULL) == RM_COMBINATORICS_OK, "C gray_encode");
+    expect_num(((UdfB)udf_ptr(xll, "xll_gray_encode"))(6.0), (double)g, "gray_encode bits");
+    check(is_error(((UdfB)udf_ptr(xll, "xll_gray_encode"))(-1.0), xlerrNum), "gray_encode negative is #NUM!");
+    check(is_error(((UdfB)udf_ptr(xll, "xll_gray_decode"))(9007199254740992.0), xlerrNum),
+          "gray_decode of 2^53 is #NUM!");
+    check(rm_combinatorics_gray_decode(5, &g, NULL) == RM_COMBINATORICS_OK, "C gray_decode");
+    expect_num(((UdfB)udf_ptr(xll, "xll_gray_decode"))(5.0), (double)g, "gray_decode bits");
+
+    {
+        const double rot[4] = {2.0, 1.0, 0.0, 1.0};
+        const uint64_t rot64[4] = {2, 1, 0, 1};
+        x = make_row(cells, rot, 4);
+        check(rm_combinatorics_least_rotation(rot64, 4, &idx, NULL) == RM_COMBINATORICS_OK, "C least_rotation");
+        expect_num(((Udf1)udf_ptr(xll, "xll_least_rotation"))(&x), (double)idx, "least_rotation bits");
+    }
+    check(rm_combinatorics_necklace_count(4, 2, &big, NULL) == RM_COMBINATORICS_OK, "C necklace_count");
+    expect_num(((UdfBB)udf_ptr(xll, "xll_necklace_count"))(4.0, 2.0), (double)big.lo, "necklace_count bits");
+    check(rm_combinatorics_bracelet_count(4, 2, &big, NULL) == RM_COMBINATORICS_OK, "C bracelet_count");
+    expect_num(((UdfBB)udf_ptr(xll, "xll_bracelet_count"))(4.0, 2.0), (double)big.lo, "bracelet_count bits");
+    {
+        const double nk[3] = {0.0, 0.0, 1.0};
+        x = make_row(cells, nk, 3);
+        to_sizes(nk, buf, 3);
+        check(rm_combinatorics_next_necklace(2, buf, 3, &has_next, NULL) == RM_COMBINATORICS_OK && has_next == 1,
+              "C next_necklace");
+        expect_row(((UdfBQ)udf_ptr(xll, "xll_next_necklace"))(2.0, &x), buf, 3, "next_necklace bits");
+    }
+    {
+        const double gs[4] = {0.0, 1.0, 0.0, 2.0};
+        x = make_row(cells, gs, 4);
+        to_sizes(gs, buf, 4);
+        check(rm_combinatorics_set_partition_rank(buf, 4, &big, NULL) == RM_COMBINATORICS_OK, "C set_partition_rank");
+        expect_num(((Udf1)udf_ptr(xll, "xll_set_partition_rank"))(&x), (double)big.lo, "set_partition_rank bits");
+        check(rm_combinatorics_set_partition_unrank(big, want, 4, NULL) == RM_COMBINATORICS_OK,
+              "C set_partition_unrank");
+        expect_row(((UdfBB)udf_ptr(xll, "xll_set_partition_unrank"))((double)big.lo, 4.0), want, 4,
+                   "set_partition_unrank bits");
+        check(rm_combinatorics_next_set_partition(buf, 4, &has_next, NULL) == RM_COMBINATORICS_OK && has_next == 1,
+              "C next_set_partition");
+        x = make_row(cells, gs, 4);
+        expect_row(((Udf1)udf_ptr(xll, "xll_next_set_partition"))(&x), buf, 4, "next_set_partition bits");
+    }
+    {
+        const double parts[3] = {3.0, 1.0, 1.0};
+        x = make_row(cells, parts, 3);
+        to_sizes(parts, buf, 3);
+        check(rm_combinatorics_next_integer_partition(buf, 3, 3, &new_len, &has_next, NULL) == RM_COMBINATORICS_OK &&
+                  has_next == 1,
+              "C next_integer_partition");
+        expect_row(((UdfQB)udf_ptr(xll, "xll_next_integer_partition"))(&x, 3.0), buf, new_len,
+                   "next_integer_partition bits");
+    }
+    {
+        const double pv[4] = {0.0, 1.0, 2.0, 3.0};
+        uint64_t perm[4] = {0, 1, 2, 3};
+        x = make_row(cells, pv, 4);
+        check(rm_combinatorics_next_permutation(perm, 4, &has_next, NULL) == RM_COMBINATORICS_OK && has_next == 1,
+              "C next_permutation");
+        for (size_t i = 0; i < 4; i++) {
+            want[i] = (size_t)perm[i];
+        }
+        expect_row(((Udf1)udf_ptr(xll, "xll_next_permutation"))(&x), want, 4, "next_permutation bits");
+    }
+}
+
+/* The Pruefer UDFs: the code of a tree and the tree of a code. */
+static void check_prufer(HMODULE xll)
+{
+    XLOPER12 cells[MAX_CELLS];
+    const double edges[8] = {0.0, 1.0, 1.0, 2.0, 1.0, 3.0, 3.0, 4.0};
+    const double code[3] = {1.0, 1.0, 3.0};
+    size_t e[8];
+    size_t c[3];
+    size_t work[8];
+    size_t want[8];
+    XLOPER12 x = make_row(cells, edges, 8);
+
+    to_sizes(edges, e, 8);
+    check(rm_combinatorics_prufer_encode(5, e, 8, work, 5, want, 3, NULL) == RM_COMBINATORICS_OK, "C prufer_encode");
+    expect_row(((UdfBQBB)udf_ptr(xll, "xll_prufer_encode"))(5.0, &x, 5.0, 3.0), want, 3, "prufer_encode bits");
+    check(is_error(((UdfBQBB)udf_ptr(xll, "xll_prufer_encode"))(5.0, &x, 2.0, 3.0), xlerrValue),
+          "prufer_encode small work buffer is #VALUE!");
+    x = make_row(cells, code, 3);
+    to_sizes(code, c, 3);
+    check(rm_combinatorics_prufer_decode(c, 3, work, 5, want, 8, NULL) == RM_COMBINATORICS_OK, "C prufer_decode");
+    expect_row(((UdfQBB)udf_ptr(xll, "xll_prufer_decode"))(&x, 5.0, 8.0), want, 8, "prufer_decode bits");
+}
+
+static void check_new_udfs(HMODULE xll)
+{
+    check_arithmetic_combination(xll);
+    check_other_udfs(xll);
+    check_prufer(xll);
 }
 
 static void check_registration(void)
@@ -288,6 +515,11 @@ int main(int argc, char **argv)
         check(open_fn() == 1, "xlAutoOpen returns 1");
         check_registration();
         check_udfs(xll);
+        check_new_udfs(xll);
+        check_exports();
+        if (argc > 2) {
+            check(replay_run(xll, argv[2]) == 0, "the replay of the results file");
+        }
     }
     check(g_free_count == g_coerce_count + g_name_count, "every host result is freed");
     (void)printf("harness: %d checks, %d failures, %llu registrations\n", g_checks, g_failures,
