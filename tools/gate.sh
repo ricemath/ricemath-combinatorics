@@ -272,4 +272,39 @@ else
   RICEMATH_COMBINATORICS_LIB="$PWD/target/release/libricemath_combinatorics_capi.so" RICEMATH_COMBINATORICS_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
 fi
 
+step "MATLAB: generated files match the C header"
+python3 -I tools/matlab/gen_mex.py --check
+step "MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)"
+MATLAB_T0=$SECONDS
+if grep -rnE 'mh:ignore_style *$|mh:ignore_style *--? *$|pragma Justify *\([^,)]*\) *;|pragma Justify *\([^,)]*, *"[^"]*" *\) *;' matlab --include='*.m' | grep -v 'matlab/generated/' ; then
+  echo "ERROR: a MATLAB lint exception has no reason"; exit 1
+fi
+for mh in mh_style mh_lint mh_metric; do
+  if have "$mh"; then (cd matlab && "$mh" --ci --brief .); else echo "SKIPPED: $mh is not installed"; fi
+done
+step "MATLAB: MEX gateway C lint"
+if ! have mkoctfile; then echo "SKIPPED: mkoctfile is not installed"
+else
+  M_INC="-Icapi/include -Imatlab/src -Imatlab/generated"
+  M_SYS="-isystem $(mkoctfile -p OCTINCLUDEDIR)"
+  gcc -std=c99 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer $M_INC $M_SYS -c matlab/src/mex_core.c -o /dev/null
+  if have clang-tidy; then clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet matlab/src/mex_core.c -- -std=c99 $M_INC $M_SYS; else echo "SKIPPED: clang-tidy is not installed"; fi
+  if have cppcheck; then cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet $M_INC $M_SYS matlab/src/mex_core.c; else echo "SKIPPED: cppcheck is not installed"; fi
+fi
+step "MATLAB: mkoctfile --mex build and Octave tests"
+if ! have octave || ! have mkoctfile; then echo "SKIPPED: octave or mkoctfile is not installed"
+else
+  cargo build --offline --locked $J --release -p ricemath-combinatorics-capi
+  mkdir -p target/matlab
+  CFLAGS="-std=c99 -Wall -Wextra -Werror" mkoctfile --mex -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c target/release/libricemath_combinatorics_capi.a -ldl -lpthread -lm -o target/matlab/ricemath_combinatorics_mex.mex
+  if [ -f wasm/examples/fixture_results.rs ]; then
+    cargo run --offline --locked $J --quiet -p ricemath-combinatorics-wasm --example fixture_results > target/matlab/fixture_results.tsv
+  else
+    echo "NOTE: wasm/examples/fixture_results.rs does not exist yet; the results file is empty"
+    : > target/matlab/fixture_results.tsv
+  fi
+  RICEMATH_COMBINATORICS_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
+fi
+echo "MATLAB steps took $((SECONDS - MATLAB_T0)) seconds"
+
 printf '\nGATE GREEN\n'

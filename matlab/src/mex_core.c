@@ -74,7 +74,7 @@ static const mxArray *rm_check_args(const rm_entry *entry, int nrhs, const mxArr
         }
         const mwSize ndims = mxGetNumberOfDimensions(shape);
         if (ndims != mxGetNumberOfDimensions(arg) ||
-            memcmp(mxGetDimensions(shape), mxGetDimensions(arg), ndims * sizeof(mwSize)) != 0) {
+            memcmp(mxGetDimensions(shape), mxGetDimensions(arg), (size_t)ndims * sizeof(mwSize)) != 0) {
             rm_fail(RM_COMBINATORICS_LENGTH, entry->name, "argument sizes differ");
         }
     }
@@ -175,8 +175,9 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
         const rm_entry *entry = rm_find(name);
         if (entry == NULL) {
             rm_fail(RM_COMBINATORICS_INVALID_INPUT, name, "unknown function");
+        } else {
+            rm_call_table(entry, nrhs, prhs, plhs);
         }
-        rm_call_table(entry, nrhs, prhs, plhs);
     }
     mxFree(name);
 }
