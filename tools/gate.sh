@@ -62,6 +62,20 @@ JAVA_LIBRARY=$(python3 -I -c 'import pathlib, sys; name = "ricemath_combinatoric
 java --enable-native-access=ALL-UNNAMED -Dricemath.combinatorics.lib="$JAVA_LIBRARY" -cp target/java-test com.ricemath.combinatorics.Replay
 java --enable-native-access=ALL-UNNAMED -cp target/java-test com.ricemath.combinatorics.Integration "$JAVA_LIBRARY" target/java-test
 javadoc --release 22 -Xdoclint:all -Werror -quiet -d target/java-doc $(find java/src/main/java -name '*.java' | sort)
+step "Java jar with the C library: replay from the jar with no library property"
+JAVA_PLATFORM=$(java -cp target/java-test com.ricemath.combinatorics.Packaging platform)
+java -cp target/java-test com.ricemath.combinatorics.Packaging
+mkdir -p "target/java-jar-res/native/$JAVA_PLATFORM" target/java-jar-test
+cp "$JAVA_LIBRARY" "target/java-jar-res/native/$JAVA_PLATFORM/"
+bash java/tools/jar.sh target/java-jar-res target/ricemath-combinatorics-test.jar
+javac --release 22 -Xlint:all -Werror -cp target/ricemath-combinatorics-test.jar -d target/java-jar-test \
+  java/src/test/java/com/ricemath/combinatorics/Replay.java
+env -u RICEMATH_COMBINATORICS_LIB java --enable-native-access=ALL-UNNAMED \
+  -cp target/ricemath-combinatorics-test.jar:target/java-jar-test com.ricemath.combinatorics.Replay
+if grep -E '^\s*-?\s*uses:' .github/workflows/maven.yml | grep -Ev '@[0-9a-f]{40}( |$)'; then echo "ERROR: maven.yml has an action without a full commit id"; exit 1; fi
+if grep -E 'uses:\s*ricemath/' .github/workflows/maven.yml; then echo "ERROR: maven.yml uses a workflow of another repository"; exit 1; fi
+grep -q "startsWith(github.ref, 'refs/tags/v')" .github/workflows/maven.yml
+grep -q 'environment: maven-central' .github/workflows/maven.yml
 step "JavaScript lint v1"
 JS_FILES=$(find wasm js tools \( -name '*.js' -o -name '*.mjs' \) 2>/dev/null | sort || true)
 if [ -z "$JS_FILES" ]; then echo "SKIPPED: no JavaScript files"; fi
@@ -109,6 +123,40 @@ if rustup target list --installed 2>/dev/null | grep -qx thumbv7em-none-eabihf; 
 else
   echo "SKIPPED: rust target thumbv7em-none-eabihf is not installed on this host"
 fi
+
+JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"; PATH="$JS_TOOLS/node_modules/.bin:$PATH"
+step "Excel: functions.json matches the JSDoc"
+if [ -f excel/tools/addin.mjs ] && have node; then node excel/tools/addin.mjs functions-json --check; else echo "SKIPPED: excel/tools/addin.mjs does not exist yet"; fi
+step "Excel: tsc --strict --noEmit"
+if have tsc; then
+  tsc -p excel/tsconfig.json --noEmit
+  if [ -d "$JS_TOOLS/node_modules/@types/node" ]; then
+    tsc --noEmit --strict --erasableSyntaxOnly --allowImportingTsExtensions --verbatimModuleSyntax --noUncheckedIndexedAccess --skipLibCheck --target ES2022 --module ESNext --moduleResolution Bundler --types node --typeRoots "$JS_TOOLS/node_modules/@types" excel/src/*.ts excel/tests/*.ts
+  fi
+fi
+step "Excel: eslint (typescript-eslint strict) and prettier --check"
+if grep -rnE 'eslint-disable' excel/src excel/tests 2>/dev/null | grep -vE 'eslint-disable-next-line [@a-z/-]+ -- .+'; then
+  echo "ERROR: an eslint-disable needs a rule and ' -- <reason>'"; exit 1
+fi
+if have eslint && [ -d "$JS_TOOLS/node_modules/typescript-eslint" ]; then
+  ESLINT_TARGETS="excel/src"
+  if [ -d "$JS_TOOLS/node_modules/@types/node" ]; then ESLINT_TARGETS="excel/src excel/tests"
+  else echo "SKIPPED: @types/node is not installed under $JS_TOOLS, so excel/tests is not linted"; fi
+  eslint --config excel/eslint.config.mjs --max-warnings 0 $ESLINT_TARGETS
+else
+  echo "SKIPPED: typescript-eslint is not installed under $JS_TOOLS"
+fi
+if have prettier; then prettier --config excel/package.json --check excel; fi
+step "Excel: manifest check"
+if [ -f excel/manifest.xml ] && have node; then node excel/tools/addin.mjs check-manifest; else echo "SKIPPED: excel/manifest.xml does not exist yet"; fi
+step "Excel: custom functions under Node over the wasm module"
+if [ -f wasm/js/combinatorics.wasm ] && have node; then
+  RICEMATH_COMBINATORICS_WASM="$PWD/wasm/js/combinatorics.wasm" node --experimental-strip-types --test excel/tests/*.test.ts
+else
+  echo "SKIPPED: node or the wasm module is missing"
+fi
+step "Excel: add-in build"
+if [ -f excel/tools/addin.mjs ] && have tsc; then node excel/tools/addin.mjs build target/excel/dist; else echo "SKIPPED: excel/tools/addin.mjs does not exist yet"; fi
 
 export PATH="$PATH:$HOME/.local/go/bin:$HOME/.local/bin:$HOME/go/bin"
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=
