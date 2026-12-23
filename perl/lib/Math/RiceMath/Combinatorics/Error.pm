@@ -45,12 +45,35 @@ sub class_for_kind {
     return $KIND_CLASS{$kind} // __PACKAGE__;
 }
 
-sub status    { return $_[0]{status} }
-sub kind      { return $_[0]{kind} }
-sub kind_name { return $_[0]{kind_name} }
-sub field     { return $_[0]{field} }
-sub reason    { return $_[0]{reason} }
-sub position  { return $_[0]{position} }
+sub status {
+    my ($self) = @_;
+    return $self->{status};
+}
+
+sub kind {
+    my ($self) = @_;
+    return $self->{kind};
+}
+
+sub kind_name {
+    my ($self) = @_;
+    return $self->{kind_name};
+}
+
+sub field {    ## no critic (Subroutines::ProhibitBuiltinHomonyms) -- public accessor name of the C detail
+    my ($self) = @_;
+    return $self->{field};
+}
+
+sub reason {
+    my ($self) = @_;
+    return $self->{reason};
+}
+
+sub position {
+    my ($self) = @_;
+    return $self->{position};
+}
 
 sub message {
     my ($self) = @_;
