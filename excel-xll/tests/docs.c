@@ -82,12 +82,14 @@ static size_t docs_expected(char lines[][DOCS_LINE])
     }
     p += strlen("```text\n");
     while (*p != '\0' && strncmp(p, "```", 3) != 0 && n < DOCS_MAX_LINES) {
-        size_t len = strcspn(p, "\n");
-        if (len >= DOCS_LINE) {
-            len = DOCS_LINE - 1U;
+        size_t len = 0;
+        while (p[len] != '\0' && p[len] != '\n') {
+            if (len < DOCS_LINE - 1U) {
+                lines[n][len] = p[len];
+            }
+            len++;
         }
-        memcpy(lines[n], p, len);
-        lines[n][len] = '\0';
+        lines[n][(len < DOCS_LINE - 1U) ? len : DOCS_LINE - 1U] = '\0';
         n++;
         p += len;
         if (*p == '\n') {
