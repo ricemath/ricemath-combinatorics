@@ -160,6 +160,25 @@ public final class Replay {
         eq(join(inverse(input)), "1,2,0");
         eq(join(nextCombination(4, new long[]{0, 1})), "0,2");
         if (nextCombination(4, new long[]{2, 3}) != null) throw new AssertionError();
+        BigInteger factorial = BigInteger.ONE;
+        long[] reverse = new long[34];
+        for (int i = 0; i < reverse.length; i++) {
+            reverse[i] = reverse.length - i - 1;
+            factorial = factorial.multiply(BigInteger.valueOf(i + 1L));
+        }
+        U128 lastRank = permutationRank(reverse);
+        eq(lastRank.value(), factorial.subtract(BigInteger.ONE));
+        if (lastRank.hi() == 0) throw new AssertionError("High rank word was not exercised");
+        eq(join(permutationUnrank(lastRank, reverse.length)), join(reverse));
+        reject(() -> U128.from(BigInteger.ONE.shiftLeft(128)), CombinatoricsException.Kind.INVALID_INPUT, "rank");
+        reject(() -> U128.from(BigInteger.valueOf(-1)), CombinatoricsException.Kind.INVALID_INPUT, "rank");
+        reject(() -> nextCombination(-1, new long[0]), CombinatoricsException.Kind.INVALID_INPUT, "size");
+        reject(() -> nextNecklace(-1, new long[0]), CombinatoricsException.Kind.INVALID_INPUT, "size");
+        reject(() -> permutationUnrank(new U128(0, 0), -1), CombinatoricsException.Kind.INVALID_INPUT, "length");
+        reject(() -> nextIntegerPartition(new long[]{1, 2}), CombinatoricsException.Kind.INVALID_INPUT, "parts");
+        reject(() -> nextIntegerPartition(new long[]{Long.MAX_VALUE}), CombinatoricsException.Kind.INVALID_INPUT, "parts");
+        reject(() -> pruferEncode(1, new long[0]), CombinatoricsException.Kind.INVALID_INPUT, "n");
+        eq(join(pruferDecode(new long[0])), "0,1");
         System.out.println("errors and edges ok");
     }
     private static void threads() throws Exception {
