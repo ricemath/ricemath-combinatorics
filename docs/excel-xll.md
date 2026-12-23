@@ -39,6 +39,7 @@ The first three lines show a result. The last line shows an error: after the las
 
 | Excel name | Arguments | C function |
 | --- | --- | --- |
+| `COMBINATORICS.INVERSE` | `p` | `rm_combinatorics_inverse` |
 | `COMBINATORICS.COMPOSE` | `p`, `q` | `rm_combinatorics_compose` |
 | `COMBINATORICS.INVERSIONS` | `p` | `rm_combinatorics_inversions` |
 | `COMBINATORICS.IS_EVEN` | `p` | `rm_combinatorics_is_even` |
@@ -60,6 +61,31 @@ The first three lines show a result. The last line shows an error: after the las
 | `COMBINATORICS.NEXT_PERMUTATION` | `items` | `rm_combinatorics_next_permutation` |
 | `COMBINATORICS.PRUFER_ENCODE` | `n`, `edges`, `work`, `out` | `rm_combinatorics_prufer_encode` |
 | `COMBINATORICS.PRUFER_DECODE` | `code`, `work`, `out` | `rm_combinatorics_prufer_decode` |
+
+### `COMBINATORICS.INVERSE`
+
+**In plain words:** Inverse of a permutation. Result: a row of 0-based positions.
+
+**Call:** `=COMBINATORICS.INVERSE(p)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `p` | range | positions | Permutation of 0..n-1 as a row or column of whole numbers | whole numbers below 2^53 |
+
+**Result:** Inverse of a permutation. Result: a row of 0-based positions.
+
+**Errors:**
+
+| Error | Cause | Fix |
+| --- | --- | --- |
+| `#NUM!` | The C library gives an error status, or a number is not a whole number, is negative, or is 2^53 or more. | Give valid whole numbers. |
+| `#VALUE!` | A cell holds text, or the output size is zero. | Use numbers in the cells. |
+
+**Example:** `=COMBINATORICS.INVERSE({2,0,1,3})` gives `{1,2,0,3}`.
+
+**Method:** the XLL reads the cells, calls `rm_combinatorics_inverse` of the arithmetic module and writes the result back. Module: `arithmetic`.
 
 ### `COMBINATORICS.COMPOSE`
 
@@ -641,7 +667,7 @@ Read [the function guide](pages/functions.md) and [the C API guide](c-api.md).
 
 ## Technical notes
 
-The XLL exports `xlAutoOpen`, which registers each function with `xlfRegister`. Each result is an `XLOPER12` that the add-in frees through `xlAutoFree12`.
+The XLL exports `xlAutoOpen`, which registers each function with `xlfRegister`. Each result is an `XLOPER12`.
 
 ---
 

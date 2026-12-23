@@ -49,6 +49,8 @@ See [the C API guide](docs/c-api.md) for types, build steps and an example.
 
 A pure Go port of every function is in `go/` (package `combinatorics`, standard library only); see [docs/go.md](docs/go.md).
 
+- [Excel XLL](docs/excel-xll.md)
+
 ## JavaScript and TypeScript
 
 `wasm/` builds all 24 functions to WebAssembly, without `wasm-bindgen`. The package `@ricemath/combinatorics`
