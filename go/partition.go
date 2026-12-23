@@ -45,8 +45,10 @@ func partitionCounts(n int) [partitionLimit + 1][partitionLimit + 2]uint64 {
 // above 25.
 func SetPartitionRank(growth []int) (*big.Int, error) {
 	if !validGrowth(growth) {
-		return nil, &InvalidInputError{Name: "growth",
-			Reason: "must be a restricted growth string with at most 25 items"}
+		return nil, &InvalidInputError{
+			Name:   "growth",
+			Reason: "must be a restricted growth string with at most 25 items",
+		}
 	}
 	table := partitionCounts(len(growth))
 	var rank uint64
@@ -72,8 +74,10 @@ func SetPartitionUnrank(rank *big.Int, out []int) error {
 	}
 	table := partitionCounts(n)
 	if rank.Sign() < 0 || !rank.IsUint64() || rank.Uint64() >= table[n][0] {
-		return &InvalidInputError{Name: "rank",
-			Reason: "must be less than the number of set partitions for len(out)"}
+		return &InvalidInputError{
+			Name:   "rank",
+			Reason: "must be less than the number of set partitions for len(out)",
+		}
 	}
 	rest := rank.Uint64()
 	blocks := 0
@@ -120,8 +124,10 @@ func NextSetPartition(growth []int) bool {
 func checkParts(active []int) error {
 	for i, p := range active {
 		if p <= 0 || (i > 0 && active[i-1] < p) {
-			return &InvalidInputError{Name: "parts",
-				Reason: "active parts must be positive and nonincreasing"}
+			return &InvalidInputError{
+				Name:   "parts",
+				Reason: "active parts must be positive and nonincreasing",
+			}
 		}
 	}
 	return nil
