@@ -6,18 +6,6 @@ with Fixture_Reader;
 
 package Replay is
 
-   type Fixture_Row is record
-      Args  : Fixture_Reader.String_Vectors.Vector;
-      Error : Fixture_Reader.String_Vectors.Vector;
-      --  Empty, or one item: the kind of the error.
-      Value : Fixture_Reader.String_Vectors.Vector;
-      --  Empty, or one item: the expected value.
-      Scale : Fixture_Reader.String_Vectors.Vector;
-      --  Empty, or one item: the size for an error limit.
-   end record;
-
-   type Row_Array is array (Positive range <>) of Fixture_Row;
-
    Row_Tolerance : constant Long_Float := 0.0;
 
    --  The number of rows of one function.
