@@ -34,6 +34,8 @@ procedure Test_Main is
       end loop;
    end Cargo_Version;
 
+   function Same (A, B : Long_Float) return Boolean is (A = B);
+
    type Case_Kind is (Version_Case, Error_Case, Constant_Case);
 
    type Test_Case (Kind : Case_Kind) is
@@ -72,29 +74,35 @@ procedure Test_Main is
                "write");
 
          when Constant_Case =>
-            Assert (Max_Len = 34, "Max_Len");
-            Assert (Float_Core.Max_Len_Real = 34.0, "Max_Len Float");
-            Assert (Long_Core.Max_Len_Real = 34.0, "Max_Len Long_Float");
+            Assert (Same (Long_Float (Max_Len), 34.0), "Max_Len");
+            Assert
+              (Same (Long_Float (Float_Core.Max_Len_Real), 34.0),
+               "Max_Len Float");
+            Assert
+              (Same (Long_Core.Max_Len_Real, 34.0), "Max_Len Long_Float");
       end case;
    end Run_Test;
+
+   Version_Test  : aliased Test_Case (Version_Case);
+   Error_Test    : aliased Test_Case (Error_Case);
+   Constant_Test : aliased Test_Case (Constant_Case);
 
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
       Result : constant AUnit.Test_Suites.Access_Test_Suite :=
         new AUnit.Test_Suites.Test_Suite;
    begin
-      for K in Case_Kind loop
-         Result.Add_Test (new Test_Case (K));
-      end loop;
+      --  The tests live as long as the program, so this access is safe.
+      Result.Add_Test (Version_Test'Unchecked_Access);
+      Result.Add_Test (Error_Test'Unchecked_Access);
+      Result.Add_Test (Constant_Test'Unchecked_Access);
       return Result;
    end Suite;
 
-   procedure Run is new AUnit.Run.Test_Runner_With_Status (Suite);
+   function Run is new AUnit.Run.Test_Runner_With_Status (Suite);
 
    Reporter : AUnit.Reporter.Text.Text_Reporter;
-   Status   : AUnit.Status;
 begin
-   Run (Reporter, Status);
-   if Status /= AUnit.Success then
+   if AUnit."/=" (Run (Reporter), AUnit.Success) then
       Ada.Command_Line.Set_Exit_Status (Ada.Command_Line.Failure);
    end if;
 end Test_Main;
