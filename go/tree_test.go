@@ -127,7 +127,7 @@ func rustPublicFunctions(t *testing.T, path string) []string {
 		text = text[:i]
 	}
 	var names []string
-	for _, m := range regexp.MustCompile(`(?m)^pub fn (\w+)`).FindAllStringSubmatch(text, -1) {
+	for _, m := range regexp.MustCompile(`(?m)^pub (?:const )?fn (\w+)`).FindAllStringSubmatch(text, -1) {
 		names = append(names, m[1])
 	}
 	return names
@@ -141,7 +141,7 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 		"combination_rank": CombinationRank, "combination_unrank": CombinationUnrank,
 		"next_combination": NextCombination,
 		"gray_encode":      GrayEncode, "gray_decode": GrayDecode,
-		"least_rotation": LeastRotation[int], "next_necklace": NextNecklace,
+		"least_rotation": LeastRotation, "next_necklace": NextNecklace,
 		"necklace_count": NecklaceCount, "bracelet_count": BraceletCount,
 		"set_partition_rank": SetPartitionRank, "set_partition_unrank": SetPartitionUnrank,
 		"next_set_partition": NextSetPartition, "next_integer_partition": NextIntegerPartition,

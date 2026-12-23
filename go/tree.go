@@ -6,8 +6,8 @@ func invalidInput(name, reason string) error {
 	return &InvalidInputError{Name: name, Reason: reason}
 }
 
-// capacity gives a LengthError when found is below expected.
-func capacity(name string, found, expected int) error {
+// bufferRoom gives a LengthError when found is below expected.
+func bufferRoom(name string, found, expected int) error {
 	if found < expected {
 		return &LengthError{Name: name, Expected: expected, Found: found}
 	}
@@ -90,10 +90,10 @@ func PruferEncode(n int, edges []int, work []int, out []int) error {
 	if edgeLen := (n - 1) * 2; len(edges) != edgeLen {
 		return &LengthError{Name: "edges", Expected: edgeLen, Found: len(edges)}
 	}
-	if err := capacity("work", len(work), n); err != nil {
+	if err := bufferRoom("work", len(work), n); err != nil {
 		return err
 	}
-	if err := capacity("out", len(out), n-2); err != nil {
+	if err := bufferRoom("out", len(out), n-2); err != nil {
 		return err
 	}
 	work = work[:n]
@@ -148,10 +148,10 @@ func PruferDecode(code []int, work []int, out []int) error {
 			return invalidInput("code", "entries must be below len(code) + 2")
 		}
 	}
-	if err := capacity("work", len(work), n); err != nil {
+	if err := bufferRoom("work", len(work), n); err != nil {
 		return err
 	}
-	if err := capacity("out", len(out), edgeLen); err != nil {
+	if err := bufferRoom("out", len(out), edgeLen); err != nil {
 		return err
 	}
 	work = work[:n]
