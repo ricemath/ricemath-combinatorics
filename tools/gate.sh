@@ -76,6 +76,8 @@ if grep -E '^\s*-?\s*uses:' .github/workflows/maven.yml | grep -Ev '@[0-9a-f]{40
 if grep -E 'uses:\s*ricemath/' .github/workflows/maven.yml; then echo "ERROR: maven.yml uses a workflow of another repository"; exit 1; fi
 grep -q "startsWith(github.ref, 'refs/tags/v')" .github/workflows/maven.yml
 grep -q 'environment: maven-central' .github/workflows/maven.yml
+step "C# binding (net10.0): build with no package source, format check, fixture replay"
+bash csharp/tools/test.sh
 step "JavaScript lint v1"
 JS_FILES=$(find wasm js tools \( -name '*.js' -o -name '*.mjs' \) 2>/dev/null | sort || true)
 if [ -z "$JS_FILES" ]; then echo "SKIPPED: no JavaScript files"; fi

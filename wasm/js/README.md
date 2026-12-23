@@ -1,6 +1,6 @@
 # @ricemath/combinatorics
 
-Languages: [Rust](../../README.md) · [C](../../docs/c-api.md) · [Python](../../python/README.md) · [JavaScript and TypeScript](README.md) · [Java](../../java/README.md)
+Languages: [Rust](../../README.md) · [C](../../docs/c-api.md) · [Python](../../python/README.md) · [JavaScript and TypeScript](README.md) · [Java](../../java/README.md) · [C# and .NET](../../csharp/README.md)
 
 Rank, unrank and next for permutations, subsets and set partitions. Also Gray codes, integer
 partitions, necklaces, bracelets and Pruefer codes. The code is Rust, built to WebAssembly. It has no

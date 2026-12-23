@@ -1,6 +1,6 @@
 # ricemath-combinatorics for Java
 
-Languages: [Rust](../README.md) · [C](../docs/c-api.md) · [Python](../python/README.md) · [JavaScript and TypeScript](../wasm/js/README.md) · **Java**
+Languages: [Rust](../README.md) · [C](../docs/c-api.md) · [Python](../python/README.md) · [JavaScript and TypeScript](../wasm/js/README.md) · **Java** · [C# and .NET](../csharp/README.md)
 
 This library numbers, lists and counts small collections of objects, such as
 orderings, subsets, ways to split a set, rings of beads and trees. It uses exact
