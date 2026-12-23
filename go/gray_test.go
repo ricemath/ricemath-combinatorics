@@ -38,7 +38,8 @@ func TestGrayEncodeNeighboursDifferInOneBit(t *testing.T) {
 
 func TestReplayGrayEncodeFloatShape(t *testing.T) {
 	rep := replayFloat(t, "gray_encode", func(a []float64) (float64, error) {
-		return float64(GrayEncode(uint64(a[0]))), nil
+		// The value 2^64 - 1 reads as 2^64 in a float: halve it first.
+		return float64(GrayEncode(uint64(a[0]/2))) + float64(GrayEncode(uint64(a[0]/2))), nil
 	})
 	if rep.Rows == 0 || rep.Worst != 0 {
 		t.Errorf("rows %d worst %g", rep.Rows, rep.Worst)

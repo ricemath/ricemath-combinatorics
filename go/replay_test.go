@@ -241,16 +241,24 @@ func bigText(v *big.Int) string {
 // TestReplayRejectsChangedValue tries that the replay fails when a function
 // returns o * (1 + 1e-6) for a row, and that the message starts with "failed rows".
 func TestReplayRejectsChangedValue(t *testing.T) {
-	want := map[string]float64{}
+	want := map[float64]float64{}
 	for _, r := range fixtureRows(t, "gray_encode") {
+		a, err := strconv.ParseFloat(r.args[0], 64)
+		if err != nil {
+			t.Fatal(err)
+		}
 		v, err := strconv.ParseFloat(r.value, 64)
 		if err != nil {
 			t.Fatal(err)
 		}
-		want[r.args[0]] = v
+		want[a] = v
+	}
+	same := collectFloat(t, "gray_encode", func(args []float64) (float64, error) { return want[args[0]], nil })
+	if len(same.Failures) != 0 || same.Rows == 0 || same.Worst != 0 {
+		t.Fatalf("an exact value must pass: %q", same.message())
 	}
 	rep := collectFloat(t, "gray_encode", func(args []float64) (float64, error) {
-		return want[strconv.FormatFloat(args[0], 'f', -1, 64)] * (1 + 1e-6), nil
+		return want[args[0]] * (1 + 1e-6), nil
 	})
 	if len(rep.Failures) == 0 || !strings.HasPrefix(rep.message(), "failed rows") {
 		t.Fatalf("a changed value must fail the replay: %q", rep.message())
