@@ -22,12 +22,13 @@ end
 %!endfunction
 
 %!test
-%! c = @ricemath.combinatorics.permutation_rank;
 %! r = ricemath.combinatorics.permutation_rank([2 0 1]);
 %! assert([r.lo r.hi], uint64([4 0]));
 %! check_bits(ricemath.combinatorics.permutation_unrank(4, 3), [2 0 1]);
-%! check_bits(ricemath.combinatorics.permutation_unrank(struct('lo', uint64(4), 'hi', uint64(0)), 3), [2 0 1]);
-%! assert(id_of(@ricemath.combinatorics.permutation_unrank, 6, 3), 'ricemath:combinatorics:invalid_input');
+%! rank = struct('lo', uint64(4), 'hi', uint64(0));
+%! check_bits(ricemath.combinatorics.permutation_unrank(rank, 3), [2 0 1]);
+%! assert(id_of(@ricemath.combinatorics.permutation_unrank, 6, 3), ...
+%!        'ricemath:combinatorics:invalid_input');
 
 %!test
 %! [items, has_next] = ricemath.combinatorics.next_permutation([0 1 2]);
@@ -60,7 +61,8 @@ end
 %! [items, has_next] = ricemath.combinatorics.next_combination(5, [0 1 2]);
 %! check_bits(items, [0 1 3]);
 %! assert(has_next, int32(1));
-%! assert(id_of(@ricemath.combinatorics.combination_rank, 3, [0 5]), 'ricemath:combinatorics:invalid_input');
+%! assert(id_of(@ricemath.combinatorics.combination_rank, 3, [0 5]), ...
+%!        'ricemath:combinatorics:invalid_input');
 
 %!test
 %! assert(ricemath.combinatorics.least_rotation([2 0 1 0]), uint64(1));
@@ -76,7 +78,8 @@ end
 %! [items, has_next] = ricemath.combinatorics.next_set_partition([0 0 1]);
 %! check_bits(items, [0 1 0]);
 %! assert(has_next, int32(1));
-%! assert(id_of(@ricemath.combinatorics.set_partition_rank, [0 2 0]), 'ricemath:combinatorics:invalid_input');
+%! assert(id_of(@ricemath.combinatorics.set_partition_rank, [0 2 0]), ...
+%!        'ricemath:combinatorics:invalid_input');
 
 %!test
 %! [parts, has_next] = ricemath.combinatorics.next_integer_partition([3]);
@@ -93,7 +96,8 @@ end
 %! edges = ricemath.combinatorics.prufer_decode([1 2]);
 %! assert(numel(edges), 6);
 %! assert(class(edges), 'uint64');
-%! assert(id_of(@ricemath.combinatorics.prufer_encode, 4, [0 1 1 2]), 'ricemath:combinatorics:length');
+%! assert(id_of(@ricemath.combinatorics.prufer_encode, 4, [0 1 1 2]), ...
+%!        'ricemath:combinatorics:length');
 
 %!test
 %! names = ricemath_combinatorics_mex('functions');
