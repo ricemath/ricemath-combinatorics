@@ -36,6 +36,121 @@ OUT_DOC = {
 }
 
 
+# Slice, buffer and in-out functions. Each entry: MATLAB arguments (kind u64, u128 or vec),
+# scalar result kind (or none), vector result ("new", "inout" or none), the element type of
+# the vector result, buffer lengths (out, work) as C expressions, the C call and optional
+# statements that run before and after the call.
+U = "u"
+VEC_SPECS: dict[str, dict[str, Any]] = {
+    "permutation_rank": {"args": [("p", "vec")], "out": "u128", "call": "P, &o->u128"},
+    "permutation_unrank": {
+        "args": [("rank", "u128"), ("n", "u64")],
+        "vec": "new",
+        "out_len": "c->s[0]",
+        "call": "c->r, c->out.z, c->out.len",
+    },
+    "next_permutation": {
+        "args": [("items", "vec")],
+        "out": "i32",
+        "vec": "inout",
+        "elem": U,
+        "call": "c->out.u, c->out.len, &o->i32",
+    },
+    "inverse": {
+        "args": [("p", "vec")],
+        "vec": "new",
+        "out_len": "c->in[0].len",
+        "call": "P, c->out.z, c->out.len",
+    },
+    "compose": {
+        "args": [("p", "vec"), ("q", "vec")],
+        "vec": "new",
+        "out_len": "c->in[0].len",
+        "call": "P, c->in[1].z, c->in[1].len, c->out.z, c->out.len",
+    },
+    "inversions": {"args": [("p", "vec")], "out": "u64", "call": "P, &o->u64"},
+    "is_even": {"args": [("p", "vec")], "out": "i32", "call": "P, &o->i32"},
+    "cycle_type": {
+        "args": [("p", "vec")],
+        "vec": "new",
+        "out_len": "c->in[0].len",
+        "call": "P, c->out.z, c->out.len, &c->count",
+        "after": "c->outn = c->count;",
+    },
+    "order": {"args": [("p", "vec")], "out": "u128", "call": "P, &o->u128"},
+    "combination_rank": {
+        "args": [("n", "u64"), ("items", "vec")],
+        "out": "u128",
+        "call": "(size_t)c->s[0], P, &o->u128",
+    },
+    "combination_unrank": {
+        "args": [("n", "u64"), ("rank", "u128"), ("k", "u64")],
+        "vec": "new",
+        "out_len": "c->s[1]",
+        "call": "(size_t)c->s[0], c->r, c->out.z, c->out.len",
+    },
+    "next_combination": {
+        "args": [("n", "u64"), ("items", "vec")],
+        "out": "i32",
+        "vec": "inout",
+        "call": "(size_t)c->s[0], c->out.z, c->out.len, &o->i32",
+    },
+    "least_rotation": {
+        "args": [("items", "vec")],
+        "out": "size",
+        "call": "c->in[0].u, c->in[0].len, &o->size",
+    },
+    "next_necklace": {
+        "args": [("k", "u64"), ("items", "vec")],
+        "out": "i32",
+        "vec": "inout",
+        "call": "(size_t)c->s[0], c->out.z, c->out.len, &o->i32",
+    },
+    "set_partition_rank": {"args": [("growth", "vec")], "out": "u128", "call": "P, &o->u128"},
+    "set_partition_unrank": {
+        "args": [("rank", "u128"), ("n", "u64")],
+        "vec": "new",
+        "out_len": "c->s[0]",
+        "call": "c->r, c->out.z, c->out.len",
+    },
+    "next_set_partition": {
+        "args": [("growth", "vec")],
+        "out": "i32",
+        "vec": "inout",
+        "call": "c->out.z, c->out.len, &o->i32",
+    },
+    "next_integer_partition": {
+        "args": [("parts", "vec")],
+        "out": "i32",
+        "vec": "inout",
+        "out_len": "rm_sum_len(&c->in[0])",
+        "call": "c->out.z, c->out.len, c->in[0].len, &c->count, &o->i32",
+        "pre": "c->count = c->in[0].len;",
+        "after": "c->outn = c->count;",
+    },
+    "prufer_encode": {
+        "args": [("n", "u64"), ("edges", "vec")],
+        "vec": "new",
+        "out_len": "rm_sat_sub(c->s[0], 2)",
+        "work_len": "(size_t)c->s[0]",
+        "call": "(size_t)c->s[0], P, c->work.z, c->work.len, c->out.z, c->out.len",
+    },
+    "prufer_decode": {
+        "args": [("code", "vec")],
+        "vec": "new",
+        "out_len": "2 * c->in[0].len + 2",
+        "work_len": "c->in[0].len + 2",
+        "call": "P, c->work.z, c->work.len, c->out.z, c->out.len",
+    },
+}
+SCALAR_TYPE = {
+    "size": "size_t",
+    "u64": "uint64_t",
+    "i32": "int32_t",
+    "u128": "rm_combinatorics_u128",
+}
+
+
 def copyright_line() -> str:
     """Return the copyright line of LICENSE-MIT."""
     for line in (ROOT / "LICENSE-MIT").read_text().splitlines():
@@ -87,7 +202,10 @@ def split(funcs: list[Func]) -> tuple[list[Func], list[Func]]:
     bound, skipped = [], []
     for func in funcs:
         info = classify(func)
-        if info is None:
+        if func["name"] in VEC_SPECS:
+            func["spec"] = VEC_SPECS[func["name"]]
+            bound.append(func)
+        elif info is None:
             skipped.append(func)
         else:
             func["ins"], func["out_type"] = info
@@ -105,8 +223,53 @@ def cargo_version() -> str:
     raise SystemExit(msg)
 
 
-def table(bound: list[Func]) -> str:
+def vec_thunks(vbound: list[Func]) -> list[str]:
+    """Return the C text of the slice, buffer and in-out thunks and their table."""
+    kinds = {"u64": "RM_ARG_U64", "u128": "RM_ARG_U128", "vec": "RM_ARG_VEC"}
+    lines: list[str] = []
+    for func in vbound:
+        spec, name = func["spec"], func["name"]
+        call = spec["call"].replace("P", "c->in[0].z, c->in[0].len")
+        lines += [
+            f"static int32_t rm_vthunk_{name}(rm_call *c, rm_out *o,",
+            "    rm_combinatorics_detail *detail)",
+            "{",
+        ]
+        if "pre" in spec:
+            lines.append(f"    {spec['pre']}")
+        lines.append(f"    const int32_t status = {PREFIX}{name}({call}, detail);")
+        if "after" in spec:
+            lines.append(f"    if (status == RM_COMBINATORICS_OK) {{ {spec['after']} }}")
+        lines += ["    return status;", "}", ""]
+        if "out_len" in spec or "work_len" in spec:
+            lines += [
+                f"static size_t rm_vlens_{name}(const rm_call *c, size_t *work)",
+                "{",
+                f"    *work = {spec.get('work_len', '0')};",
+                f"    return {spec.get('out_len', '0')};",
+                "}",
+                "",
+            ]
+    lines.append("static const rm_ventry rm_vtable[] = {")
+    for func in vbound:
+        spec, name = func["spec"], func["name"]
+        arg_kinds = ", ".join(kinds[k] for _, k in spec["args"])
+        out = OUT_KINDS[SCALAR_TYPE[spec["out"]]] if "out" in spec else "RM_OUT_NONE"
+        vec = {"new": 1, "inout": 2}.get(spec.get("vec"), 0)
+        elem = 1 if spec.get("elem") == U else 0
+        lens = f"rm_vlens_{name}" if ("out_len" in spec or "work_len" in spec) else "NULL"
+        lines.append(
+            f'    {{"{name}", {len(spec["args"])}, {{{arg_kinds}}}, {out}, {vec}, {elem}, '
+            f"{lens}, rm_vthunk_{name}}},"
+        )
+    lines += ["};", ""]
+    return lines
+
+
+def table(allbound: list[Func]) -> str:
     """Return the text of the gateway table header."""
+    bound = [f for f in allbound if "spec" not in f]
+    vbound = [f for f in allbound if "spec" in f]
     lines = [
         "/* Generated by tools/matlab/gen_mex.py from the C header. Do not edit. */",
         "#ifndef RICEMATH_COMBINATORICS_MEX_TABLE_H",
@@ -116,7 +279,7 @@ def table(bound: list[Func]) -> str:
         "",
         f'#define RM_MEX_VERSION "{cargo_version()}"',
         "",
-        "enum rm_out_kind { RM_OUT_U64, RM_OUT_SIZE, RM_OUT_I32, RM_OUT_U128 };",
+        "enum rm_out_kind { RM_OUT_U64, RM_OUT_SIZE, RM_OUT_I32, RM_OUT_U128, RM_OUT_NONE };",
         "",
         "typedef union rm_out {",
         "    uint64_t u64;",
@@ -127,6 +290,57 @@ def table(bound: list[Func]) -> str:
         "",
         "typedef int32_t (*rm_thunk)(const uint64_t *args, rm_out *out,",
         "    rm_combinatorics_detail *detail);",
+        "",
+        "enum rm_arg_kind { RM_ARG_U64, RM_ARG_U128, RM_ARG_VEC };",
+        "",
+        "/* A slice or buffer; z holds size_t elements and u holds uint64_t elements. */",
+        "typedef struct rm_vec {",
+        "    size_t *z;",
+        "    uint64_t *u;",
+        "    size_t len;",
+        "} rm_vec;",
+        "",
+        "typedef struct rm_call {",
+        "    uint64_t s[3];",
+        "    rm_combinatorics_u128 r;",
+        "    rm_vec in[2];",
+        "    rm_vec out;",
+        "    rm_vec work;",
+        "    size_t count;",
+        "    size_t outn;",
+        "} rm_call;",
+        "",
+        "typedef int32_t (*rm_vthunk)(rm_call *c, rm_out *o, rm_combinatorics_detail *detail);",
+        "typedef size_t (*rm_vlens)(const rm_call *c, size_t *work);",
+        "",
+        "typedef struct rm_ventry {",
+        "    const char *name;",
+        "    size_t nargs;",
+        "    enum rm_arg_kind args[3];",
+        "    enum rm_out_kind kind;",
+        "    int vec_out; /* 0 none, 1 new buffer, 2 slice changed in place */",
+        "    int elem_u64; /* the vector result holds uint64_t (else size_t) */",
+        "    rm_vlens lens;",
+        "    rm_vthunk call;",
+        "} rm_ventry;",
+        "",
+        "#define RM_MAX_BUFFER ((size_t)1 << 26)",
+        "",
+        "/* Subtract, and stop at zero. */",
+        "static size_t rm_sat_sub(uint64_t value, size_t amount)",
+        "{",
+        "    return (value > amount) ? (size_t)(value - amount) : 0;",
+        "}",
+        "",
+        "/* The buffer size of a partition: the sum of the parts, at least the length. */",
+        "static size_t rm_sum_len(const rm_vec *v)",
+        "{",
+        "    size_t sum = 0;",
+        "    for (size_t i = 0; i < v->len; i++) {",
+        "        sum = (v->z[i] > RM_MAX_BUFFER - sum) ? RM_MAX_BUFFER : sum + v->z[i];",
+        "    }",
+        "    return (sum > v->len) ? sum : v->len;",
+        "}",
         "",
         "typedef struct rm_entry {",
         "    const char *name;",
@@ -155,12 +369,58 @@ def table(bound: list[Func]) -> str:
         name = func["name"]
         kind = OUT_KINDS[func["out_type"]]
         lines.append(f'    {{"{name}", {len(func["ins"])}, {kind}, rm_thunk_{name}}},')
-    lines += ["};", "", "#endif", ""]
+    lines += ["};", ""]
+    lines += vec_thunks(vbound)
+    lines += ["#endif", ""]
+    return "\n".join(lines)
+
+
+def vec_wrapper(func: Func) -> str:
+    """Return the text of one wrapper of a slice, buffer or in-place function."""
+    name, spec = func["name"], func["spec"]
+    ins = [n for n, _ in spec["args"]]
+    arglist = ", ".join(ins)
+    inout = spec.get("vec") == "inout"
+    head = f"[{ins[-1]}, has_next]" if inout else "result"
+    lines = [
+        f"function {head} = {name}({arglist})",
+        f"%{name.upper()} {func['doc']}",
+        f"%   {head} = ricemath.combinatorics.{name}({arglist})",
+        "%",
+        "%   Inputs are real arrays of whole numbers. Values are converted to double.",
+    ]
+    for n, kind in spec["args"]:
+        if kind == "vec":
+            lines.append(f"%     {n}: a real vector of whole numbers (may be empty); no unit")
+        elif kind == "u128":
+            lines.append(f"%     {n}: a whole number, or a struct with the uint64 fields lo and hi")
+        else:
+            lines.append(f"%     {n}: whole number from 0 to 2^64 - 1 (a count or a value, no unit)")
+    if spec.get("vec") == "new":
+        lines.append("%   Output: RESULT is a uint64 column vector; the gateway sizes the buffer.")
+    elif inout:
+        lines.append(
+            f"%   Output: {ins[-1]} is the next value (uint64 column vector); HAS_NEXT is an int32."
+        )
+    else:
+        lines.append(f"%   Output: RESULT is {OUT_DOC[SCALAR_TYPE[spec['out']]]}.")
+    lines += [
+        "%   Errors: ricemath:combinatorics:<kind> with the detail text of the C library,",
+        "%   where kind is invalid_input, length, overflow, null_pointer or internal.",
+        "%",
+        f"%   {copyright_line()}",
+        "",
+        f"    {head} = ricemath_combinatorics_call('{name}'" + "".join(f", {n}" for n in ins) + ");",
+        "end",
+        "",
+    ]
     return "\n".join(lines)
 
 
 def wrapper(func: Func) -> str:
     """Return the text of one wrapper file."""
+    if "spec" in func:
+        return vec_wrapper(func)
     name = func["name"]
     ins = [n for _, n in func["ins"]]
     arglist = ", ".join(ins)
@@ -213,6 +473,7 @@ def build() -> tuple[dict[Path, str], list[Func], list[Func]]:
     """Build every generated file in memory."""
     bound, skipped = split(parse_header())
     pkg = OUT / "+ricemath" / "+combinatorics"
+    bound.sort(key=lambda f: "spec" in f)
     files = {
         OUT / "ricemath_combinatorics_mex_table.h": table(bound),
         OUT / "miss_hit.cfg": "enable: false\n",
