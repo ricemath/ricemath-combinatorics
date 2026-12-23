@@ -12,6 +12,8 @@ const root = fileURLToPath(new URL('.', import.meta.url));
 const files = [
   'src/engine.ts',
   'src/functions.ts',
+  'src/register.ts',
+  'tests/addin.test.ts',
   'tests/dispatch.test.ts',
   'tests/replay.test.ts',
   'tests/lib/fixtures.ts',
