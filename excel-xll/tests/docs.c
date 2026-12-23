@@ -38,7 +38,7 @@ static void docs_format(const XLOPER12 *r, char *out, size_t cap)
 static size_t docs_example(HMODULE xll, char lines[][DOCS_LINE])
 {
     XLOPER12 cells[MAX_CELLS];
-    char text[DOCS_LINE];
+    char text[64];
     const double perm[4] = {2.0, 0.0, 1.0, 3.0};
     const double last[3] = {2.0, 3.0, 4.0};
     XLOPER12 xp = make_row(cells, perm, 4);
