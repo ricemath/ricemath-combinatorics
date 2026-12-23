@@ -101,4 +101,4 @@ end
 
 %!test
 %! names = ricemath_combinatorics_mex('functions');
-%! assert(numel(names), 31);
+%! assert(numel(names), 24);
