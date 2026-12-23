@@ -2,6 +2,8 @@ package body Ricemath_Combinatorics.Arithmetic
   with SPARK_Mode => Off  --  loops over unconstrained arrays are not proved
 is
 
+   function Valid (P : Index_Array) return Boolean;
+
    function Valid (P : Index_Array) return Boolean is
    begin
       for I in 0 .. P'Length - 1 loop
@@ -26,6 +28,8 @@ is
 
    --  The length of the cycle that starts at Start, when Start is its
    --  smallest point; 0 otherwise. The input is valid.
+   function Cycle_Length (P : Index_Array; Start : Natural) return Natural;
+
    function Cycle_Length (P : Index_Array; Start : Natural) return Natural is
       Current : Natural := Start;
       Length  : Natural := 0;
@@ -43,6 +47,8 @@ is
       end loop;
       return 0;
    end Cycle_Length;
+
+   function Cycle_Count (P : Index_Array) return Natural;
 
    function Cycle_Count (P : Index_Array) return Natural is
       Count : Natural := 0;
@@ -78,8 +84,7 @@ is
          return (Ok => False, Failure => Bad_P ("p"));
       elsif Q'Length /= P'Length then
          return
-           (Ok      => False,
-            Failure => Length_Error ("q", P'Length, Q'Length));
+           (Ok => False, Failure => Length_Error ("q", P'Length, Q'Length));
       elsif not Valid (Q) then
          return (Ok => False, Failure => Bad_P ("q"));
       elsif Out_Buf'Length < P'Length then
@@ -122,6 +127,9 @@ is
    end Is_Even;
 
    --  Insertion sort of the first Count items, largest first.
+   procedure Sort_Down
+     (Buf : in out Index_Array; First : Natural; Count : Natural);
+
    procedure Sort_Down
      (Buf : in out Index_Array; First : Natural; Count : Natural) is
    begin

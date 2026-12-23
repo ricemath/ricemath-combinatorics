@@ -3,7 +3,8 @@ package body Ricemath_Combinatorics.Necklace
 is
 
    function Rotated (Index, Offset, Len : Natural) return Natural
-   is (if Offset >= Len - Index then Offset - (Len - Index)
+   is (if Offset >= Len - Index
+       then Offset - (Len - Index)
        else Index + Offset);
 
    function Least_Rotation (Items : Index_Array) return Natural is
@@ -14,8 +15,10 @@ is
    begin
       while I < N and then J < N and then Offset < N loop
          declare
-            A : constant Natural := Items (Items'First + Rotated (I, Offset, N));
-            B : constant Natural := Items (Items'First + Rotated (J, Offset, N));
+            A : constant Natural :=
+              Items (Items'First + Rotated (I, Offset, N));
+            B : constant Natural :=
+              Items (Items'First + Rotated (J, Offset, N));
          begin
             if A = B then
                Offset := Offset + 1;
@@ -88,6 +91,8 @@ is
       end loop;
    end Next_Necklace;
 
+   function Totient (Value : Natural) return Natural;
+
    function Totient (Value : Natural) return Natural is
       N      : Natural := Value;
       Result : Natural := Value;
@@ -117,6 +122,9 @@ is
    end record;
 
    --  Add K ** Exponent * Weight / Divisor. Ok is False on overflow.
+   procedure Term
+     (S : in out Sum; K, Exponent, Weight : Natural; Ok : out Boolean);
+
    procedure Term
      (S : in out Sum; K, Exponent, Weight : Natural; Ok : out Boolean)
    is
@@ -151,6 +159,9 @@ is
       S.Remainder := Rest mod S.Divisor;
       Ok := True;
    end Term;
+
+   function Count
+     (N, K : Natural; Reflection : Boolean; Name : String) return U128_Result;
 
    function Count
      (N, K : Natural; Reflection : Boolean; Name : String) return U128_Result

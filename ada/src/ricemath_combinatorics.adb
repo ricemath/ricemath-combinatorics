@@ -18,8 +18,8 @@ is
        Name   => To_Text (Name),
        Reason => To_Text (Reason));
 
-   function Length_Error (Name : String; Expected, Found : Natural)
-      return Error
+   function Length_Error
+     (Name : String; Expected, Found : Natural) return Error
    is (Kind     => Length,
        Arg_Name => To_Text (Name),
        Expected => Expected,

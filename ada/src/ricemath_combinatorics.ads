@@ -41,7 +41,6 @@ is
       end case;
    end record;
 
-
    type U64 is mod 2**64;
    type U128 is mod 2**128;
 
@@ -103,8 +102,8 @@ is
    function Invalid_Error (Name, Reason : String) return Error
    with Pre => Name'Length <= Max_Text and Reason'Length <= Max_Text;
 
-   function Length_Error (Name : String; Expected, Found : Natural)
-      return Error
+   function Length_Error
+     (Name : String; Expected, Found : Natural) return Error
    with Pre => Name'Length <= Max_Text;
 
    function Overflow_Error (Name : String) return Error

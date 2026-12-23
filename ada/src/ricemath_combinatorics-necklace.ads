@@ -1,5 +1,6 @@
 --  Rotation minima, necklace successors and exact orbit counts. It follows
 --  src/necklace.rs. Arrays start at index 0.
+
 package Ricemath_Combinatorics.Necklace
   with SPARK_Mode => Off  --  loops over unconstrained arrays are not proved
 is

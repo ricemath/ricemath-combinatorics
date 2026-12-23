@@ -1,5 +1,6 @@
 --  Arithmetic on permutations of 0 .. P'Length - 1, with caller-owned output
 --  buffers. It follows src/arithmetic.rs. Arrays start at index 0.
+
 package Ricemath_Combinatorics.Arithmetic
   with SPARK_Mode => Off  --  loops over unconstrained arrays are not proved
 is

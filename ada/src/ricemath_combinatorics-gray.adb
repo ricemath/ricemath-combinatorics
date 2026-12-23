@@ -10,8 +10,7 @@ is
    is (Interfaces.Unsigned_64 (V));
 
    function Gray_Encode (Value : U64) return U64
-   is (U64
-         (To_Raw (Value) xor Interfaces.Shift_Right (To_Raw (Value), 1)));
+   is (U64 (To_Raw (Value) xor Interfaces.Shift_Right (To_Raw (Value), 1)));
 
    function Gray_Decode (Code : U64) return U64 is
       Value : Interfaces.Unsigned_64 := To_Raw (Code);

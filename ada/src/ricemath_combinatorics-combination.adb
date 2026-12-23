@@ -5,9 +5,9 @@ is
    Rule : constant String := "must rise strictly, with each item less than n";
 
    --  C (N, K) by exact division. Ok is False when a step does not fit.
-   procedure Binomial
-     (N, K : Natural; Value : out U128; Ok : out Boolean)
-   is
+   procedure Binomial (N, K : Natural; Value : out U128; Ok : out Boolean);
+
+   procedure Binomial (N, K : Natural; Value : out U128; Ok : out Boolean) is
       Small : Natural;
       Base  : U128;
       Step  : U128;
@@ -30,6 +30,8 @@ is
       end loop;
    end Binomial;
 
+   function Check (N : Natural; Items : Index_Array) return Boolean;
+
    function Check (N : Natural; Items : Index_Array) return Boolean is
    begin
       for I in 0 .. Items'Length - 1 loop
@@ -45,10 +47,11 @@ is
       return True;
    end Check;
 
-   function Overflow return Error is (Overflow_Error ("combination"));
+   function Overflow return Error
+   is (Overflow_Error ("combination"));
 
-   function Combination_Rank (N : Natural; Items : Index_Array)
-      return U128_Result
+   function Combination_Rank
+     (N : Natural; Items : Index_Array) return U128_Result
    is
       K     : constant Natural := Items'Length;
       Total : U128;
@@ -97,7 +100,8 @@ is
          return
            (Ok      => False,
             Failure =>
-              Invalid_Error ("rank", "must be less than the number of subsets"));
+              Invalid_Error
+                ("rank", "must be less than the number of subsets"));
       end if;
       for I in 0 .. K - 1 loop
          loop

@@ -1,4 +1,5 @@
 --  The binary reflected Gray code. It follows src/gray.rs.
+
 package Ricemath_Combinatorics.Gray
   with SPARK_Mode => Off  --  keeps the unit with its siblings
 is
