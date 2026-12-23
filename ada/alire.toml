@@ -1,0 +1,5 @@
+name = "ricemath_combinatorics"
+version = "0.0.0"
+description = "Combinatorics for fixed-size arrays: errors are values, no exceptions"
+licenses = "MIT OR Apache-2.0"
+project-files = ["ricemath_combinatorics.gpr"]
