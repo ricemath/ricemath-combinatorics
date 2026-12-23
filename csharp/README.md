@@ -10,6 +10,24 @@ third-party package. You can call it from C#, F# and Visual Basic.
 
 ## Install
 
+From NuGet, add one package. It has the C library inside, so you install no C library:
+
+```sh
+dotnet add package RiceMath.Combinatorics
+```
+
+The package has no dependency. It holds the C library in `runtimes/<rid>/native/` for these platforms:
+
+- `linux-x64`
+- `linux-arm64`
+- `osx-x64`
+- `osx-arm64`
+- `win-x64`
+
+The platform `win-arm64` is not built: no workflow builds the C library for it. On that platform, set
+`RICEMATH_COMBINATORICS_LIB` to a library that you build yourself.
+
+### Build from source
 Build from the full source checkout. Install the .NET 10 SDK, Rust and Cargo.
 These commands need no network.
 
