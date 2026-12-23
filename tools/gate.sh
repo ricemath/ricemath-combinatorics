@@ -72,6 +72,10 @@ javac --release 22 -Xlint:all -Werror -cp target/ricemath-combinatorics-test.jar
   java/src/test/java/com/ricemath/combinatorics/Replay.java
 env -u RICEMATH_COMBINATORICS_LIB java --enable-native-access=ALL-UNNAMED \
   -cp target/ricemath-combinatorics-test.jar:target/java-jar-test com.ricemath.combinatorics.Replay
+if grep -E '^\s*-?\s*uses:' .github/workflows/maven.yml | grep -Ev '@[0-9a-f]{40}( |$)'; then echo "ERROR: maven.yml has an action without a full commit id"; exit 1; fi
+if grep -E 'uses:\s*ricemath/' .github/workflows/maven.yml; then echo "ERROR: maven.yml uses a workflow of another repository"; exit 1; fi
+grep -q "startsWith(github.ref, 'refs/tags/v')" .github/workflows/maven.yml
+grep -q 'environment: maven-central' .github/workflows/maven.yml
 step "JavaScript lint v1"
 JS_FILES=$(find wasm js tools \( -name '*.js' -o -name '*.mjs' \) 2>/dev/null | sort || true)
 if [ -z "$JS_FILES" ]; then echo "SKIPPED: no JavaScript files"; fi

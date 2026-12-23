@@ -6,7 +6,31 @@ This library numbers, lists and counts small collections of objects, such as
 orderings, subsets, ways to split a set, rings of beads and trees. It uses exact
 whole numbers. Java calls the C library through the Foreign Function and Memory
 API. It needs Java 22 or later. It has no third-party dependencies and uses no JNI.
-The package is not published.
+The jar holds the C library for each supported platform, so you add one
+dependency and call the library.
+
+## Dependency
+
+Maven:
+
+```xml
+<dependency>
+  <groupId>com.ricemath</groupId>
+  <artifactId>ricemath-combinatorics</artifactId>
+  <version>VERSION</version>
+</dependency>
+```
+
+Gradle:
+
+```groovy
+implementation 'com.ricemath:ricemath-combinatorics:VERSION'
+```
+
+Use the version of `Cargo.toml` for `VERSION`. Platforms in the jar: linux-x86_64,
+linux-aarch64, macos-x86_64, macos-aarch64 and windows-x86_64. On another
+platform the loader raises an error that names the platform and the
+`ricemath.combinatorics.lib` property.
 
 ## Install
 
