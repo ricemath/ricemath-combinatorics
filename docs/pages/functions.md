@@ -500,3 +500,5 @@ A labelled tree on `n` vertices has the vertices `0..n`. The code gives its edge
 **More detail:** A vertex that is not in the code is a leaf. At each step, the smallest leaf joins the next number in the code. That number loses one use. When it has no uses left, it becomes a leaf too. Two vertices stay at the end, and they form the last edge. This reverses the steps of [prufer_encode](#prufer_encode). See [Pruefer sequence](https://en.wikipedia.org/wiki/Pr%C3%BCfer_sequence).
 
 **How it fits:** It is the inverse of [prufer_encode](#prufer_encode). Use it to build a tree from any list of `m` numbers below `m + 2`.
+
+<!-- user-page -->
