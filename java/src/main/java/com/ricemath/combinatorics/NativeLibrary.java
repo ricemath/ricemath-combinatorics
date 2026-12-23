@@ -10,6 +10,8 @@ import java.nio.file.StandardCopyOption;
 
 final class NativeLibrary {
     private NativeLibrary() { }
+    // FFM needs native access; descriptors and confined buffers enforce the C contract.
+    @SuppressWarnings("restricted")
     static SymbolLookup load() {
         String file = System.mapLibraryName("ricemath_combinatorics_capi");
         String property = System.getProperty("ricemath.combinatorics.lib");

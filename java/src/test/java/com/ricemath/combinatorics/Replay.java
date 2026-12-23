@@ -63,8 +63,8 @@ public final class Replay {
         System.out.println("coverage ok: " + count + " C functions");
     }
     private static void fixtures() throws Exception {
-        for (String line : Files.readAllLines(Path.of("tests/fixtures/values.tsv")).subList(2,
-                Files.readAllLines(Path.of("tests/fixtures/values.tsv")).size())) {
+        var lines = Files.readAllLines(Path.of("tests/fixtures/values.tsv"));
+        for (String line : lines.subList(2, lines.size())) {
             String[] row = line.split("\t", -1);
             String a = row[1], v = row[3];
             String[] args = a.split(";", -1);
