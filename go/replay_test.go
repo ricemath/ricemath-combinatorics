@@ -140,13 +140,18 @@ func replay(t *testing.T, function string, apply func(r row) (string, error)) re
 	return rep
 }
 
+// message is the text of the one failure report. It starts with "failed rows".
+func (rep *report) message() string {
+	return fmt.Sprintf("failed rows %d of %d in %s:\n%s", len(rep.Failures), rep.Rows, rep.Function,
+		strings.Join(rep.Failures, "\n"))
+}
+
 func finish(t *testing.T, rep *report) {
 	t.Helper()
 	t.Logf("replay %s: rows %d, error rows %d, worst error %g, failures %d",
 		rep.Function, rep.Rows, rep.ErrorRows, rep.Worst, len(rep.Failures))
 	if len(rep.Failures) > 0 {
-		t.Errorf("failed rows %d of %d in %s:\n%s", len(rep.Failures), rep.Rows, rep.Function,
-			strings.Join(rep.Failures, "\n"))
+		t.Error(rep.message())
 	}
 }
 
@@ -168,6 +173,14 @@ func relativeError(got, want float64) float64 {
 // replayFloat replays a function of float arguments. A value must equal the
 // fixture; the worst relative error is reported.
 func replayFloat(t *testing.T, function string, f func(args []float64) (float64, error)) report {
+	t.Helper()
+	rep := collectFloat(t, function, f)
+	finish(t, &rep)
+	return rep
+}
+
+// collectFloat is replayFloat without the final report.
+func collectFloat(t *testing.T, function string, f func(args []float64) (float64, error)) report {
 	t.Helper()
 	rep := report{Function: function}
 	for i, r := range fixtureRows(t, function) {
@@ -198,7 +211,6 @@ func replayFloat(t *testing.T, function string, f func(args []float64) (float64,
 			rep.Failures = append(rep.Failures, fmt.Sprintf("row %d %v: got %v (%v), want %v", i, r.args, got, err, want))
 		}
 	}
-	finish(t, &rep)
 	return rep
 }
 
@@ -237,30 +249,24 @@ func bigText(v *big.Int) string {
 }
 
 // TestReplayRejectsChangedValue tries that the replay fails when a function
-// returns a value changed by 1e-6, and that the message starts with "failed rows".
+// returns o * (1 + 1e-6) for a row, and that the message starts with "failed rows".
 func TestReplayRejectsChangedValue(t *testing.T) {
-	rows := fixtureRows(t, "gray_encode")
-	var rep report
-	var failed string
-	inner := &testing.T{}
-	_ = inner
-	rep = report{Function: "gray_encode"}
-	for _, r := range rows {
-		want, err := strconv.ParseFloat(r.value, 64)
+	want := map[string]float64{}
+	for _, r := range fixtureRows(t, "gray_encode") {
+		v, err := strconv.ParseFloat(r.value, 64)
 		if err != nil {
 			t.Fatal(err)
 		}
-		got := want * (1 + 1e-6)
-		if want != 0 && relativeError(got, want) != 0 {
-			rep.Failures = append(rep.Failures, fmt.Sprintf("%v: got %v, want %v", r.args, got, want))
-		}
+		want[r.args[0]] = v
 	}
-	failed = fmt.Sprintf("failed rows %d of %d", len(rep.Failures), len(rows))
-	if len(rep.Failures) == 0 || !strings.HasPrefix(failed, "failed rows") {
-		t.Fatal("a changed value must fail the replay")
+	rep := collectFloat(t, "gray_encode", func(args []float64) (float64, error) {
+		return want[strconv.FormatFloat(args[0], 'f', -1, 64)] * (1 + 1e-6), nil
+	})
+	if len(rep.Failures) == 0 || !strings.HasPrefix(rep.message(), "failed rows") {
+		t.Fatalf("a changed value must fail the replay: %q", rep.message())
 	}
-	if e := relativeError(100*(1+1e-6), 100); e == 0 || e > 1e-5 {
-		t.Fatalf("relative error %g", e)
+	if rep.Worst < 1e-7 || rep.Worst > 1e-5 {
+		t.Fatalf("worst error %g", rep.Worst)
 	}
 }
 
