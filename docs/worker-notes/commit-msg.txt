@@ -1,7 +1,0 @@
-COMBINATORICS-ADA-1: Ada crate, error values, AUnit harness and Ada gate steps
-
-Adds ada/ (Alire crate, gpr, gnatcheck rules, errors, Version, Max_Len, generic
-Real child), AUnit tests, the Ada gate steps with require_tool, and an AGENTS.md item.
-Left for the next row: the function ports.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
