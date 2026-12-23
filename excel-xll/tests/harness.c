@@ -1,7 +1,6 @@
 /* A console harness for the XLL. It plays the host: it exports MdCallBack12, records the
  * registrations, then calls each UDF and compares the bits with the C library.
  * Usage: harness.exe <xll> [results.tsv] [fixtures dir] */
-#include <math.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
@@ -141,7 +140,11 @@ static XLOPER12 make_row(XLOPER12 *cells, const double *values, int count)
 
 static int same_bits(double a, double b)
 {
-    return memcmp(&a, &b, sizeof a) == 0;
+    uint64_t x = 0;
+    uint64_t y = 0;
+    (void)memcpy(&x, &a, sizeof x);
+    (void)memcpy(&y, &b, sizeof y);
+    return x == y;
 }
 
 static int is_error(const XLOPER12 *r, int32_t code)

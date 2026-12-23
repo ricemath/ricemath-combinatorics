@@ -215,9 +215,13 @@ static XLOPER12 *run_unary_i32(UnaryI32Fn fn, XLOPER12 *p)
 
 /* ---- the UDFs: one X-macro row each ---- */
 
+// NOLINTNEXTLINE(bugprone-macro-parentheses): name is pasted into an identifier
 #define RM_SIG_unary_slice(name) XLL_EXPORT XLOPER12 *xll_##name(XLOPER12 *p)
+// NOLINTNEXTLINE(bugprone-macro-parentheses): name is pasted into an identifier
 #define RM_SIG_binary_slice(name) XLL_EXPORT XLOPER12 *xll_##name(XLOPER12 *p, XLOPER12 *q)
+// NOLINTNEXTLINE(bugprone-macro-parentheses): name is pasted into an identifier
 #define RM_SIG_unary_u64(name) XLL_EXPORT XLOPER12 *xll_##name(XLOPER12 *p)
+// NOLINTNEXTLINE(bugprone-macro-parentheses): name is pasted into an identifier
 #define RM_SIG_unary_i32(name) XLL_EXPORT XLOPER12 *xll_##name(XLOPER12 *p)
 #define RM_CALL_unary_slice(name) return run_unary_slice(rm_combinatorics_##name, p)
 #define RM_CALL_binary_slice(name) return run_binary_slice(rm_combinatorics_##name, p, q)
