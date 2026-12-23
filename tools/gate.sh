@@ -222,4 +222,54 @@ if have_go "no Go cross builds"; then
   (cd go && CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...)
 fi
 
+PATH="$PATH:$HOME/perl5/bin"; export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
+PERL_FILES=$(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort)
+PERL_PM=$(find perl -type f -name '*.pm' | sort)
+
+step "Perl: perl -c and podchecker (perl/)"
+if have perl; then
+  for f in $PERL_FILES; do perl -Iperl/lib -c "$f"; done
+  if have podchecker; then
+    for f in $PERL_PM; do
+      pod_out=$(podchecker -warnings -warnings "$f" 2>&1) || { echo "$pod_out"; exit 1; }
+      if printf '%s\n' "$pod_out" | grep -q '^\*\*\* \(ERROR\|WARNING\)'; then
+        echo "$pod_out"; exit 1
+      fi
+    done
+  fi
+fi
+
+step "Perl: perlcritic severity 3 with perl/.perlcriticrc"
+if [ -n "$(grep -rnE '## no critic' perl --include='*.pm' --include='*.t' --include='*.pl' --include=Makefile.PL | grep -vE '## no critic \([A-Za-z:]+\) -- .+' || true)" ]; then
+  echo "A '## no critic' line needs a policy name and a reason:"
+  grep -rnE '## no critic' perl --include='*.pm' --include='*.t' --include='*.pl' --include=Makefile.PL | grep -vE '## no critic \([A-Za-z:]+\) -- .+' || true
+  exit 1
+fi
+if have perlcritic; then
+  # shellcheck disable=SC2086
+  perlcritic --profile perl/.perlcriticrc $PERL_FILES
+fi
+
+step "Perl: perltidy -st shows no change"
+if have perltidy; then
+  for f in $PERL_FILES; do perltidy --profile=perl/.perltidyrc -st "$f" | diff -u "$f" -; done
+fi
+
+step "Perl: tests under prove"
+if ! perl -MFFI::Platypus=2.00 -e1 >/dev/null 2>&1; then
+  echo "SKIPPED: FFI::Platypus 2.00 is not installed"
+elif ! perl -MTest2::V0 -e1 >/dev/null 2>&1; then
+  echo "SKIPPED: Test2::V0 is not installed"
+else
+  cargo build --offline --locked $J --release -p ricemath-combinatorics-capi
+  mkdir -p target/perl
+  if [ -f wasm/examples/fixture_results.rs ]; then
+    cargo run --offline --locked $J --quiet -p ricemath-combinatorics-wasm --example fixture_results > target/perl/fixture_results.tsv
+  else
+    echo "NOTE: wasm/examples/fixture_results.rs does not exist yet; the results file is empty"
+    : > target/perl/fixture_results.tsv
+  fi
+  RICEMATH_COMBINATORICS_LIB="$PWD/target/release/libricemath_combinatorics_capi.so" RICEMATH_COMBINATORICS_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
+fi
+
 printf '\nGATE GREEN\n'
