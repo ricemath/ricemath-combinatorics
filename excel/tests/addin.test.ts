@@ -20,7 +20,9 @@ interface Metadata {
 
 await test('functions.json holds 24 functions and --check passes', (): void => {
   assert.equal(run(['functions-json', '--check']).status, 0);
-  const meta = JSON.parse(readFileSync(join(excel, 'generated', 'functions.json'), 'utf8')) as Metadata;
+  const meta = JSON.parse(
+    readFileSync(join(excel, 'generated', 'functions.json'), 'utf8'),
+  ) as Metadata;
   assert.equal(meta.functions.length, 24);
 });
 
@@ -42,7 +44,7 @@ await test('--check fails and names the function when a @param changes', (): voi
   assert.equal(run(['functions-json', '--check']).status, 0);
 });
 
-await test('check-manifest passes, and fails for a wrong namespace or a missing resource', (): void => {
+await test('check-manifest passes; fails on a wrong namespace or a missing resource', (): void => {
   assert.equal(run(['check-manifest']).status, 0);
   const xml = readFileSync(join(excel, 'manifest.xml'), 'utf8');
   const dir = mkdtempSync(join(tmpdir(), 'addin-'));
@@ -59,7 +61,9 @@ await test('check-manifest passes, and fails for a wrong namespace or a missing 
 });
 
 await test('the map of register.ts holds every id of functions.json and no other', (): void => {
-  const meta = JSON.parse(readFileSync(join(excel, 'generated', 'functions.json'), 'utf8')) as Metadata;
+  const meta = JSON.parse(
+    readFileSync(join(excel, 'generated', 'functions.json'), 'utf8'),
+  ) as Metadata;
   const source = readFileSync(join(excel, 'src', 'register.ts'), 'utf8');
   const body = /const FUNCTIONS[^\n]*= \{\n([\s\S]*?)\n\};/.exec(source)?.[1] ?? '';
   const keys = [...body.matchAll(/^\s*([A-Z_]+):/gm)].map((m) => m[1]);
