@@ -15,6 +15,32 @@ The crate also builds a shared library and an rlib. The crate is not published.
 Include `ricemath_combinatorics.h`. Generate the header with
 `python3 -I tools/gen_capi.py`. The gate checks that it matches the exports.
 
+## Download a prebuilt archive
+
+You do not need a Rust toolchain. A tag that starts with `v` or `c-v` builds the
+archives and attaches them to the release, with `SHA256SUMS.txt`.
+
+1. Download the archive for your platform and `SHA256SUMS.txt` from the release.
+2. Check it: `sha256sum -c SHA256SUMS.txt --ignore-missing`.
+3. Unpack it. It has `include/`, `lib/`, the licences and `NOTICE`.
+4. Compile with `-I <dir>/include`, and link `-L <dir>/lib -lricemath_combinatorics_capi`.
+   For the static library, give `lib/libricemath_combinatorics_capi.a`
+   and add `-ldl -lpthread -lm` on Linux, or `-lm` on macOS.
+5. At run time, put `lib/` on `LD_LIBRARY_PATH` (Linux) or `DYLD_LIBRARY_PATH` (macOS),
+   or next to the program (Windows).
+
+On Windows, link `ricemath_combinatorics_capi.dll.lib` and keep the DLL near the program.
+
+Platforms (shared and static library in each archive):
+
+| Platform | Target | Archive |
+|---|---|---|
+| Linux x86_64 | `x86_64-unknown-linux-gnu` | `.tar.gz` |
+| Linux aarch64 | `aarch64-unknown-linux-gnu` | `.tar.gz` |
+| macOS x86_64 | `x86_64-apple-darwin` | `.tar.gz` |
+| macOS aarch64 | `aarch64-apple-darwin` | `.tar.gz` |
+| Windows x86_64 | `x86_64-pc-windows-msvc` | `.zip` |
+
 ## Types and buffers
 
 All function names start with `rm_combinatorics_`. Each returns an `int32_t`
