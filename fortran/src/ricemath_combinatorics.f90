@@ -239,7 +239,7 @@ module ricemath_combinatorics
       integer(c_int32_t) :: status
       integer(c_int64_t), intent(in) :: items(*)
       integer(c_size_t), value :: items_len
-      integer(c_size_t), intent(inout) :: out(*)
+      integer(c_size_t), intent(inout) :: out
       type(rm_detail), intent(inout) :: detail
     end function least_rotation
     ! The next necklace over k symbols. `has_next` is 0 at the last one.

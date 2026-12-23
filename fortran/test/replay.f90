@@ -4,7 +4,7 @@ program replay
   use ricemath_combinatorics
   implicit none
   character(16384) :: line
-  character(:), allocatable :: name, args, expected, left, right, item, rest
+  character(:), allocatable :: name, args, expected, left, item, rest
   integer :: unit, ios, rows, i
   integer(c_size_t) :: a(256), b(256), out(256), work(256), n, k, na, nb, count, new_len
   integer(c_int64_t) :: bits(256), word
@@ -205,6 +205,7 @@ contains
     character(*), intent(in) :: text
     integer(c_size_t), intent(out) :: values(:), length
     character(:), allocatable :: tail, token
+    allocate(character(len(text)) :: tail)
     tail = text
     length = 0
     do while (len(tail) > 0)
@@ -284,8 +285,10 @@ contains
     call rejected(code, RM_INVALID_INPUT, error)
     code = inverse(bad, 2_c_size_t, buffer, 2_c_size_t, error)
     call rejected(code, RM_INVALID_INPUT, error)
+    bad = [0_c_size_t, 1_c_size_t]
     code = compose(bad, 2_c_size_t, bad, 1_c_size_t, buffer, 2_c_size_t, error)
     call rejected(code, RM_LENGTH, error)
+    bad = 0
     code = inversions(bad, 2_c_size_t, word, error)
     call rejected(code, RM_INVALID_INPUT, error)
     code = is_even(bad, 2_c_size_t, more, error)
@@ -325,7 +328,7 @@ contains
     integer(c_int32_t), intent(in) :: code, expected_code
     type(rm_detail), intent(in) :: error
     if (code /= expected_code) then
-      print *, 'error status', code, expected_code
+      print *, 'error status', code, expected_code, error%name
       error stop 'rejection status'
     end if
     if (error%kind /= code) error stop 'detail kind'
