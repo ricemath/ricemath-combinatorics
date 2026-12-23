@@ -1,11 +1,14 @@
 --  The AUnit harness. The first argument is the path of Cargo.toml.
 with Ada.Command_Line;
+with Ada.Exceptions;
 with Ada.Text_IO;
 with AUnit.Assertions;
 with AUnit.Reporter.Text;
 with AUnit.Run;
 with AUnit.Simple_Test_Cases;
 with AUnit.Test_Suites;
+with Fixture_Reader;
+with Replay;
 with Ricemath_Combinatorics;
 with Ricemath_Combinatorics.Generic_Core;
 
@@ -36,7 +39,34 @@ procedure Test_Main is
 
    function Same (A, B : Long_Float) return Boolean is (A = B);
 
-   type Case_Kind is (Version_Case, Error_Case, Constant_Case);
+   function Fixture_Path return String is
+      Arg : constant String := Ada.Command_Line.Argument (1);
+   begin
+      --  Arg ends with "Cargo.toml" (10 characters).
+      return Arg (Arg'First .. Arg'Last - 10) & "tests/fixtures/values.tsv";
+   end Fixture_Path;
+
+   --  The message of the Bad_Row that Parse raises for Text ("" if none).
+   function Bad_Row_Message (Text : String) return String is
+   begin
+      declare
+         T : constant Fixture_Reader.Table :=
+           Fixture_Reader.Parse (Text, "x");
+      begin
+         return (if T.Rows = 0 then "" else "");
+      end;
+   exception
+      when E : Fixture_Reader.Bad_Row =>
+         return Ada.Exceptions.Exception_Message (E);
+   end Bad_Row_Message;
+
+   type Case_Kind is
+     (Version_Case,
+      Error_Case,
+      Constant_Case,
+      Rows_Case,
+      Bad_Row_Case,
+      Replay_Case);
 
    type Test_Case (Kind : Case_Kind) is
      new AUnit.Simple_Test_Cases.Test_Case with null record;
@@ -80,12 +110,75 @@ procedure Test_Main is
                "Max_Len Float");
             Assert
               (Same (Long_Core.Max_Len_Real, 34.0), "Max_Len Long_Float");
+
+         when Rows_Case =>
+            declare
+               T : constant Fixture_Reader.Table :=
+                 Fixture_Reader.Read (Fixture_Path);
+            begin
+               --  The counts of the Go reader (go/internal/fixture).
+               Assert (T.Rows = 1278, "rows of values.tsv");
+               Assert (Fixture_Reader.Col (T, "scale") = 5, "scale column");
+               Assert (Replay.Count (T, "inverse") = 36, "inverse");
+               Assert (Replay.Count (T, "combination_rank") = 256, "rank");
+               Assert (Replay.Count (T, "next_permutation") = 3, "next");
+               Replay.Check_Rows (T, "compose");
+               Assert
+                 (Fixture_Reader.Field (T, 1, 1) = "permutation_rank",
+                  "first row");
+               Assert (Replay.Text (T, 1, "args") = "", "empty field");
+               Assert
+                 (Fixture_Reader.Parse
+                    ("#c"
+                     & ASCII.LF
+                     & "a"
+                     & ASCII.HT
+                     & "b"
+                     & ASCII.CR
+                     & ASCII.LF
+                     & "1"
+                     & ASCII.HT
+                     & ASCII.CR
+                     & ASCII.LF,
+                     "x")
+                    .Rows
+                  = 1,
+                  "comment, CRLF, empty field");
+            end;
+
+         when Bad_Row_Case =>
+            Assert
+              (Bad_Row_Message
+                 ("a" & ASCII.HT & "b" & ASCII.LF & "#c" & ASCII.LF & "1"
+                  & ASCII.LF)
+               = "x:3: 1 fields, expected 2",
+               "a bad row names the line");
+
+         when Replay_Case =>
+            Assert (Replay.Within (1.0, 1.0), "equal");
+            Assert (not Replay.Within (1.0, 1.5), "not equal");
+            Assert
+              (Replay.Within
+                 (Replay.Parse_Float ("nan"), Replay.Parse_Float ("NaN")),
+               "NaN equals NaN");
+            Assert (not Replay.Within (Replay.Parse_Float ("nan"), 1.0), "NaN");
+            Assert (Replay.Parse_Float ("-inf") < -1.0E300, "-inf");
+            Assert
+              (Replay.Within
+                 (Replay.Parse_Float ("inf"), Replay.Parse_Float ("+inf")),
+               "inf");
+            Assert (Same (Replay.Parse_Float ("2.5"), 2.5), "decimal");
+            Assert (Replay.Relative_Error (3.0, 4.0) = 0.25, "relative error");
       end case;
    end Run_Test;
 
    Version_Test  : aliased Test_Case (Version_Case);
    Error_Test    : aliased Test_Case (Error_Case);
    Constant_Test : aliased Test_Case (Constant_Case);
+
+   Rows_Test     : aliased Test_Case (Rows_Case);
+   Bad_Row_Test  : aliased Test_Case (Bad_Row_Case);
+   Replay_Test   : aliased Test_Case (Replay_Case);
 
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
       Result : constant AUnit.Test_Suites.Access_Test_Suite :=
@@ -95,6 +188,9 @@ procedure Test_Main is
       Result.Add_Test (Version_Test'Unchecked_Access);
       Result.Add_Test (Error_Test'Unchecked_Access);
       Result.Add_Test (Constant_Test'Unchecked_Access);
+      Result.Add_Test (Rows_Test'Unchecked_Access);
+      Result.Add_Test (Bad_Row_Test'Unchecked_Access);
+      Result.Add_Test (Replay_Test'Unchecked_Access);
       return Result;
    end Suite;
 
