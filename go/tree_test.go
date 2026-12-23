@@ -1,6 +1,7 @@
 package combinatorics
 
 import (
+	"io/fs"
 	"math"
 	"os"
 	"regexp"
@@ -118,7 +119,7 @@ func TestShortBuffersNameTheArgumentAndPreserveOutput(t *testing.T) {
 // its test module.
 func rustPublicFunctions(t *testing.T, path string) []string {
 	t.Helper()
-	data, err := os.ReadFile(path) //nolint:gosec // the path is a fixed name built by this test
+	data, err := fs.ReadFile(os.DirFS(".."), path)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -151,7 +152,7 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	}
 	found := make([]string, 0, len(ports))
 	for _, f := range []string{"arithmetic", "combination", "gray", "necklace", "partition", "permutation", "tree"} {
-		found = append(found, rustPublicFunctions(t, "../src/"+f+".rs")...)
+		found = append(found, rustPublicFunctions(t, "src/"+f+".rs")...)
 	}
 	have := make([]string, 0, len(ports))
 	for name, fn := range ports {
