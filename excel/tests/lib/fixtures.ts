@@ -31,12 +31,20 @@ export function readFixtures(): FixtureRow[] {
 
 /** A list with commas as a one-row range; an empty list is an empty row. */
 export function range(text: string): number[][] {
-  return [text.split(',').filter((t) => t !== '').map(Number)];
+  return [
+    text
+      .split(',')
+      .filter((t) => t !== '')
+      .map(Number),
+  ];
 }
 
 /** A list with commas as numbers. */
 export function list(text: string): number[] {
-  return text.split(',').filter((t) => t !== '').map(Number);
+  return text
+    .split(',')
+    .filter((t) => t !== '')
+    .map(Number);
 }
 
 /** A whole number as the custom functions return it: a number, or digit text above 2^53. */

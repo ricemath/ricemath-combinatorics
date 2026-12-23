@@ -150,7 +150,9 @@ export function combinationUnrank(n: number, rank: number | string, out: number)
  * @returns The next subset as a column, or #N/A for the last one.
  */
 export function nextCombination(n: number, items: number[][]): number[][] {
-  return call(() => successor(engine().f64.nextCombination(small('n', n), intList('items', items))));
+  return call(() =>
+    successor(engine().f64.nextCombination(small('n', n), intList('items', items))),
+  );
 }
 
 /**
