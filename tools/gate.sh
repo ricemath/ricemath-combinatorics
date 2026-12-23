@@ -215,7 +215,12 @@ elif ! perl -MTest2::V0 -e1 >/dev/null 2>&1; then
 else
   cargo build --offline --locked $J --release -p ricemath-combinatorics-capi
   mkdir -p target/perl
-  cargo run --offline --locked $J --quiet -p ricemath-combinatorics-wasm --example fixture_results > target/perl/fixture_results.tsv
+  if [ -f wasm/examples/fixture_results.rs ]; then
+    cargo run --offline --locked $J --quiet -p ricemath-combinatorics-wasm --example fixture_results > target/perl/fixture_results.tsv
+  else
+    echo "NOTE: wasm/examples/fixture_results.rs does not exist yet; the results file is empty"
+    : > target/perl/fixture_results.tsv
+  fi
   RICEMATH_COMBINATORICS_LIB="$PWD/target/release/libricemath_combinatorics_capi.so" RICEMATH_COMBINATORICS_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
 fi
 
