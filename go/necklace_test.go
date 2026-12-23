@@ -30,10 +30,13 @@ func TestReplayNecklaceFixtures(t *testing.T) {
 	replay(t, "least_rotation", func(r row) (string, error) {
 		return strconv.Itoa(LeastRotation(list[int](t, r.args[0]))), nil
 	})
-	replayIntArgs(t, "necklace_count", func(a []int) (*big.Int, error) { return NecklaceCount(a[0], a[1]) })
+	rep := replayIntArgs(t, "necklace_count", func(a []int) (*big.Int, error) { return NecklaceCount(a[0], a[1]) })
+	if rep.Rows == 0 {
+		t.Error("no rows")
+	}
 	replayIntArgs(t, "bracelet_count", func(a []int) (*big.Int, error) { return BraceletCount(a[0], a[1]) })
 	replay(t, "necklaces", func(r row) (string, error) {
-		var parts []string
+		parts := make([]string, 0, 8)
 		for _, w := range enumerateNecklaces(t, atoi(t, r.args[0]), atoi(t, r.args[1])) {
 			parts = append(parts, fmtInts(w))
 		}
@@ -43,6 +46,16 @@ func TestReplayNecklaceFixtures(t *testing.T) {
 
 func rotateLeft(w []int, by int) []int {
 	return append(slices.Clone(w[by:]), w[:by]...)
+}
+
+// wordOf gives the n digits of number in base k, least significant first.
+func wordOf(number, n, k int) []int {
+	word := make([]int, n)
+	for i := range word {
+		word[i] = number % k
+		number /= k
+	}
+	return word
 }
 
 func TestBraceletCountMatchesExhaustiveWords(t *testing.T) {
@@ -55,12 +68,7 @@ func TestBraceletCountMatchesExhaustiveWords(t *testing.T) {
 			total *= k
 		}
 		for number := 0; number < total; number++ {
-			word := make([]int, n)
-			digits := number
-			for i := range word {
-				word[i] = digits % k
-				digits /= k
-			}
+			word := wordOf(number, n, k)
 			best := 0
 			for i := 1; i < n; i++ {
 				if slices.Compare(rotateLeft(word, i), rotateLeft(word, best)) < 0 {
@@ -80,7 +88,7 @@ func TestBraceletCountMatchesExhaustiveWords(t *testing.T) {
 			}
 			bracelets[fmtInts(w)] = true
 		}
-		var want [][]int
+		want := make([][]int, 0, len(necklaces))
 		for _, w := range necklaces {
 			want = append(want, w)
 		}
