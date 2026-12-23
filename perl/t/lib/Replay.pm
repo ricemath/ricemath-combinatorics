@@ -54,7 +54,7 @@ sub _int {
 # The arguments of a line: a list of integers and array refs (slices).
 sub parse_args {
     my ($text) = @_;
-    my @tok = $text eq q{-} ? () : split /,/xms, $text;
+    my @tok    = $text eq q{-} ? () : split /,/xms, $text;
     my @out;
     while (@tok) {
         my $t = shift @tok;
@@ -86,14 +86,14 @@ sub _necklaces {
 
 sub _permutations {
     my ($start) = @_;
-    my @items = @{$start};
-    my @all   = ( [@items] );
+    my @items   = @{$start};
+    my @all     = ( [@items] );
     while ( $C->can('next_permutation')->( \@items ) ) { push @all, [@items] }
     return lists_field( \@all );
 }
 
 sub _partitions {
-    my ($n)   = @_;
+    my ($n) = @_;
     my @parts = (0) x $n;
     $parts[0] = $n if $n;
     my $len = $n ? 1 : 0;
@@ -116,12 +116,14 @@ sub _prufer {
 
 sub _compose {
     my ( $p, $q ) = @_;
-    return _copy_run( scalar @{$p}, sub { $C->can('compose')->( $p, $q, $_[0] ); return scalar @{$p} } );
+    return _copy_run( scalar @{$p},
+        sub { $C->can('compose')->( $p, $q, $_[0] ); return scalar @{$p} } );
 }
 
 sub _inverse {
     my ($p) = @_;
-    return _copy_run( scalar @{$p}, sub { $C->can('inverse')->( $p, $_[0] ); return scalar @{$p} } );
+    return _copy_run( scalar @{$p},
+        sub { $C->can('inverse')->( $p, $_[0] ); return scalar @{$p} } );
 }
 
 sub _cycle_type {
@@ -171,7 +173,7 @@ sub read_results {
     while ( my $text = <$fh> ) {
         $text =~ s/[\r\n]+\z//xms;
         my @f = split /\t/xms, $text, -1;
-        if ( $f[0] eq 'R' ) { push @rows, \@f }
+        if    ( $f[0] eq 'R' )   { push @rows, \@f }
         elsif ( $f[0] eq 'END' ) { $end = $f[1] }
     }
     close $fh or croak "$path: $!";
