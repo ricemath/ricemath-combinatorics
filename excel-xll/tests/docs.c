@@ -12,7 +12,6 @@ static char g_docs_text[DOCS_FILE];
 
 static void docs_format(const XLOPER12 *r, char *out, size_t cap)
 {
-    size_t used = 0;
     out[0] = '\0';
     if (r == NULL) {
         (void)snprintf(out, cap, "(null)");
@@ -21,7 +20,7 @@ static void docs_format(const XLOPER12 *r, char *out, size_t cap)
     } else if (r->xltype == xltypeErr) {
         (void)snprintf(out, cap, "%s", r->val.err == xlerrNum ? "#NUM!" : "#VALUE!");
     } else if (r->xltype == xltypeMulti) {
-        used += (size_t)snprintf(out + used, cap - used, "{");
+        size_t used = (size_t)snprintf(out, cap, "{");
         for (int32_t i = 0; i < r->val.array.columns && used < cap; i++) {
             used += (size_t)snprintf(out + used, cap - used, "%s%.12g", i == 0 ? "" : ",",
                                      r->val.array.lparray[i].val.num);
