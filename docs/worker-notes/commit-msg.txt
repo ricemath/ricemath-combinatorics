@@ -1,0 +1,3 @@
+COMBINATORICS-ADA-4: Ada packages Partition, Permutation and Tree (wip)
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
