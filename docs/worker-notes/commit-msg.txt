@@ -1,0 +1,13 @@
+COMBINATORICS-EXCEL-1: excel/ TypeScript package, engine, 4 custom functions, Excel gate steps
+
+Adds excel/ (package.json, tsconfig.json, eslint.config.mjs, src/engine.ts, src/functions.ts,
+tests/dispatch.test.ts), the Excel steps of tools/gate.sh and AGENTS.md item 4.8.
+
+Base differences from the row text: the wrapper wasm/js/index.js has no `f64` member. It is a flat
+module of 24 functions, and engine().f64 is that module. The wasm file is wasm/js/combinatorics.wasm
+(built by the gate); there is no fixture_results.tsv, so step (e) sets only RICEMATH_COMBINATORICS_WASM.
+The Rust `out` argument has no Excel form: the functions return the list. eslint lints excel/tests
+only with @types/node on the host; otherwise the step prints SKIPPED for the tests.
+Prettier setting singleQuote added to keep the quote style of the repository.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
