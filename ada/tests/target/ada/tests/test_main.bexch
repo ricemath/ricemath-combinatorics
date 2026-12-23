@@ -1,27 +1,31 @@
 [GENERATED OBJECT FILE]
 b__test_main.o
 [PROJECT FILES]
-/home/kevin/.cache/skybuild-keeper-runs/run-152651-8e893e1e05a745f5bf8d585f739b40ad/demand-7bdaf5c7ed8f45bfb2144fa77e41666e-20261223-120020/work/ada/tests/ricemath_tests.gpr
-20261223180021 ff2aa8d79daf460a57e271e65fb03f6e
-/home/kevin/.cache/skybuild-keeper-runs/run-152651-8e893e1e05a745f5bf8d585f739b40ad/demand-7bdaf5c7ed8f45bfb2144fa77e41666e-20261223-120020/work/ada/ricemath_combinatorics.gpr
-20261223180021 46813204c829d81630208f90e3999bb1
+/home/kevin/.cache/skybuild-keeper-runs/run-152927-84273d5d944b47f5a3f1330b4090f464/demand-8e5402b5282d460187c8a63cebbc7ef7-20261223-124411/work/ada/tests/ricemath_tests.gpr
+20261223184412 8457486e4c54674b33dd15c4639ebeaa
+/home/kevin/.cache/skybuild-keeper-runs/run-152927-84273d5d944b47f5a3f1330b4090f464/demand-8e5402b5282d460187c8a63cebbc7ef7-20261223-124411/work/ada/ricemath_combinatorics.gpr
+20261223184412 a48de0732324f2d8ba9e98ebe6b5ac02
 /usr/share/gpr/aunit.gpr
 20260206201045 ca3362494a21997db4a9658b2703195f
 [BOUND OBJECT FILES]
-/home/kevin/.cache/skybuild-keeper-runs/run-152651-8e893e1e05a745f5bf8d585f739b40ad/demand-7bdaf5c7ed8f45bfb2144fa77e41666e-20261223-120020/work/ada/target/ada/lib/ricemath_combinatorics.o
-/home/kevin/.cache/skybuild-keeper-runs/run-152651-8e893e1e05a745f5bf8d585f739b40ad/demand-7bdaf5c7ed8f45bfb2144fa77e41666e-20261223-120020/work/ada/tests/target/ada/tests/fixture_reader.o
-/home/kevin/.cache/skybuild-keeper-runs/run-152651-8e893e1e05a745f5bf8d585f739b40ad/demand-7bdaf5c7ed8f45bfb2144fa77e41666e-20261223-120020/work/ada/tests/target/ada/tests/replay.o
-/home/kevin/.cache/skybuild-keeper-runs/run-152651-8e893e1e05a745f5bf8d585f739b40ad/demand-7bdaf5c7ed8f45bfb2144fa77e41666e-20261223-120020/work/ada/target/ada/lib/ricemath_combinatorics-generic_core.o
-/home/kevin/.cache/skybuild-keeper-runs/run-152651-8e893e1e05a745f5bf8d585f739b40ad/demand-7bdaf5c7ed8f45bfb2144fa77e41666e-20261223-120020/work/ada/tests/target/ada/tests/test_main.o
+/home/kevin/.cache/skybuild-keeper-runs/run-152927-84273d5d944b47f5a3f1330b4090f464/demand-8e5402b5282d460187c8a63cebbc7ef7-20261223-124411/work/ada/target/ada/lib/ricemath_combinatorics.o
+/home/kevin/.cache/skybuild-keeper-runs/run-152927-84273d5d944b47f5a3f1330b4090f464/demand-8e5402b5282d460187c8a63cebbc7ef7-20261223-124411/work/ada/tests/target/ada/tests/fixture_reader.o
+/home/kevin/.cache/skybuild-keeper-runs/run-152927-84273d5d944b47f5a3f1330b4090f464/demand-8e5402b5282d460187c8a63cebbc7ef7-20261223-124411/work/ada/tests/target/ada/tests/replay.o
+/home/kevin/.cache/skybuild-keeper-runs/run-152927-84273d5d944b47f5a3f1330b4090f464/demand-8e5402b5282d460187c8a63cebbc7ef7-20261223-124411/work/ada/target/ada/lib/ricemath_combinatorics-arithmetic.o
+/home/kevin/.cache/skybuild-keeper-runs/run-152927-84273d5d944b47f5a3f1330b4090f464/demand-8e5402b5282d460187c8a63cebbc7ef7-20261223-124411/work/ada/target/ada/lib/ricemath_combinatorics-combination.o
+/home/kevin/.cache/skybuild-keeper-runs/run-152927-84273d5d944b47f5a3f1330b4090f464/demand-8e5402b5282d460187c8a63cebbc7ef7-20261223-124411/work/ada/target/ada/lib/ricemath_combinatorics-generic_core.o
+/home/kevin/.cache/skybuild-keeper-runs/run-152927-84273d5d944b47f5a3f1330b4090f464/demand-8e5402b5282d460187c8a63cebbc7ef7-20261223-124411/work/ada/target/ada/lib/ricemath_combinatorics-gray.o
+/home/kevin/.cache/skybuild-keeper-runs/run-152927-84273d5d944b47f5a3f1330b4090f464/demand-8e5402b5282d460187c8a63cebbc7ef7-20261223-124411/work/ada/target/ada/lib/ricemath_combinatorics-necklace.o
+/home/kevin/.cache/skybuild-keeper-runs/run-152927-84273d5d944b47f5a3f1330b4090f464/demand-8e5402b5282d460187c8a63cebbc7ef7-20261223-124411/work/ada/tests/target/ada/tests/test_main.o
 [GENERATED SOURCE FILES]
 b__test_main.ads
 b__test_main.adb
 b__test_main.ali
 [RESULTING OPTIONS]
--L/home/kevin/.cache/skybuild-keeper-runs/run-152651-8e893e1e05a745f5bf8d585f739b40ad/demand-7bdaf5c7ed8f45bfb2144fa77e41666e-20261223-120020/work/ada/tests/target/ada/tests/
--L/home/kevin/.cache/skybuild-keeper-runs/run-152651-8e893e1e05a745f5bf8d585f739b40ad/demand-7bdaf5c7ed8f45bfb2144fa77e41666e-20261223-120020/work/ada/tests/target/ada/tests/
+-L/home/kevin/.cache/skybuild-keeper-runs/run-152927-84273d5d944b47f5a3f1330b4090f464/demand-8e5402b5282d460187c8a63cebbc7ef7-20261223-124411/work/ada/tests/target/ada/tests/
+-L/home/kevin/.cache/skybuild-keeper-runs/run-152927-84273d5d944b47f5a3f1330b4090f464/demand-8e5402b5282d460187c8a63cebbc7ef7-20261223-124411/work/ada/tests/target/ada/tests/
 -L/usr/lib/x86_64-linux-gnu/ada/adalib/aunit/
--L/home/kevin/.cache/skybuild-keeper-runs/run-152651-8e893e1e05a745f5bf8d585f739b40ad/demand-7bdaf5c7ed8f45bfb2144fa77e41666e-20261223-120020/work/ada/target/ada/lib/
+-L/home/kevin/.cache/skybuild-keeper-runs/run-152927-84273d5d944b47f5a3f1330b4090f464/demand-8e5402b5282d460187c8a63cebbc7ef7-20261223-124411/work/ada/target/ada/lib/
 -L/usr/lib/gcc/x86_64-linux-gnu/14/adalib/
 -shared
 -lgnat-14

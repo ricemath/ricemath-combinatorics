@@ -13,6 +13,21 @@ is
    function Image (T : Text) return String
    is (T.Data (1 .. T.Length));
 
+   function Invalid_Error (Name, Reason : String) return Error
+   is (Kind   => Invalid_Input,
+       Name   => To_Text (Name),
+       Reason => To_Text (Reason));
+
+   function Length_Error
+     (Name : String; Expected, Found : Natural) return Error
+   is (Kind     => Length,
+       Arg_Name => To_Text (Name),
+       Expected => Expected,
+       Found    => Found);
+
+   function Overflow_Error (Name : String) return Error
+   is (Kind => Overflow, Function_Name => To_Text (Name));
+
    function Img (N : Natural) return String;
 
    function Img (N : Natural) return String is

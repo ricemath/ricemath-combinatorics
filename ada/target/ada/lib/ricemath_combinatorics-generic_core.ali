@@ -17,15 +17,15 @@ RN
 RV NO_FLOATING_POINT
 RV NO_IMPLEMENTATION_PRAGMAS
 
-U ricemath_combinatorics.generic_core%s  ricemath_combinatorics-generic_core.ads  5548d80d NE OO PK GE
+U ricemath_combinatorics.generic_core%s  ricemath_combinatorics-generic_core.ads  1def099d NE OO PK GE
 W ricemath_combinatorics%s  ricemath_combinatorics.adb  ricemath_combinatorics.ali
 
-D ricemath_combinatorics.ads  20261223180021 37a67eeb ricemath_combinatorics%s
-D ricemath_combinatorics-generic_core.ads  20261223180021 62eea6e6 ricemath_combinatorics.generic_core%s
+D ricemath_combinatorics.ads  20261223184945 7f01af7b ricemath_combinatorics%s
+D ricemath_combinatorics-generic_core.ads  20261223184945 62eea6e6 ricemath_combinatorics.generic_core%s
 D system.ads		20250523110204 14286b0f system%s
 G a e
 X 1 ricemath_combinatorics.ads
-1K9*Ricemath_Combinatorics 47e27 2|3r9 10r5
+1K9*Ricemath_Combinatorics 115e27 2|3r9 10r5
 7i4*Max_Len{natural} 2|8r42
 X 2 ricemath_combinatorics-generic_core.ads
 2F9 Real 8r28 8r36
