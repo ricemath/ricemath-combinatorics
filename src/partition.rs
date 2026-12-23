@@ -51,6 +51,8 @@ fn completions(table: &Counts, remaining: usize, blocks: usize) -> u128 {
         .unwrap_or(0)
 }
 
+/// Gives the position of a way to split a set into groups, in dictionary order. The split is written as a restricted growth string.
+///
 /// Returns the rank of `growth` among restricted growth strings of the same length.
 /// Ranks start at zero and use lexicographic order. The empty string has rank zero.
 /// The first item is zero. Each later item is at most one above the previous maximum.
@@ -58,6 +60,11 @@ fn completions(table: &Counts, remaining: usize, blocks: usize) -> u128 {
 /// # Errors
 /// Returns [`Error::InvalidInput`] with argument `growth` for an invalid string or a
 /// length above 25.
+///
+/// # How it fits
+///
+/// [`set_partition_unrank`] is the inverse. [`next_set_partition`] steps to the next split.
+/// The count table follows the recurrence behind the [Bell numbers](https://en.wikipedia.org/wiki/Bell_number). See [partition of a set](https://en.wikipedia.org/wiki/Partition_of_a_set).
 ///
 /// # Examples
 /// ```
@@ -81,6 +88,8 @@ pub fn set_partition_rank(growth: &[usize]) -> Result<u128, Error> {
     Ok(rank)
 }
 
+/// Builds the restricted growth string at a given position in dictionary order. It writes one way to split a set into groups.
+///
 /// Writes the restricted growth string with rank `rank` and length `out.len()`.
 /// Ranks start at zero and use lexicographic order. An empty output accepts rank zero.
 ///
@@ -88,6 +97,11 @@ pub fn set_partition_rank(growth: &[usize]) -> Result<u128, Error> {
 /// Returns [`Error::InvalidInput`] with argument `out` if its length exceeds 25,
 /// or with argument `rank` if the rank is outside the range for that length.
 /// Errors leave `out` unchanged.
+///
+/// # How it fits
+///
+/// [`set_partition_rank`] is the inverse. [`next_set_partition`] visits all splits in the same order.
+/// See [partition of a set](https://en.wikipedia.org/wiki/Partition_of_a_set).
 ///
 /// # Examples
 /// ```
@@ -127,10 +141,16 @@ pub fn set_partition_unrank(rank: u128, out: &mut [usize]) -> Result<(), Error> 
     Ok(())
 }
 
+/// Changes a restricted growth string into the next one in dictionary order. Use it in a loop to visit every way to split a set.
+///
 /// Changes `growth` to the next restricted growth string in lexicographic order.
 /// Returns `false` at the last string and resets it to all zeros.
 /// Returns `false` for an invalid string or a length above 25, with no change.
 /// The empty string has no successor.
+///
+/// # How it fits
+///
+/// [`set_partition_rank`] and [`set_partition_unrank`] number the same sequence. See [partition of a set](https://en.wikipedia.org/wiki/Partition_of_a_set).
 ///
 /// # Examples
 /// ```
@@ -164,6 +184,8 @@ pub fn next_set_partition(growth: &mut [usize]) -> bool {
     true
 }
 
+/// Changes a list of parts that add up to `n` into the next one, from largest to smallest in dictionary order. Use it in a loop to visit every way to write `n` as a sum.
+///
 /// Writes the next integer partition in descending lexicographic order.
 /// The active prefix `parts[..len]` must contain positive, nonincreasing parts.
 /// Start with `[n]` in a buffer of length `n` to visit all partitions of `n`.
@@ -174,6 +196,11 @@ pub fn next_set_partition(growth: &mut [usize]) -> bool {
 /// Returns [`Error::Length`] with argument `parts` if `len` exceeds the buffer length
 /// or the successor needs more space. Returns [`Error::InvalidInput`] with argument
 /// `parts` for zero parts or an increase. Errors leave `parts` unchanged.
+///
+/// # How it fits
+///
+/// It is separate from the set functions such as [`next_set_partition`]: it splits a number, not a set.
+/// See [integer partition](https://en.wikipedia.org/wiki/Partition_(number_theory)).
 ///
 /// # Examples
 /// ```

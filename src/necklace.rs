@@ -10,11 +10,17 @@ fn rotated(index: usize, offset: usize, len: usize) -> usize {
     }
 }
 
+/// Finds where the smallest rotation of a list starts. Use it to give each necklace one standard form.
+///
 /// Returns the smallest start of the lexicographically least rotation.
 /// Runs in linear time and uses constant space. The empty slice returns zero.
 ///
 /// # Errors
 /// None. Every ordered slice is valid.
+///
+/// # How it fits
+///
+/// [`next_necklace`] needs its input in this standard form. See [lexicographically minimal string rotation](https://en.wikipedia.org/wiki/Lexicographically_minimal_string_rotation).
 ///
 /// # Examples
 /// ```
@@ -51,6 +57,8 @@ pub fn least_rotation<T: Ord>(items: &[T]) -> usize {
     i.min(j)
 }
 
+/// Steps to the next necklace in dictionary order. A necklace is a ring of symbols, written from its smallest rotation.
+///
 /// Writes the next necklace in lexicographic order over `0..k`.
 /// Start with all zeros. A necklace is its least rotation.
 /// At the last necklace, resets the slice to zero and returns `false`.
@@ -59,6 +67,11 @@ pub fn least_rotation<T: Ord>(items: &[T]) -> usize {
 /// # Errors
 /// Returns `InvalidInput` for zero `k`, or for `items` outside the alphabet
 /// or not in least rotation. An error leaves `items` unchanged.
+///
+/// # How it fits
+///
+/// [`least_rotation`] finds the standard form that this function expects. [`necklace_count`] says how many steps there are in all.
+/// See [necklace](https://en.wikipedia.org/wiki/Necklace_(combinatorics)).
 ///
 /// # Examples
 /// ```
@@ -193,11 +206,18 @@ fn count(n: usize, k: usize, reflection: bool, function: &'static str) -> Result
     Ok(sum.whole)
 }
 
+/// Counts the necklaces of length `n` that use `k` symbols, when turning a necklace does not make a new one.
+///
 /// Counts length `n` necklaces over `0..k` by Burnside's divisor sum.
 /// The empty word counts as one necklace.
 ///
 /// # Errors
 /// Returns `InvalidInput` for zero `k`, or `Overflow` if the count exceeds u128.
+///
+/// # How it fits
+///
+/// [`bracelet_count`] also treats a flipped necklace as the same. [`next_necklace`] lists the necklaces that this function counts.
+/// The method is [Burnside's lemma](https://en.wikipedia.org/wiki/Burnside%27s_lemma) with [Euler's totient](https://en.wikipedia.org/wiki/Euler%27s_totient_function).
 ///
 /// # Examples
 /// ```
@@ -208,11 +228,17 @@ pub fn necklace_count(n: usize, k: usize) -> Result<u128, Error> {
     count(n, k, false, "necklace_count")
 }
 
+/// Counts the bracelets of length `n` that use `k` symbols. A bracelet is a necklace that you may also flip over.
+///
 /// Counts length `n` bracelets over `0..k`, identifying rotations and reflections.
 /// Uses Burnside's divisor sum and reflection terms. The empty word counts as one.
 ///
 /// # Errors
 /// Returns `InvalidInput` for zero `k`, or `Overflow` if the count exceeds u128.
+///
+/// # How it fits
+///
+/// [`necklace_count`] counts when only turning is allowed. The method is [Burnside's lemma](https://en.wikipedia.org/wiki/Burnside%27s_lemma) with extra terms for reflections.
 ///
 /// # Examples
 /// ```

@@ -43,6 +43,8 @@ fn lengths(p: &[usize]) -> impl Iterator<Item = usize> + '_ {
     (0..p.len()).filter_map(|start| cycle_length(p, start))
 }
 
+/// Writes the permutation that undoes `p`. Use it to go back from where each item went to where it came from.
+///
 /// Writes the inverse of `p`: `out[p[i]] = i`.
 /// Items after `p.len()` in `out` are unchanged. The empty permutation is valid.
 ///
@@ -50,6 +52,11 @@ fn lengths(p: &[usize]) -> impl Iterator<Item = usize> + '_ {
 /// [`Error::InvalidInput`] names `p` if it is not a permutation of `0..p.len()`.
 /// [`Error::Length`] names `out` if it has fewer than `p.len()` items.
 /// On error, `out` is unchanged.
+///
+/// # How it fits
+///
+/// [`compose`] with the inverse gives the identity. [`order`] tells how many repeats of `p` also give the identity.
+/// See [inverse of a permutation](https://en.wikipedia.org/wiki/Permutation#Product_and_inverse).
 ///
 /// # Examples
 /// ```
@@ -70,6 +77,8 @@ pub fn inverse(p: &[usize], out: &mut [usize]) -> Result<(), Error> {
     Ok(())
 }
 
+/// Combines two permutations of the same length into one: apply `q`, then look up `p`. Use it to chain rearrangements.
+///
 /// Writes the product `out[i] = p[q[i]]` for permutations of the same length.
 /// Items after `p.len()` in `out` are unchanged. Empty inputs are valid.
 ///
@@ -77,6 +86,11 @@ pub fn inverse(p: &[usize], out: &mut [usize]) -> Result<(), Error> {
 /// [`Error::InvalidInput`] names `p` or `q` if it is not a permutation.
 /// [`Error::Length`] names `q` if its length differs from `p.len()`, or `out`
 /// if it has fewer than `p.len()` items. On error, `out` is unchanged.
+///
+/// # How it fits
+///
+/// [`inverse`] gives the partner that cancels a permutation. [`order`] and [`cycle_type`] describe what repeated composition does.
+/// See [function composition](https://en.wikipedia.org/wiki/Permutation#Product_and_inverse) of permutations.
 ///
 /// # Examples
 /// ```
@@ -105,11 +119,18 @@ pub fn compose(p: &[usize], q: &[usize], out: &mut [usize]) -> Result<(), Error>
     Ok(())
 }
 
+/// Counts how many pairs of items are in the wrong order. Use it as a measure of how far a permutation is from sorted.
+///
 /// Counts pairs `i < j` for which `p[i] > p[j]`. The empty input has zero pairs.
 ///
 /// # Errors
 /// [`Error::InvalidInput`] names `p` if it is not a permutation of `0..p.len()`.
 /// [`Error::Overflow`] if the count does not fit in `u64`.
+///
+/// # How it fits
+///
+/// [`is_even`] gives only the parity of this count, and is cheaper. [`crate::permutation::rank`] numbers the same permutation by dictionary order.
+/// See [inversion](https://en.wikipedia.org/wiki/Inversion_(discrete_mathematics)). The code compares every pair.
 ///
 /// # Examples
 /// ```
@@ -131,11 +152,18 @@ pub fn inversions(p: &[usize]) -> Result<u64, Error> {
     Ok(count)
 }
 
+/// Tells whether a permutation is even or odd. Use it when a rule depends on the sign of a permutation.
+///
 /// Returns whether the number of inversions is even. The empty input is even.
 /// Computes parity from the number of cycles, without a bounded inversion count.
 ///
 /// # Errors
 /// [`Error::InvalidInput`] names `p` if it is not a permutation of `0..p.len()`.
+///
+/// # How it fits
+///
+/// It agrees with the parity of [`inversions`]. [`cycle_type`] gives the cycles that this function counts.
+/// See [parity of a permutation](https://en.wikipedia.org/wiki/Parity_of_a_permutation): the parity is the length minus the number of cycles, taken mod 2.
 ///
 /// # Examples
 /// ```
@@ -147,6 +175,8 @@ pub fn is_even(p: &[usize]) -> Result<bool, Error> {
     Ok((p.len() - lengths(p).count()) % 2 == 0)
 }
 
+/// Lists the lengths of the cycles of a permutation, longest first. Use it to see the shape of a permutation.
+///
 /// Writes the cycle lengths of `p`, largest first, and returns their count.
 /// Fixed points have length one. The empty input has no cycles.
 /// Only the first returned-count items of `out` change.
@@ -155,6 +185,11 @@ pub fn is_even(p: &[usize]) -> Result<bool, Error> {
 /// [`Error::InvalidInput`] names `p` if it is not a permutation of `0..p.len()`.
 /// [`Error::Length`] names `out` if it has fewer items than the number of cycles.
 /// On error, `out` is unchanged.
+///
+/// # How it fits
+///
+/// [`order`] takes the least common multiple of these lengths. [`is_even`] uses their count.
+/// See [cyclic permutation](https://en.wikipedia.org/wiki/Cyclic_permutation) and [cycle type](https://en.wikipedia.org/wiki/Permutation#Cycle_type).
 ///
 /// # Examples
 /// ```
@@ -176,6 +211,8 @@ pub fn cycle_type(p: &[usize], out: &mut [usize]) -> Result<usize, Error> {
     Ok(count)
 }
 
+/// Finds how many times you must repeat a permutation to get back the identity. Use it to find the period of a shuffle.
+///
 /// Returns the least common multiple of the cycle lengths of `p`.
 /// This is the least positive power whose product is the identity.
 /// The empty input has order one. Multiplication is checked for overflow.
@@ -183,6 +220,11 @@ pub fn cycle_type(p: &[usize], out: &mut [usize]) -> Result<usize, Error> {
 /// # Errors
 /// [`Error::InvalidInput`] names `p` if it is not a permutation of `0..p.len()`.
 /// [`Error::Overflow`] if the order does not fit in `u128`.
+///
+/// # How it fits
+///
+/// [`cycle_type`] shows the cycle lengths that this function combines. [`compose`] repeats a permutation by hand.
+/// See [order of a group element](https://en.wikipedia.org/wiki/Order_(group_theory)) and [least common multiple](https://en.wikipedia.org/wiki/Least_common_multiple).
 ///
 /// # Examples
 /// ```

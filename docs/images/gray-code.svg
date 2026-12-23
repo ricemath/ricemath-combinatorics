@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 330" width="520" height="330" font-family="sans-serif" font-size="14" fill="currentColor">
+<title>Binary numbers 0 to 7 next to their Gray codes</title>
+<desc>A table of the numbers 0 to 7. Each row shows the number in three bits and its Gray code in three bits. The bit that differs from the row above is drawn in orange. Each Gray code differs from its neighbour in one bit. Values come from gray_encode, which computes value xor (value shifted right by one).</desc>
+<text x="20" y="26" font-weight="bold">number</text>
+<text x="130" y="26" font-weight="bold">binary</text>
+<text x="250" y="26" font-weight="bold">gray_encode</text>
+<text x="400" y="26" font-weight="bold">bit that changed</text>
+<line x1="10" y1="34" x2="510" y2="34" stroke="#888" stroke-width="1.5"/>
+<g font-family="monospace" font-size="16">
+<text x="40" y="60">0</text><text x="130" y="60">000</text><text x="270" y="60">000</text><text x="440" y="60">-</text>
+<text x="40" y="94">1</text><text x="130" y="94">001</text><text x="270" y="94">00<tspan fill="#e07b00" font-weight="bold">1</tspan></text><text x="440" y="94">last</text>
+<text x="40" y="128">2</text><text x="130" y="128">010</text><text x="270" y="128">0<tspan fill="#e07b00" font-weight="bold">1</tspan>1</text><text x="440" y="128">middle</text>
+<text x="40" y="162">3</text><text x="130" y="162">011</text><text x="270" y="162">01<tspan fill="#e07b00" font-weight="bold">0</tspan></text><text x="440" y="162">last</text>
+<text x="40" y="196">4</text><text x="130" y="196">100</text><text x="270" y="196"><tspan fill="#e07b00" font-weight="bold">1</tspan>10</text><text x="440" y="196">first</text>
+<text x="40" y="230">5</text><text x="130" y="230">101</text><text x="270" y="230">11<tspan fill="#e07b00" font-weight="bold">1</tspan></text><text x="440" y="230">last</text>
+<text x="40" y="264">6</text><text x="130" y="264">110</text><text x="270" y="264">1<tspan fill="#e07b00" font-weight="bold">0</tspan>1</text><text x="440" y="264">middle</text>
+<text x="40" y="298">7</text><text x="130" y="298">111</text><text x="270" y="298">10<tspan fill="#e07b00" font-weight="bold">0</tspan></text><text x="440" y="298">last</text>
+</g>
+<text x="20" y="322" font-size="12">Each step down changes exactly one bit of the Gray code.</text>
+</svg>

@@ -71,6 +71,8 @@ fn remove_leaf(work: &mut [usize], leaf: usize, vertex: usize) {
     }
 }
 
+/// Turns a labelled tree into a short list of numbers, its Pruefer code. Use it to store or number trees.
+///
 /// Encodes a tree on `0..n` by removing its smallest leaf at each step.
 /// `edges` contains exactly `n - 1` pairs in a flat slice. Requires `n >= 2`,
 /// at least `n` work slots, and at least `n - 2` output slots.
@@ -80,6 +82,10 @@ fn remove_leaf(work: &mut [usize], leaf: usize, vertex: usize) {
 /// Returns `InvalidInput` for invalid `n`, endpoints, cycles, or repeated edges.
 /// Returns `Length` for a wrong edge count or a short `work` or `out` buffer.
 /// Each error names its argument. Errors leave `out` unchanged.
+///
+/// # How it fits
+///
+/// [`prufer_decode`] is the inverse. See [Pruefer sequence](https://en.wikipedia.org/wiki/Pr%C3%BCfer_sequence).
 ///
 /// # Examples
 /// ```
@@ -146,6 +152,8 @@ pub fn prufer_encode(
     Ok(())
 }
 
+/// Turns a Pruefer code back into the edges of the labelled tree that it describes.
+///
 /// Decodes a Pruefer code to flat edge pairs on `0..code.len() + 2`.
 /// Removes the smallest available leaf at each step. The empty code gives `[0, 1]`.
 /// Requires `code.len() + 2` work slots and `2 * (code.len() + 1)` output slots.
@@ -155,6 +163,10 @@ pub fn prufer_encode(
 /// Returns `InvalidInput` for a code entry outside the vertex range, or a code
 /// length whose buffer sizes cannot fit usize. Returns `Length` for short
 /// `work` or `out`. Each error names its argument. Errors leave `out` unchanged.
+///
+/// # How it fits
+///
+/// [`prufer_encode`] is the inverse. See [Pruefer sequence](https://en.wikipedia.org/wiki/Pr%C3%BCfer_sequence).
 ///
 /// # Examples
 /// ```
