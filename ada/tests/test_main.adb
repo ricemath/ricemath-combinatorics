@@ -17,6 +17,9 @@ with Ricemath_Combinatorics.Combination;
 with Ricemath_Combinatorics.Generic_Core;
 with Ricemath_Combinatorics.Gray;
 with Ricemath_Combinatorics.Necklace;
+with Ricemath_Combinatorics.Partition;
+with Ricemath_Combinatorics.Permutation;
+with Ricemath_Combinatorics.Tree;
 
 procedure Test_Main is
    use Ricemath_Combinatorics;
@@ -690,6 +693,473 @@ procedure Test_Main is
       Assert (Least_Rotation (Empty) = 0, "empty");
    end Necklace_Rules_Port;
 
+   --  Helpers and ports for the partition, permutation and tree modules.
+   --  These functions use no float: the f64 and the f32 runs give the same
+   --  exact integers.
+   type U128_List is array (Positive range <>) of U128;
+
+   function Failed
+     (R    : Ricemath_Combinatorics.Partition.Step_Result;
+      Kind : Error_Kind;
+      Name : String) return Boolean
+   is (not R.Ok and then Err_Is (R.Failure, Kind, Name));
+
+   function All_Are (A : Index_Array; V : Natural) return Boolean
+   is ((for all X of A => X = V));
+
+   --  True when A is before B in lexicographic order (a prefix is before).
+   function Lex_Less (A, B : Index_Array) return Boolean is
+   begin
+      for I in 0 .. Natural'Min (A'Length, B'Length) - 1 loop
+         if A (A'First + I) /= B (B'First + I) then
+            return A (A'First + I) < B (B'First + I);
+         end if;
+      end loop;
+      return A'Length < B'Length;
+   end Lex_Less;
+
+   --  Rust: set_partitions_replay_every_fixture and
+   --  integer_partitions_replay_every_fixture.
+   procedure Replay_Partition (T : Fixture_Reader.Table) is
+      use Ricemath_Combinatorics.Partition;
+      Sets : Natural := 0;
+      Ints : Natural := 0;
+   begin
+      for R in 1 .. T.Rows loop
+         if Is_Row (T, R, "set_partition_rank") then
+            Sets := Sets + 1;
+            declare
+               G    : constant Index_Array := Items_Of (Arg (T, R, 1));
+               Want : constant U128 := U128'Value (Value_Of (T, R));
+               Buf  : Index_Array (0 .. G'Length - 1) :=
+                 [others => Natural'Last];
+            begin
+               Assert (Set_Partition_Rank (G).Value = Want, "set rank");
+               Assert (Set_Partition_Unrank (Want, Buf).Ok, "set unrank");
+               Assert (Buf = G, "set unrank value");
+            end;
+         elsif Is_Row (T, R, "integer_partitions") then
+            Ints := Ints + 1;
+            declare
+               N     : constant Natural := Natural'Value (Arg (T, R, 1));
+               Want  : constant Fixture_Reader.String_Vectors.Vector :=
+                 Fixture_Reader.Split (Value_Of (T, R), '|');
+               Parts : Index_Array (0 .. N - 1) := [others => 0];
+               Len   : Natural := 1;
+            begin
+               Parts (0) := N;
+               for I in 1 .. Natural (Want.Length) loop
+                  Assert (Image (Parts (0 .. Len - 1)) = Want (I), "parts");
+                  declare
+                     Step : constant Step_Result :=
+                       Next_Integer_Partition (Parts, Len);
+                  begin
+                     Assert (Step.Ok, "step ok");
+                     Assert
+                       (Step.Has_Next = (I < Natural (Want.Length)), "last");
+                     Len := Step.Length;
+                  end;
+               end loop;
+            end;
+         end if;
+      end loop;
+      Assert (Sets = 278 and then Ints = 9, "partition rows replayed");
+   end Replay_Partition;
+
+   --  Rust: next_visits_ranks_and_unrank_recovers_each_string and
+   --  ranks_at_the_length_limit.
+   procedure Partition_Order_Port is
+      use Ricemath_Combinatorics.Partition;
+   begin
+      for N in 0 .. 8 loop
+         declare
+            Growth : Index_Array (0 .. N - 1) := [others => 0];
+            Buf    : Index_Array (0 .. N - 1);
+            Place  : U128 := 0;
+            More   : Boolean;
+         begin
+            loop
+               Assert (Set_Partition_Rank (Growth).Value = Place, "rank");
+               Buf := [others => Natural'Last];
+               Assert (Set_Partition_Unrank (Place, Buf).Ok, "unrank");
+               Assert (Buf = Growth, "unrank value");
+               Place := Place + 1;
+               Next_Set_Partition (Growth, More);
+               exit when not More;
+            end loop;
+            Assert (All_Are (Growth, 0), "wraps to zeros");
+            Assert
+              (Failed
+                 (Set_Partition_Unrank (Place, Growth), Invalid_Input, "rank"),
+               "rank limit");
+         end;
+      end loop;
+      for N in 9 .. 25 loop
+         declare
+            Last  : constant Index_Array := [for I in 0 .. N - 1 => I];
+            Final : constant U128 := Set_Partition_Rank (Last).Value;
+            Picks : constant U128_List :=
+              [0, 1, Final / 2, Final - 1, Final];
+            Buf   : Index_Array (0 .. N - 1);
+            More  : Boolean;
+         begin
+            for Place of Picks loop
+               Buf := [others => Natural'Last];
+               Assert (Set_Partition_Unrank (Place, Buf).Ok, "limit unrank");
+               Assert (Set_Partition_Rank (Buf).Value = Place, "limit rank");
+               if Place < Final then
+                  Next_Set_Partition (Buf, More);
+                  Assert (More, "limit next");
+                  Assert
+                    (Set_Partition_Rank (Buf).Value = Place + 1, "next rank");
+               end if;
+            end loop;
+            Buf := [others => Natural'Last];
+            Assert
+              (Failed
+                 (Set_Partition_Unrank (Final + 1, Buf), Invalid_Input,
+                  "rank"),
+               "limit rank error");
+            Assert (All_Are (Buf, Natural'Last), "limit unchanged");
+         end;
+      end loop;
+   end Partition_Order_Port;
+
+   --  Rust: integer_successors_preserve_sum_and_descend.
+   procedure Integer_Successor_Port is
+      use Ricemath_Combinatorics.Partition;
+      Sizes : constant Index_Array := [0, 10, 11, 12, 16];
+   begin
+      for N of Sizes loop
+         declare
+            Parts : Index_Array (0 .. N - 1) := [others => 0];
+            Len   : Natural := (if N /= 0 then 1 else 0);
+         begin
+            if N /= 0 then
+               Parts (0) := N;
+            end if;
+            loop
+               declare
+                  Before : constant Index_Array := Parts (0 .. Len - 1);
+                  Step   : constant Step_Result :=
+                    Next_Integer_Partition (Parts, Len);
+                  Sum    : Natural := 0;
+               begin
+                  Assert (Step.Ok, "successor ok");
+                  if not Step.Has_Next then
+                     Assert (All_Are (Parts (0 .. Len - 1), 1), "all ones");
+                     exit;
+                  end if;
+                  Len := Step.Length;
+                  for I in 0 .. Len - 1 loop
+                     Sum := Sum + Parts (I);
+                     Assert (Parts (I) > 0, "positive");
+                     Assert
+                       (I = 0 or else Parts (I - 1) >= Parts (I), "descend");
+                  end loop;
+                  Assert (Sum = N, "sum");
+                  Assert (Lex_Less (Parts (0 .. Len - 1), Before), "order");
+               end;
+            end loop;
+         end;
+      end loop;
+   end Integer_Successor_Port;
+
+   --  Rust: bad_growth_and_ranks_name_the_argument and
+   --  integer_input_rules_and_short_buffers_leave_inputs_unchanged.
+   procedure Partition_Rules_Port is
+      use Ricemath_Combinatorics.Partition;
+
+      procedure Bad_Growth (G : Index_Array) is
+         Copy : Index_Array := G;
+         More : Boolean;
+      begin
+         Assert
+           (Failed (Set_Partition_Rank (G), Invalid_Input, "growth"),
+            "bad growth");
+         Next_Set_Partition (Copy, More);
+         Assert (not More and then Copy = G, "bad growth next");
+      end Bad_Growth;
+
+      procedure Bad_Parts (P : Index_Array) is
+         Copy : Index_Array := P;
+      begin
+         Assert
+           (Failed
+              (Next_Integer_Partition (Copy, Copy'Length), Invalid_Input,
+               "parts"),
+            "bad parts");
+         Assert (Copy = P, "bad parts unchanged");
+      end Bad_Parts;
+
+      Out26 : Index_Array (0 .. 25) := [others => 7];
+      Empty : Index_Array (1 .. 0);
+      One   : Index_Array (0 .. 0) := [3];
+      Two   : Index_Array (0 .. 1) := [Natural'Last, 9];
+      Ones  : Index_Array (0 .. 2) := [1, 1, 9];
+      Step  : Step_Result;
+   begin
+      Bad_Growth ([1]);
+      Bad_Growth ([0, 2]);
+      Bad_Growth ([0, 1, 3]);
+      Bad_Growth ([0, Natural'Last]);
+      Bad_Growth ([for I in 0 .. 25 => 0]);
+      Assert
+        (Failed (Set_Partition_Unrank (0, Out26), Invalid_Input, "out"),
+         "out too long");
+      Assert (All_Are (Out26, 7), "out unchanged");
+      Assert
+        (Failed (Set_Partition_Unrank (1, Empty), Invalid_Input, "rank"),
+         "rank 1 empty");
+      Assert
+        (Failed
+           (Set_Partition_Unrank (U128'Last, Empty), Invalid_Input, "rank"),
+         "rank max empty");
+      Bad_Parts ([0]);
+      Bad_Parts ([1, 2]);
+      Bad_Parts ([2, 0]);
+      Bad_Parts ([Natural'Last, 0]);
+      Assert
+        (Failed (Next_Integer_Partition (One, 2), Length, "parts"), "len 2");
+      Assert
+        (Failed (Next_Integer_Partition (One, Natural'Last), Length, "parts"),
+         "len max");
+      Step := Next_Integer_Partition (One, 1);
+      Assert
+        (Failed (Step, Length, "parts")
+         and then Step.Failure.Expected = 2
+         and then Step.Failure.Found = 1,
+         "needs two slots");
+      Assert (One = [3], "short buffer unchanged");
+      Step := Next_Integer_Partition (Two, 1);
+      Assert
+        (Step.Ok and then Step.Has_Next and then Step.Length = 2, "max part");
+      Assert (Two = [Natural'Last - 1, 1], "max part value");
+      Step := Next_Integer_Partition (Ones, 2);
+      Assert (Step.Ok and then not Step.Has_Next, "all ones");
+      Assert (Ones = [1, 1, 9], "all ones unchanged");
+   end Partition_Rules_Port;
+
+   --  Rust: rank_and_unrank_replay_the_fixtures and
+   --  next_visits_each_arrangement_one_time.
+   procedure Replay_Permutation (T : Fixture_Reader.Table) is
+      use Ricemath_Combinatorics.Permutation;
+      Ranks : Natural := 0;
+      Nexts : Natural := 0;
+   begin
+      for R in 1 .. T.Rows loop
+         if Is_Row (T, R, "permutation_rank") then
+            Ranks := Ranks + 1;
+            declare
+               P    : constant Index_Array := Items_Of (Arg (T, R, 1));
+               Want : constant U128 := U128'Value (Value_Of (T, R));
+               Buf  : Index_Array (0 .. P'Length - 1) := [others => 0];
+            begin
+               Assert (Rank (P).Value = Want, "rank");
+               Assert (Unrank (Want, Buf).Ok, "unrank");
+               Assert (Buf = P, "unrank value");
+            end;
+         elsif Is_Row (T, R, "next_permutation") then
+            Nexts := Nexts + 1;
+            declare
+               Items : Index_Array := Items_Of (Arg (T, R, 1));
+               First : constant Index_Array := Items;
+               Want  : constant Fixture_Reader.String_Vectors.Vector :=
+                 Fixture_Reader.Split (Value_Of (T, R), '|');
+               More  : Boolean;
+            begin
+               for I in 1 .. Natural (Want.Length) loop
+                  Assert (Image (Items) = Want (I), "arrangement");
+                  Next_Permutation (Items, More);
+                  Assert (More = (I < Natural (Want.Length)), "more");
+               end loop;
+               Assert (Items = First, "wraps to sorted");
+            end;
+         end if;
+      end loop;
+      Assert (Ranks = 158 and then Nexts = 3, "permutation rows replayed");
+   end Replay_Permutation;
+
+   --  Rust: input_rules.
+   procedure Permutation_Rules_Port is
+      use Ricemath_Combinatorics.Permutation;
+      Long  : constant Index_Array := [for I in 0 .. 34 => I];
+      Max   : constant Index_Array := [for I in 0 .. 33 => I];
+      Out3  : Index_Array (0 .. 2) := [9, 9, 9];
+      Out35 : Index_Array (0 .. 34) := [others => 9];
+      Out34 : Index_Array (0 .. 33);
+   begin
+      Assert (Failed (Rank ([0, 0]), Invalid_Input, "permutation"), "twice");
+      Assert (Failed (Rank ([1, 2]), Invalid_Input, "permutation"), "range");
+      Assert (Failed (Rank (Long), Invalid_Input, "permutation"), "35");
+      Assert (Failed (Unrank (6, Out3), Invalid_Input, "rank"), "rank 6");
+      Assert (Out3 = [9, 9, 9], "out unchanged");
+      Assert (Failed (Unrank (0, Out35), Invalid_Input, "out"), "out 35");
+      Assert (All_Are (Out35, 9), "out 35 unchanged");
+      Assert (Unrank (Rank (Max).Value, Out34).Ok, "34 round trip");
+      Assert (Out34 = Max, "34 value");
+   end Permutation_Rules_Port;
+
+   --  True when A and B hold the same edges, in any order and direction.
+   function Same_Edges (A, B : Index_Array) return Boolean is
+      Found : Boolean;
+   begin
+      if A'Length /= B'Length then
+         return False;
+      end if;
+      for P in 0 .. A'Length / 2 - 1 loop
+         Found := False;
+         for Q in 0 .. B'Length / 2 - 1 loop
+            declare
+               X : constant Natural := A (A'First + 2 * P);
+               Y : constant Natural := A (A'First + 2 * P + 1);
+               U : constant Natural := B (B'First + 2 * Q);
+               V : constant Natural := B (B'First + 2 * Q + 1);
+            begin
+               Found :=
+                 Found or else (X = U and Y = V) or else (X = V and Y = U);
+            end;
+         end loop;
+         if not Found then
+            return False;
+         end if;
+      end loop;
+      return True;
+   end Same_Edges;
+
+   --  Rust: replay_every_fixture.
+   procedure Replay_Tree (T : Fixture_Reader.Table) is
+      use Ricemath_Combinatorics.Tree;
+      Seen : Natural := 0;
+   begin
+      for R in 1 .. T.Rows loop
+         if Is_Row (T, R, "prufer_encode") then
+            Seen := Seen + 1;
+            declare
+               N       : constant Natural := Natural'Value (Arg (T, R, 1));
+               Edges   : constant Index_Array := Items_Of (Arg (T, R, 2));
+               Code    : constant Index_Array := Items_Of (Value_Of (T, R));
+               Work    : Index_Array (0 .. N - 1) := [others => 0];
+               Buf     : Index_Array (0 .. N - 3) := [others => Natural'Last];
+               Decoded : Index_Array (0 .. 2 * (N - 1) - 1);
+            begin
+               Assert (Prufer_Encode (N, Edges, Work, Buf).Ok, "encode");
+               Assert (Buf = Code, "code");
+               Assert (Prufer_Decode (Code, Work, Decoded).Ok, "decode");
+               Assert (Same_Edges (Decoded, Edges), "edge set");
+            end;
+         end if;
+      end loop;
+      Assert (Seen = 144, "tree rows replayed");
+   end Replay_Tree;
+
+   --  Rust: codes_and_edge_sets_round_trip_beyond_fixtures.
+   procedure Tree_Round_Trip_Port is
+      use Ricemath_Combinatorics.Tree;
+      Sizes : constant Index_Array := [2, 6, 7, 12, 33];
+   begin
+      for N of Sizes loop
+         for Seed in 0 .. 49 loop
+            declare
+               Code    : constant Index_Array :=
+                 [for I in 0 .. N - 3 => (Seed + I * I + I * Seed) mod N];
+               Work    : Index_Array (0 .. N) := [others => 0];
+               Edges   : Index_Array (0 .. 2 * (N - 1) + 1) :=
+                 [others => Natural'Last];
+               Last    : constant Natural := 2 * (N - 1) - 1;
+               Encoded : Index_Array (0 .. N - 1) := [others => Natural'Last];
+            begin
+               Assert (Prufer_Decode (Code, Work, Edges).Ok, "decode");
+               Assert
+                 (Edges (Last + 1) = Natural'Last
+                  and then Edges (Last + 2) = Natural'Last,
+                  "decode tail");
+               declare
+                  Original : constant Index_Array := Edges (0 .. Last);
+                  Reversed : constant Index_Array :=
+                    [for I in 0 .. Last => Original (Last - I)];
+                  Again    : Index_Array (0 .. Last);
+               begin
+                  Assert
+                    (Prufer_Encode (N, Reversed, Work, Encoded).Ok,
+                     "encode");
+                  Assert (Encoded (0 .. N - 3) = Code, "code round trip");
+                  Assert
+                    (All_Are (Encoded (N - 2 .. N - 1), Natural'Last),
+                     "encode tail");
+                  Assert
+                    (Prufer_Decode (Encoded (0 .. N - 3), Work, Again).Ok,
+                     "decode again");
+                  Assert (Same_Edges (Again, Original), "edges round trip");
+               end;
+            end;
+         end loop;
+      end loop;
+   end Tree_Round_Trip_Port;
+
+   --  Rust: invalid_trees_codes_and_buffers_name_the_argument and
+   --  short_buffers_name_the_argument_and_preserve_output.
+   procedure Tree_Rules_Port is
+      use Ricemath_Combinatorics.Tree;
+      Work  : Index_Array (0 .. 4) := [others => 0];
+      Buf   : Index_Array (0 .. 7) := [others => 99];
+      None  : Index_Array (1 .. 0);
+      Codes : constant Index_Array := [3, Natural'Last];
+
+      procedure Bad_Edges (E : Index_Array) is
+      begin
+         Assert
+           (Failed (Prufer_Encode (5, E, Work, Buf), Invalid_Input, "edges"),
+            "bad edges");
+         Assert (All_Are (Buf, 99), "bad edges unchanged");
+      end Bad_Edges;
+   begin
+      Bad_Edges ([0, 1, 1, 2, 2, 0, 3, 4]);
+      Bad_Edges ([0, 1, 1, 0, 2, 3, 3, 4]);
+      Bad_Edges ([0, 0, 0, 1, 1, 2, 2, 3]);
+      Bad_Edges ([0, 1, 1, 2, 2, 3, 3, 5]);
+      Bad_Edges ([0, 1, 1, 2, 2, 3, 3, Natural'Last]);
+      for N in 0 .. 1 loop
+         Assert
+           (Failed (Prufer_Encode (N, None, Work, Buf), Invalid_Input, "n"),
+            "n too small");
+      end loop;
+      Assert
+        (Failed (Prufer_Encode (3, [0, 1, 1], Work, Buf), Length, "edges"),
+         "edge count");
+      for Code of Codes loop
+         Assert
+           (Failed (Prufer_Decode ([Code], Work, Buf), Invalid_Input, "code"),
+            "bad code");
+         Assert (All_Are (Buf, 99), "bad code unchanged");
+      end loop;
+      for Len in 0 .. 2 loop
+         Assert
+           (Failed
+              (Prufer_Decode ([0], Work (0 .. Len - 1), Buf), Length, "work"),
+            "decode short work");
+         Assert
+           (Failed
+              (Prufer_Encode (3, [0, 1, 0, 2], Work (0 .. Len - 1), Buf),
+               Length,
+               "work"),
+            "encode short work");
+      end loop;
+      for Len in 0 .. 3 loop
+         Assert
+           (Failed
+              (Prufer_Decode ([0], Work, Buf (0 .. Len - 1)), Length, "out"),
+            "decode short out");
+      end loop;
+      Assert
+        (Failed
+           (Prufer_Encode (3, [0, 1, 0, 2], Work, Buf (0 .. -1)), Length,
+            "out"),
+         "encode short out");
+      Assert (All_Are (Buf, 99), "short buffers unchanged");
+      Assert (not Prufer_Encode (Natural'Last, None, Work, Buf).Ok, "huge n");
+   end Tree_Rules_Port;
+
    type Case_Kind is
      (Version_Case,
       Error_Case,
@@ -700,7 +1170,10 @@ procedure Test_Main is
       Arithmetic_Case,
       Combination_Case,
       Gray_Case,
-      Necklace_Case);
+      Necklace_Case,
+      Partition_Case,
+      Permutation_Case,
+      Tree_Case);
 
    type Test_Case (Kind : Case_Kind) is
      new AUnit.Simple_Test_Cases.Test_Case with null record;
@@ -823,6 +1296,21 @@ procedure Test_Main is
             Replay_Necklace (Fixture_Reader.Read (Fixture_Path));
             Exhaustive_Port;
             Necklace_Rules_Port;
+
+         when Partition_Case =>
+            Replay_Partition (Fixture_Reader.Read (Fixture_Path));
+            Partition_Order_Port;
+            Integer_Successor_Port;
+            Partition_Rules_Port;
+
+         when Permutation_Case =>
+            Replay_Permutation (Fixture_Reader.Read (Fixture_Path));
+            Permutation_Rules_Port;
+
+         when Tree_Case =>
+            Replay_Tree (Fixture_Reader.Read (Fixture_Path));
+            Tree_Round_Trip_Port;
+            Tree_Rules_Port;
       end case;
    end Run_Test;
 
@@ -837,6 +1325,9 @@ procedure Test_Main is
    Combo_Test    : aliased Test_Case (Combination_Case);
    Gray_Test     : aliased Test_Case (Gray_Case);
    Neck_Test     : aliased Test_Case (Necklace_Case);
+   Part_Test     : aliased Test_Case (Partition_Case);
+   Perm_Test     : aliased Test_Case (Permutation_Case);
+   Tree_Test     : aliased Test_Case (Tree_Case);
 
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
       Result : constant AUnit.Test_Suites.Access_Test_Suite :=
@@ -853,6 +1344,9 @@ procedure Test_Main is
       Result.Add_Test (Combo_Test'Unchecked_Access);
       Result.Add_Test (Gray_Test'Unchecked_Access);
       Result.Add_Test (Neck_Test'Unchecked_Access);
+      Result.Add_Test (Part_Test'Unchecked_Access);
+      Result.Add_Test (Perm_Test'Unchecked_Access);
+      Result.Add_Test (Tree_Test'Unchecked_Access);
       return Result;
    end Suite;
 
