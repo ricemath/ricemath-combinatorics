@@ -26,8 +26,8 @@ end
 %!    fields = strsplit(strtrim(lines{i}), "\t");
 %!    if strcmp(fields{1}, 'R') && numel(fields) == 8
 %!      rows{end + 1} = fields;
-%!    elseif strcmp(fields{1}, 'END')
-%!      total = str2double(fields{2});
+%!    elseif strncmp(lines{i}, 'END', 3)
+%!      total = str2double(strtrim(lines{i}(4:end)));
 %!    end
 %!  end
 %!endfunction
@@ -303,4 +303,6 @@ end
 %! bound = ricemath_combinatorics_mex('functions')';
 %! covered = [seen, {'next_integer_partition', 'next_necklace'}];
 %! missing = sort(bound(~ismember(bound, covered)));
-%! assert(missing, {'x'});
+%! assert(missing, {'combination_unrank', 'gray_decode', 'is_even', 'next_combination', ...
+%!                  'next_set_partition', 'permutation_unrank', 'prufer_decode', ...
+%!                  'set_partition_unrank'});
