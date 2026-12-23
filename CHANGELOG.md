@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Add `r/`: the R package `ricemathcombinatorics` over the C library, with `.Call` wrappers
+  and testthat tests that replay the fixtures. The gate builds and tests it.
+
 - Add `python/`: the typed `pyrmathcombinatorics` package over the C library.
   Bundle the library in a wheel. Replay fixtures, examples, errors and four threads offline.
   Declare public exports. Share Gray code calls and partition iterator logic.
