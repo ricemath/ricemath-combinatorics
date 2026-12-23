@@ -117,7 +117,7 @@ sub _result_cells {
 }
 
 sub _result_value {
-    my ( $rkind, $cell, $out, $flag ) = @_;
+    my ( $rkind, $cell, $flag, $out ) = @_;
     if ( $rkind eq 'optlen' ) {
         return ${$flag} ? ${$cell} : undef;
     }
