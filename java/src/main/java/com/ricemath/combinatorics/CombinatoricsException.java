@@ -12,8 +12,11 @@ public final class CombinatoricsException extends RuntimeException {
         /** A required pointer is null. */ NULL_POINTER,
         /** The native library reports an internal failure. */ INTERNAL
     }
+    /** The C error kind. */
     private final Kind kind;
+    /** The C argument or function. */
     private final String name;
+    /** The C error rule. */
     private final String reason;
 
     CombinatoricsException(Kind kind, String name, String reason) {
