@@ -31,7 +31,7 @@ end
 %! marker = find(strcmp(lines, '<!-- expected output of matlab/examples/example.m -->'));
 %! assert(numel(marker) == 1, 'the marker line must be in docs/matlab.md one time');
 %! expected = doc_block(lines, marker, 'text');
-%! actual = strtrim(evalc('run(fullfile(root, ''matlab'', ''examples'', ''example.m''))'));
+%! actual = strtrim(evalc('source(fullfile(root, ''matlab'', ''examples'', ''example.m''))'));
 %! want = strsplit(expected, "\n", 'CollapseDelimiters', false);
 %! got = strsplit(actual, "\n", 'CollapseDelimiters', false);
 %! for i = 1:max(numel(want), numel(got))

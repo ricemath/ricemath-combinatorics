@@ -7,6 +7,8 @@ end
 %!test
 %! root = fullfile(fileparts(which('run_tests')), '..', '..');
 %! [~, before] = system(['git -C "' root '" status --porcelain']);
+%! addpath(fullfile(root, 'matlab', 'pkg'));
+%! keep_path = onCleanup(@() rmpath(fullfile(root, 'matlab', 'pkg')));
 %! work = tempname();
 %! mkdir(work);
 %! old_confirm = confirm_recursive_rmdir(false, 'local');
