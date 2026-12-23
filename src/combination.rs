@@ -28,12 +28,19 @@ const fn overflow() -> Error {
     }
 }
 
+/// Gives the position of a subset in the dictionary order of all subsets of the same size. Use it to turn a subset of `0..n` into one number.
+///
 /// The place of the subset `items` of `0..n` in the lexicographic order of all subsets with
 /// the same number of items, counted from 0.
 ///
 /// # Errors
 /// [`Error::InvalidInput`] (argument `items`) when the items do not rise strictly or one is not
 /// less than `n`. [`Error::Overflow`] when a binomial number does not fit in `u128`.
+///
+/// # How it fits
+///
+/// [`combination_unrank`] is the inverse. [`next_combination`] steps to the next subset.
+/// The method is the [combinatorial number system](https://en.wikipedia.org/wiki/Combinatorial_number_system), which sums [binomial coefficients](https://en.wikipedia.org/wiki/Binomial_coefficient).
 ///
 /// # Examples
 /// ```
@@ -56,12 +63,19 @@ pub fn combination_rank(n: usize, items: &[usize]) -> Result<u128, Error> {
     Ok(total - 1 - after)
 }
 
+/// Builds the subset of `0..n` that sits at a given position in dictionary order. The size of the subset is the length of `out`.
+///
 /// Writes the subset of `0..n` with `out.len()` items and the lexicographic rank `rank`.
 ///
 /// # Errors
 /// [`Error::InvalidInput`] (argument `out`) when `out` is longer than `n`; (argument `rank`)
 /// when `rank` is not less than `C(n, k)`. [`Error::Overflow`] when `C(n, k)` does not fit in
 /// `u128`. `out` is then unchanged.
+///
+/// # How it fits
+///
+/// [`combination_rank`] is the inverse. [`next_combination`] visits all subsets in the same order.
+/// The method is the [combinatorial number system](https://en.wikipedia.org/wiki/Combinatorial_number_system).
 ///
 /// # Examples
 /// ```
@@ -103,9 +117,15 @@ pub fn combination_unrank(n: usize, rank: u128, out: &mut [usize]) -> Result<(),
     Ok(())
 }
 
+/// Changes a subset into the next subset of the same size in dictionary order. Use it in a loop to visit every subset once.
+///
 /// Changes `items` to the next subset of `0..n` in lexicographic order. Returns `false` when
 /// there is no next subset: `items` then holds the first subset `0, 1, ...`. Returns `false`
 /// and changes nothing when `items` is not a valid subset of `0..n`.
+///
+/// # How it fits
+///
+/// [`combination_rank`] and [`combination_unrank`] number the same sequence. See [combination](https://en.wikipedia.org/wiki/Combination).
 ///
 /// # Examples
 /// ```

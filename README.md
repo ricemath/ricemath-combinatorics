@@ -1,6 +1,19 @@
 # ricemath-combinatorics
 
-Combinatorial objects for Rust: rank, unrank and next for permutations, subsets and set partitions, Gray codes, integer partitions, necklaces and Pruefer codes. no_std, no allocation, exact integers.
+This library numbers, lists and counts small collections of objects, such as orderings, subsets, ways to split a set, rings of beads and trees. It uses exact whole numbers and never allocates memory, so it also runs in tiny programs (`no_std`).
+
+**What you can do with it:**
+
+- Turn an ordering of `0..n` into one number, and back: `rank` and `unrank`.
+- Visit every ordering, one after the other: `next_permutation`.
+- Combine, undo and describe orderings: `compose`, `inverse`, `cycle_type`, `order`.
+- Count how far an ordering is from sorted, or tell if it is even or odd: `inversions`, `is_even`.
+- Number and list the subsets of a given size: `combination_rank`, `combination_unrank`, `next_combination`.
+- Count and list the ways to split a set into groups, or to write a number as a sum: `set_partition_rank`, `next_set_partition`, `next_integer_partition`.
+- Count and list rings of coloured beads: `necklace_count`, `bracelet_count`, `next_necklace`.
+- Convert between numbers and Gray codes, or between trees and short codes: `gray_encode`, `gray_decode`, `prufer_encode`, `prufer_decode`.
+
+See [the function guide](docs/pages/functions.md) for each function, with plain words, inputs, results, errors and drawings.
 
 ## Status
 

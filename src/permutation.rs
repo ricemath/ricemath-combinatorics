@@ -7,12 +7,19 @@ pub const MAX_LEN: usize = 34;
 
 const RULE: &str = "must hold each of 0..n one time, with n at most 34";
 
+/// Gives the position of a permutation in the dictionary order of all permutations. Use it to turn an arrangement of `0..n` into one number.
+///
 /// The place of `permutation` in the lexicographic order of all permutations of `0..n`,
 /// counted from 0.
 ///
 /// # Errors
 /// [`Error::InvalidInput`] when the slice is not a permutation of `0..n` or `n` is above
 /// [`MAX_LEN`].
+///
+/// # How it fits
+///
+/// [`unrank`] is the inverse: it turns the number back into the permutation. [`next_permutation`] steps to the next arrangement without numbers.
+/// The method is a mixed-radix count, as in the [Lehmer code](https://en.wikipedia.org/wiki/Lehmer_code) and the [factorial number system](https://en.wikipedia.org/wiki/Factorial_number_system).
 ///
 /// # Examples
 /// ```
@@ -41,11 +48,18 @@ pub fn rank(permutation: &[usize]) -> Result<u128, Error> {
     Ok(result)
 }
 
+/// Builds the permutation of `0..n` that sits at a given position in dictionary order. Use it to pick or to number permutations.
+///
 /// Writes the permutation of `0..out.len()` with the lexicographic rank `rank`.
 ///
 /// # Errors
 /// [`Error::InvalidInput`] when `out` is longer than [`MAX_LEN`] or `rank` is not less than
 /// the number of permutations. `out` is then unchanged.
+///
+/// # How it fits
+///
+/// [`rank`] is the inverse. Use [`next_permutation`] to walk through all permutations in order.
+/// The method divides by factorials, as in the [factorial number system](https://en.wikipedia.org/wiki/Factorial_number_system).
 ///
 /// # Examples
 /// ```
@@ -88,9 +102,15 @@ pub fn unrank(rank: u128, out: &mut [usize]) -> Result<(), Error> {
     Ok(())
 }
 
+/// Rearranges a slice into the next arrangement in dictionary order. Use it in a loop to visit every arrangement once.
+///
 /// Changes `items` to the next arrangement in lexicographic order. Returns `false`, and sorts
 /// `items`, when it was the last one. Equal items are permitted: each different arrangement
 /// comes one time.
+///
+/// # How it fits
+///
+/// [`rank`] and [`unrank`] number the same sequence. The method is the classic successor step described in [Permutation](https://en.wikipedia.org/wiki/Permutation#Generation_in_lexicographic_order).
 ///
 /// # Examples
 /// ```
