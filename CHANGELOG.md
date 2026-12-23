@@ -3,6 +3,8 @@
 ## Unreleased
 
 - Add the workflow `c-release.yml`: prebuilt C library archives for Linux, macOS and Windows, published on a version tag.
+- Add `fortran/`: ISO C interfaces for all 24 C functions.
+  Replay the fixtures. Check errors and the complete example with fpm.
 
 - Add `java/`: all 24 C functions through the Java 22 Foreign Function and Memory API.
   Replay exact fixtures. Check errors, four threads, strict compile and API docs.
