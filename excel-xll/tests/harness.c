@@ -197,6 +197,8 @@ static void check_udfs(HMODULE xll)
     const double pv[4] = {2.0, 0.0, 1.0, 3.0};
     const double qv[4] = {1.0, 2.0, 3.0, 0.0};
     const double bad[3] = {0.0, 0.0, 1.0};
+    const double bad4[4] = {0.0, 0.0, 1.0, 2.0};
+    const double ok2[2] = {0.0, 1.0};
     const double neg[2] = {-1.0, 0.0};
     const double frac[2] = {0.5, 0.0};
     size_t p[4];
@@ -230,7 +232,7 @@ static void check_udfs(HMODULE xll)
     check(rm_combinatorics_compose(p, 4, q, 4, want, 4, NULL) == RM_COMBINATORICS_OK, "C compose");
     r = f_compose(&xp, &xq);
     check(row_matches(r, want, 4), "compose bits");
-    xbad = make_row(cells_q, bad, 3);
+    xbad = make_row(cells_q, bad4, 4);
     check(is_error(f_compose(&xp, &xbad), xlerrNum), "compose invalid input is #NUM!");
 
     check(rm_combinatorics_inversions(p, 4, &inv, NULL) == RM_COMBINATORICS_OK, "C inversions");
@@ -250,7 +252,7 @@ static void check_udfs(HMODULE xll)
     check(is_error(f_is_even(&xbad), xlerrNum), "negative cell is #NUM!");
     xbad = make_row(cells_q, frac, 2);
     check(is_error(f_is_even(&xbad), xlerrNum), "fraction cell is #NUM!");
-    xbad = make_row(cells_q, neg, 2);
+    xbad = make_row(cells_q, ok2, 2);
     xbad.val.array.lparray[1].xltype = xltypeStr;
     check(is_error(f_is_even(&xbad), xlerrValue), "text cell is #VALUE!");
     {
