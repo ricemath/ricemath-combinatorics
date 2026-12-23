@@ -160,16 +160,8 @@ func relativeError(got, want float64) float64 {
 	return math.Abs(got-want) / math.Max(math.Abs(want), 1)
 }
 
-// replayFloat replays a function of float arguments. A value must equal the
+// collectFloat replays a function of float arguments. A value must equal the
 // fixture; the worst relative error is reported.
-func replayFloat(t *testing.T, function string, f func(args []float64) (float64, error)) report {
-	t.Helper()
-	rep := collectFloat(t, function, f)
-	finish(t, &rep)
-	return rep
-}
-
-// collectFloat is replayFloat without the final report.
 func collectFloat(t *testing.T, function string, f func(args []float64) (float64, error)) report {
 	t.Helper()
 	rep := report{Function: function}
