@@ -22,7 +22,7 @@ is
          when Invalid_Input =>
             return Image (E.Name) & ": " & Image (E.Reason);
 
-         when Length =>
+         when Length        =>
             return
               Image (E.Arg_Name)
               & ": length "
@@ -30,10 +30,10 @@ is
               & ", expected "
               & Img (E.Expected);
 
-         when Overflow =>
+         when Overflow      =>
             return Image (E.Function_Name) & ": the value does not fit";
 
-         when Write =>
+         when Write         =>
             return "the writer reported an error";
       end case;
    end Message;
