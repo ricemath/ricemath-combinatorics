@@ -31,7 +31,7 @@ await test('each function equals the wrapper member', async (): Promise<void> =>
 });
 
 await test('invalid input throws #NUM! naming the input', async (): Promise<void> => {
-  assert.throws(() => inverse([[0, 0, 1]]), /^Error: #NUM! p: /);
+  assert.throws(() => inverse([[0, 0, 1]]), /^#NUM!: #NUM! p: /);
   assert.throws(() => compose(P, [[0, 1]]), /#(NUM|VALUE)! /);
   assert.throws(() => isEven([[0.5]]), /#NUM! p: /);
   assert.throws(() => inversions([[-1]]), /#NUM! p: /);
