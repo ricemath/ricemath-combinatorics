@@ -137,6 +137,14 @@ func join(v []int) string {
 	return strings.Join(parts, ",")
 }
 
+func joinU(v []uint64) string {
+	parts := make([]string, len(v))
+	for i, x := range v {
+		parts[i] = strconv.FormatUint(x, 10)
+	}
+	return strings.Join(parts, ",")
+}
+
 func bigText(v *big.Int, err error) (string, error) {
 	if v == nil {
 		return "", err
@@ -198,8 +206,12 @@ var cases = map[string]func(t testing.TB, a api, args []string) (string, error){
 		return strconv.FormatUint(a.grayEncode(v), 10), nil
 	},
 	"set_partition_rank": func(t testing.TB, a api, g []string) (string, error) { return bigText(a.spRank(ints(t, g[0]))) },
-	"necklace_count":     func(t testing.TB, a api, g []string) (string, error) { return bigText(a.necklaceCount(num(t, g[0]), num(t, g[1]))) },
-	"bracelet_count":     func(t testing.TB, a api, g []string) (string, error) { return bigText(a.braceletCount(num(t, g[0]), num(t, g[1]))) },
+	"necklace_count": func(t testing.TB, a api, g []string) (string, error) {
+		return bigText(a.necklaceCount(num(t, g[0]), num(t, g[1])))
+	},
+	"bracelet_count": func(t testing.TB, a api, g []string) (string, error) {
+		return bigText(a.braceletCount(num(t, g[0]), num(t, g[1])))
+	},
 	"least_rotation": func(t testing.TB, a api, g []string) (string, error) {
 		return strconv.Itoa(a.leastRotation(ints(t, g[0]))), nil
 	},
@@ -235,13 +247,7 @@ var cases = map[string]func(t testing.TB, a api, args []string) (string, error){
 		}
 		var seen []string
 		for {
-			seen = append(seen, strings.Trim(strings.Join(strings.Fields(strings.Trim(strings.ReplaceAll(strings.Join(strings.Split(strings.TrimSpace(strings.Join(func() []string {
-				s := make([]string, len(items))
-				for i, x := range items {
-					s[i] = strconv.FormatUint(x, 10)
-				}
-				return s
-			}(), " ")), " "), ","), " ", ","), ",")), ","), ","))
+			seen = append(seen, joinU(items))
 			if !a.nextPerm(items) {
 				return strings.Join(seen, "|"), nil
 			}
@@ -294,10 +300,8 @@ func TestAgreementOnDerivedInputs(t *testing.T) {
 	}
 	for _, r := range fixtureRows(t, "permutation_rank") {
 		p := ints(t, r.args[0])
-		ge1, ce1 := pure.isEven(p)
 		gv, ce := pure.isEven(p)
 		cv, cce := viaC.isEven(p)
-		_, _ = ge1, ce1
 		check("is_even", gv, cv, ce, cce)
 		if r.errKind != "" {
 			continue
@@ -453,7 +457,7 @@ func benchSetPartitionRank(b *testing.B, f func([]int) (*big.Int, error)) {
 	}
 }
 
-func BenchmarkInverseGo(b *testing.B)          { benchInverse(b, pure.inverse) }
-func BenchmarkInverseCgo(b *testing.B)         { benchInverse(b, viaC.inverse) }
-func BenchmarkSetPartitionRankGo(b *testing.B) { benchSetPartitionRank(b, pure.spRank) }
+func BenchmarkInverseGo(b *testing.B)           { benchInverse(b, pure.inverse) }
+func BenchmarkInverseCgo(b *testing.B)          { benchInverse(b, viaC.inverse) }
+func BenchmarkSetPartitionRankGo(b *testing.B)  { benchSetPartitionRank(b, pure.spRank) }
 func BenchmarkSetPartitionRankCgo(b *testing.B) { benchSetPartitionRank(b, viaC.spRank) }
