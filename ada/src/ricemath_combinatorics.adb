@@ -1,5 +1,5 @@
 package body Ricemath_Combinatorics
-  with SPARK_Mode => Off  --  string building with 'Image is not proved
+  with SPARK_Mode
 is
 
    function To_Text (S : String) return Text is
@@ -14,9 +14,17 @@ is
    is (T.Data (1 .. T.Length));
 
    function Img (N : Natural) return String
-   is (Natural'Image (N) (2 .. Natural'Image (N)'Last));
+   with SPARK_Mode => Off;  --  'Image has no length bound for the prover
 
-   function Message (E : Error) return String is
+   function Img (N : Natural) return String is
+      Full : constant String := Natural'Image (N);
+   begin
+      return Full (2 .. Full'Last);
+   end Img;
+
+   function Message (E : Error) return String
+   with SPARK_Mode => Off  --  it builds text with Img
+   is
    begin
       case E.Kind is
          when Invalid_Input =>
