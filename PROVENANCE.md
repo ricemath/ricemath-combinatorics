@@ -8,6 +8,12 @@ sympy (BSD-3-Clause) `utilities/iterables.py`, `combinatorics/graycode.py` and `
 
 `read: none` means that no text of the source was read for the seed.
 
+## Interface references
+
+| Source | Licence | Use |
+|---|---|---|
+| Microsoft Excel C API reference (public documentation on Microsoft Learn) | documentation | Microsoft Excel C API reference (public documentation on Microsoft Learn): used for interoperability facts only (XLOPER12 type layout, xltype* and xlf*/xlc* constants, Excel12/Excel12v and xlAutoOpen/xlAutoClose/xlAutoFree12 signatures, calling convention). No documentation text, SDK header (xlcall.h) or sample code is copied; the Excel XLL SDK files are not used. Owner-approved 2026-12-04. |
+
 ## Not permitted
 
 The Rust crate `math-prime-util` and Perl modules under the Perl licence: do not read or copy them.
