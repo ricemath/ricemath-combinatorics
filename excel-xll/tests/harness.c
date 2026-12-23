@@ -385,8 +385,8 @@ static void check_prufer(HMODULE xll)
     to_sizes(edges, e, 8);
     check(rm_combinatorics_prufer_encode(5, e, 8, work, 5, want, 3, NULL) == RM_COMBINATORICS_OK, "C prufer_encode");
     expect_row(((UdfBQBB)udf_ptr(xll, "xll_prufer_encode"))(5.0, &x, 5.0, 3.0), want, 3, "prufer_encode bits");
-    check(is_error(((UdfBQBB)udf_ptr(xll, "xll_prufer_encode"))(5.0, &x, 2.0, 3.0), xlerrNum),
-          "prufer_encode small work buffer is #NUM!");
+    check(is_error(((UdfBQBB)udf_ptr(xll, "xll_prufer_encode"))(5.0, &x, 2.0, 3.0), xlerrValue),
+          "prufer_encode small work buffer is #VALUE!");
     x = make_row(cells, code, 3);
     to_sizes(code, c, 3);
     check(rm_combinatorics_prufer_decode(c, 3, work, 5, want, 8, NULL) == RM_COMBINATORICS_OK, "C prufer_decode");
