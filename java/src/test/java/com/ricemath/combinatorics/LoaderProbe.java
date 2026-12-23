@@ -19,6 +19,9 @@ public final class LoaderProbe {
                     || !message.contains(System.mapLibraryName("ricemath_combinatorics_capi"))) {
                 throw new AssertionError(message, error);
             }
+            if (args.length > 0 && !args[0].equals("missing") && !message.contains(args[0])) {
+                throw new AssertionError("Missing platform: " + message, error);
+            }
             System.out.println("missing library diagnostic ok");
         }
     }
