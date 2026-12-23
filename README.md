@@ -59,6 +59,7 @@ The Perl binding `perl/` (`Math::RiceMath::Combinatorics`) wraps the C library w
 in `wasm/js/` has an ES module and types. See [its guide](wasm/js/README.md). It is not published.
 
 - [Excel add-in](docs/excel.md)
+- MATLAB and Octave functions: see [docs/matlab.md](docs/matlab.md).
 
 ## Python
 
