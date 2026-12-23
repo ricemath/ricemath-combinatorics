@@ -6,10 +6,12 @@ end
 
 %!test
 %! root = fullfile(fileparts(which('run_tests')), '..', '..');
-%! before = evalc('system(["git -C """ root """ status --porcelain matlab"])');
+%! [~, before] = system(['git -C "' root '" status --porcelain']);
 %! work = tempname();
 %! mkdir(work);
-%! cleanup = onCleanup(@() confirm_recursive_rmdir(false, 'local') + rmdir(work, 's'));
+%! old_confirm = confirm_recursive_rmdir(false, 'local');
+%! keep_confirm = onCleanup(@() confirm_recursive_rmdir(old_confirm, 'local'));
+%! cleanup = onCleanup(@() rmdir(work, 's'));
 %! mex_file = which('ricemath_combinatorics_mex');
 %! assert(~isempty(mex_file));
 %! tarball = build_pkg(fullfile(work, 'out'), mex_file);
@@ -19,7 +21,8 @@ end
 %! mkdir(prefix);
 %! [old_prefix, old_arch] = pkg('prefix');
 %! old_list = pkg('local_list');
-%! restore = onCleanup(@() restore_pkg(old_prefix, old_arch, old_list));
+%! restore_prefix = onCleanup(@() pkg('prefix', old_prefix, old_arch));
+%! restore_list = onCleanup(@() pkg('local_list', old_list));
 %! pkg('prefix', prefix, prefix);
 %! pkg('local_list', fullfile(work, 'octave_packages'));
 %! pkg('install', '-local', '-nodeps', tarball);
@@ -27,10 +30,5 @@ end
 %! assert(ricemath.combinatorics.gray_encode(5), uint64(7));
 %! pkg('unload', 'ricemath-combinatorics');
 %! pkg('uninstall', 'ricemath-combinatorics');
-%! after = evalc('system(["git -C """ root """ status --porcelain matlab"])');
+%! [~, after] = system(['git -C "' root '" status --porcelain']);
 %! assert(after, before);
-
-%!function restore_pkg(old_prefix, old_arch, old_list)
-%!  pkg('prefix', old_prefix, old_arch);
-%!  pkg('local_list', old_list);
-%!endfunction
