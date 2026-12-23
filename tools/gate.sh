@@ -67,7 +67,7 @@ JAVA_PLATFORM=$(java -cp target/java-test com.ricemath.combinatorics.Packaging p
 java -cp target/java-test com.ricemath.combinatorics.Packaging
 mkdir -p "target/java-jar-res/native/$JAVA_PLATFORM" target/java-jar-test
 cp "$JAVA_LIBRARY" "target/java-jar-res/native/$JAVA_PLATFORM/"
-java/tools/jar.sh target/java-jar-res target/ricemath-combinatorics-test.jar
+bash java/tools/jar.sh target/java-jar-res target/ricemath-combinatorics-test.jar
 javac --release 22 -Xlint:all -Werror -cp target/ricemath-combinatorics-test.jar -d target/java-jar-test \
   java/src/test/java/com/ricemath/combinatorics/Replay.java
 env -u RICEMATH_COMBINATORICS_LIB java --enable-native-access=ALL-UNNAMED \

@@ -90,7 +90,7 @@ jobs:
             test -s "target/java-native/native/$p"
           done
       - name: Build the jar
-        run: java/tools/jar.sh target/java-native target/ricemath-combinatorics.jar
+        run: bash java/tools/jar.sh target/java-native target/ricemath-combinatorics.jar
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: jar
