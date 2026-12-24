@@ -115,7 +115,7 @@ jobs:
           echo "RUN_LEVEL=$RUN_LEVEL" >> "$GITHUB_ENV"
       - name: Make the baseline fixture results for the replay
         if: env.LEVEL != 'baseline' && env.RUN_LEVEL == 'yes'
-        run: cargo run --release --locked -j 2 -p ricemath-combinatorics --target-dir target/baseline --example fixture_results > fixture_results.tsv
+        run: cargo run --release --locked -j 2 -p ricemath-combinatorics-wasm --target-dir target/baseline --example fixture_results > fixture_results.tsv
       - name: Build the C libraries
         run: |
           if [[ "$LEVEL" != baseline ]]; then
