@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add `cobol/`: copybooks and `CALL` of all 24 C functions for GnuCOBOL 3 or later.
+  Replay the fixtures. Check errors and the complete example. Add the user page.
 - Add the NuGet package `RiceMath.Combinatorics` with the C library for each built platform, and the workflow `nuget.yml`.
   The gate packs it and replays the C# tests from the package.
 - Add `csharp/`: all 24 C functions as the .NET assembly `RiceMath.Combinatorics` (`net10.0`, `LibraryImport`).
