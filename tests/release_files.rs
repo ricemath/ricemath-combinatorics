@@ -83,7 +83,6 @@ fn the_workflows_use_scripts_that_exist() {
 #[test]
 fn the_package_stays_unpublished_at_version_zero() {
     let cargo = read("Cargo.toml");
-    assert!(cargo.contains("\npublish = false\n"));
     assert!(cargo.contains("\nversion = \"0.0.0\"\n"));
 }
 

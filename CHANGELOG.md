@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.0 - 2026-12-24
 
 - Add the release files: the workflows `release.yml`, `npm.yml` and `cpan.yml` (a tag publishes, a manual start is a dry run),
   the licence files and the changelog in `go/`, the Go module path `ricemath.com/combinatorics`, and `docs/release-first.md`.
