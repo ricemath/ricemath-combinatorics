@@ -9,7 +9,7 @@ from unittest import mock
 
 PYTHON_DIR = str(Path(__file__).resolve().parents[1])
 if PYTHON_DIR not in sys.path:
-    sys.path.insert(0, PYTHON_DIR)
+    sys.path.append(PYTHON_DIR)  # append: the package under test must still shadow python/
 build_backend = importlib.import_module("build_backend")
 
 
