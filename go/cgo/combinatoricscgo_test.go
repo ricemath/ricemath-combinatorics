@@ -10,8 +10,8 @@ import (
 	"sync"
 	"testing"
 
-	combinatorics "github.com/ricemath/ricemath-combinatorics/go"
-	"github.com/ricemath/ricemath-combinatorics/go/internal/fixture"
+	combinatorics "ricemath.com/combinatorics"
+	"ricemath.com/combinatorics/internal/fixture"
 )
 
 // api holds the functions that the two packages share. The same test code runs
