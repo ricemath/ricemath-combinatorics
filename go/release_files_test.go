@@ -1,6 +1,7 @@
 package combinatorics
 
 import (
+	"io/fs"
 	"os"
 	"strings"
 	"testing"
@@ -9,11 +10,11 @@ import (
 // TestLicenceFilesEqualTheRoot wants the three licence files of go/ equal to the files of the root.
 func TestLicenceFilesEqualTheRoot(t *testing.T) {
 	for _, name := range []string{"LICENSE-MIT", "LICENSE-APACHE", "NOTICE"} {
-		root, err := os.ReadFile("../" + name)
+		root, err := fs.ReadFile(os.DirFS(".."), name)
 		if err != nil {
 			t.Fatal(err)
 		}
-		here, err := os.ReadFile(name)
+		here, err := fs.ReadFile(os.DirFS("."), name)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -25,7 +26,7 @@ func TestLicenceFilesEqualTheRoot(t *testing.T) {
 
 // TestModulePath wants the module path that pkg.go.dev reads.
 func TestModulePath(t *testing.T) {
-	data, err := os.ReadFile("go.mod")
+	data, err := fs.ReadFile(os.DirFS("."), "go.mod")
 	if err != nil {
 		t.Fatal(err)
 	}
