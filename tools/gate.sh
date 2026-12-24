@@ -64,9 +64,9 @@ step "COBOL binding: strict compile, fixture replay and documented example"
 command -v cobc >/dev/null 2>&1 || { echo "ERROR: cobc is not installed; COBOL checks are required"; exit 1; }
 # cobc must be GnuCOBOL 3 or later.
 python3 -I -c 'import re, subprocess, sys; out = subprocess.run(["cobc", "--version"], capture_output=True, text=True, check=True).stdout; m = re.search(r"GnuCOBOL\)\s+(\d+)", out); sys.exit(0 if m and int(m.group(1)) >= 3 else "ERROR: cobc is not GnuCOBOL 3 or later: " + out.splitlines()[0])'
-bash cobol/tools/build.sh cobol/test/replay.cob target/release/cobol-replay -j > target/release/cobol-replay.out
+PATH="/usr/bin:$PATH" bash cobol/tools/build.sh cobol/test/replay.cob target/release/cobol-replay -j > target/release/cobol-replay.out
 python3 -I -c 'from pathlib import Path; text = Path("target/release/cobol-replay.out").read_text(); assert "fixture rows; all 24 functions and errors passed" in text.splitlines()[-1], text'
-bash cobol/tools/build.sh cobol/example/rank.cob target/release/cobol-example -j > target/release/cobol-example.out
+PATH="/usr/bin:$PATH" bash cobol/tools/build.sh cobol/example/rank.cob target/release/cobol-example -j > target/release/cobol-example.out
 python3 -I -c 'from pathlib import Path; text = Path("target/release/cobol-example.out").read_text(); assert text.splitlines() == ["rank = 4"], text'
 step "Java 22 binding: strict compile, fixture replay and API docs"
 for tool in javac java javadoc; do
