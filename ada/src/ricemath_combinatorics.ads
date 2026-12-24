@@ -2,7 +2,7 @@ package Ricemath_Combinatorics
   with SPARK_Mode, Pure
 is
 
-   Version : constant String := "0.0.0";
+   Version : constant String := "0.1.0";
 
    Max_Len : constant Natural := 34;
    --  The longest permutation: the same as MAX_LEN in src/permutation.rs.

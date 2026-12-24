@@ -12,7 +12,7 @@ go get ricemath.com/combinatorics@latest
 Before the first release, use a clone and a `replace` line in your `go.mod`:
 
 ```text
-require ricemath.com/combinatorics v0.0.0
+require ricemath.com/combinatorics v0.1.0
 replace ricemath.com/combinatorics => ../ricemath-combinatorics/go
 ```
 

@@ -81,10 +81,15 @@ fn the_workflows_use_scripts_that_exist() {
 }
 
 #[test]
-fn the_package_stays_unpublished_at_version_zero() {
+fn the_package_is_public_at_version_0_1_0() {
     let cargo = read("Cargo.toml");
-    assert!(cargo.contains("\npublish = false\n"));
-    assert!(cargo.contains("\nversion = \"0.0.0\"\n"));
+    assert!(!cargo.contains("publish = false"));
+    assert!(cargo.contains("\nversion = \"0.1.0\"\n"));
+    let wheels = workflow("wheels.yml");
+    assert!(wheels.contains("tags: [\"py-v*\"]"));
+    assert!(wheels.contains("environment: pypi"));
+    assert!(wheels.contains("id-token: write"));
+    assert!(wheels.contains("if: startsWith(github.ref, 'refs/tags/py-v')"));
 }
 
 #[test]

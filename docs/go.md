@@ -22,7 +22,7 @@ The Go package `combinatorics` numbers, lists and counts small collections of ob
 - The package is not published. Use it from a clone. Add a `replace` line to your `go.mod`:
 
 ```text
-require ricemath.com/combinatorics v0.0.0
+require ricemath.com/combinatorics v0.1.0
 replace ricemath.com/combinatorics => ../ricemath-combinatorics/go
 ```
 

@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Publish the Python package to PyPI from the tag `py-v*`, and set the version 0.1.0 in every package.
+
+## 0.1.0 - 2026-12-24
+
 - Add the release files: the workflows `release.yml`, `npm.yml` and `cpan.yml` (a tag publishes, a manual start is a dry run),
   the licence files and the changelog in `go/`, the Go module path `ricemath.com/combinatorics`, and `docs/release-first.md`.
 - Add the NuGet package `RiceMath.Combinatorics` with the C library for each built platform, and the workflow `nuget.yml`.
