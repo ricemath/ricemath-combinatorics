@@ -1,0 +1,33 @@
+name: prufer_encode
+module: tree
+status: implemented
+functions:
+  - prufer_encode
+  - prufer_decode
+signatures: |
+  pub fn prufer_encode(
+      n: usize,
+      edges: &[usize],
+      work: &mut [usize],
+      out: &mut [usize],
+  ) -> Result<(), Error>
+  pub fn prufer_decode(code: &[usize], work: &mut [usize], out: &mut [usize]) -> Result<(), Error>
+summary: "Pruefer code of a labelled tree and the tree of a code."
+fixture: "tests/fixtures/values.tsv function=prufer_encode"
+formula: "Remove the smallest leaf n - 2 times and write its neighbour; decode removes the smallest available leaf for each code entry."
+range_note: "n at least 2 on 0..n; edges are n - 1 flat pairs; work needs n slots; out needs n - 2 slots for encode and 2 * (code.len() + 1) for decode."
+citations:
+  - source: "Pruefer sequence (https://en.wikipedia.org/wiki/Pr%C3%BCfer_sequence)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "reference values of the fixture generator for prufer_encode"
+    test: tests/tree.rs
+  - route: P
+    what: "round trips beyond fixtures (codes_and_edge_sets_round_trip_beyond_fixture_sizes)"
+    test: tests/tree.rs
+  - route: P
+    what: "invalid trees and short buffers (invalid_trees_codes_and_buffers_name_the_argument, short_buffers_name_the_argument_and_preserve_output)"
+    test: tests/tree.rs
+types: "usize slice"

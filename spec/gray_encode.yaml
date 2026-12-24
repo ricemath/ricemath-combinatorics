@@ -1,0 +1,25 @@
+name: gray_encode
+module: gray
+status: implemented
+functions:
+  - gray_encode
+  - gray_decode
+signatures: |
+  pub const fn gray_encode(value: u64) -> u64
+  pub const fn gray_decode(code: u64) -> u64
+summary: "Binary reflected Gray code and its inverse."
+fixture: "tests/fixtures/values.tsv function=gray_encode"
+formula: "gray_encode(v) = v ^ (v >> 1); gray_decode folds the code with shifts 1, 2, 4, 8, 16, 32."
+range_note: "All u64 values; both functions are total and const."
+citations:
+  - source: "Gray code (https://en.wikipedia.org/wiki/Gray_code)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "reference values of the fixture generator for gray_encode"
+    test: tests/combination.rs
+  - route: P
+    what: "neighbours differ in one bit (gray_neighbours_differ_in_one_bit)"
+    test: tests/combination.rs
+types: "u64"
