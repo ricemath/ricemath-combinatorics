@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   platform-tests:
-    uses: ricemath/ricemath-beams/.github/workflows/platform-tests.yml@6cf2475ec82d46cb8d273a26d73ce2a2e5d3d3cb
+    uses: ./.github/workflows/platform-tests.yml
     with:
       crate-name: ricemath-combinatorics
       c-library-package: ricemath-combinatorics-capi
