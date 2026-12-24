@@ -29,12 +29,15 @@ mod common;
 
 type Check = fn(&common::Row) -> Result<(), String>;
 
-fn same<T: PartialEq + core::fmt::Debug>(got: T, want: T, what: &str) -> Result<(), String> {
-    if got == want {
-        Ok(())
-    } else {
-        Err(format!("{what}: got {got:?}, expected {want:?}"))
-    }
+macro_rules! same {
+    ($got:expr, $want:expr, $what:expr $(,)?) => {{
+        let (got, want) = ($got, $want);
+        if got == want {
+            Ok(())
+        } else {
+            Err(format!("{}: got {got:?}, expected {want:?}", $what))
+        }
+    }};
 }
 
 fn arg(row: &common::Row, index: usize) -> Result<&str, String> {
@@ -64,27 +67,27 @@ fn edge_set(edges: &[usize]) -> Vec<(usize, usize)> {
 fn permutation_rank(row: &common::Row) -> Result<(), String> {
     let p: Vec<usize> = common::list(arg(row, 0)?);
     let place: u128 = num(row.value)?;
-    same(rank(&p), Ok(place), "rank")?;
+    same!(rank(&p), Ok(place), "rank")?;
     let mut out = vec![0; p.len()];
     unrank(place, &mut out).map_err(fail)?;
-    same(out, p, "unrank")
+    same!(out, p, "unrank")
 }
 
 fn next_perm(row: &common::Row) -> Result<(), String> {
     let mut items: Vec<u32> = common::list(arg(row, 0)?);
     let all: Vec<Vec<u32>> = row.value.split('|').map(common::list).collect();
     for (i, expected) in all.iter().enumerate() {
-        same(&items, expected, "arrangement")?;
-        same(next_permutation(&mut items), i + 1 < all.len(), "more")?;
+        same!(&items, expected, "arrangement")?;
+        same!(next_permutation(&mut items), i + 1 < all.len(), "more")?;
     }
-    same(Some(&items), all.first(), "wrap")
+    same!(Some(&items), all.first(), "wrap")
 }
 
 fn inverse_row(row: &common::Row) -> Result<(), String> {
     let p: Vec<usize> = common::list(arg(row, 0)?);
     let mut out = vec![0; p.len()];
     inverse(&p, &mut out).map_err(fail)?;
-    same(out, common::list::<usize>(row.value), "inverse")
+    same!(out, common::list::<usize>(row.value), "inverse")
 }
 
 fn compose_row(row: &common::Row) -> Result<(), String> {
@@ -92,7 +95,7 @@ fn compose_row(row: &common::Row) -> Result<(), String> {
     let q: Vec<usize> = common::list(arg(row, 1)?);
     let mut out = vec![0; p.len()];
     compose(&p, &q, &mut out).map_err(fail)?;
-    same(out, common::list::<usize>(row.value), "compose")
+    same!(out, common::list::<usize>(row.value), "compose")
 }
 
 fn cycle_type_row(row: &common::Row) -> Result<(), String> {
@@ -100,41 +103,41 @@ fn cycle_type_row(row: &common::Row) -> Result<(), String> {
     let mut out = vec![0; p.len()];
     let count = cycle_type(&p, &mut out).map_err(fail)?;
     out.truncate(count);
-    same(out, common::list::<usize>(row.value), "cycle_type")
+    same!(out, common::list::<usize>(row.value), "cycle_type")
 }
 
 fn inversions_row(row: &common::Row) -> Result<(), String> {
     let p: Vec<usize> = common::list(arg(row, 0)?);
     let expected: u64 = num(row.value)?;
-    same(inversions(&p), Ok(expected), "inversions")?;
-    same(is_even(&p), Ok(expected % 2 == 0), "is_even")
+    same!(inversions(&p), Ok(expected), "inversions")?;
+    same!(is_even(&p), Ok(expected % 2 == 0), "is_even")
 }
 
 fn order_row(row: &common::Row) -> Result<(), String> {
     let p: Vec<usize> = common::list(arg(row, 0)?);
-    same(order(&p), Ok(num::<u128>(row.value)?), "order")
+    same!(order(&p), Ok(num::<u128>(row.value)?), "order")
 }
 
 fn combination_row(row: &common::Row) -> Result<(), String> {
     let n: usize = num(arg(row, 0)?)?;
     let items: Vec<usize> = common::list(arg(row, 1)?);
     let place: u128 = num(row.value)?;
-    same(combination_rank(n, &items), Ok(place), "combination_rank")?;
+    same!(combination_rank(n, &items), Ok(place), "combination_rank")?;
     let mut out = vec![0; items.len()];
     combination_unrank(n, place, &mut out).map_err(fail)?;
-    same(out, items, "combination_unrank")
+    same!(out, items, "combination_unrank")
 }
 
 fn gray_row(row: &common::Row) -> Result<(), String> {
     let v: u64 = num(arg(row, 0)?)?;
     let g: u64 = num(row.value)?;
-    same(gray_encode(v), g, "gray_encode")?;
-    same(gray_decode(g), v, "gray_decode")
+    same!(gray_encode(v), g, "gray_encode")?;
+    same!(gray_decode(g), v, "gray_decode")
 }
 
 fn least_rotation_row(row: &common::Row) -> Result<(), String> {
     let items: Vec<usize> = common::list(arg(row, 0)?);
-    same(
+    same!(
         least_rotation(&items),
         num::<usize>(row.value)?,
         "least_rotation",
@@ -143,7 +146,7 @@ fn least_rotation_row(row: &common::Row) -> Result<(), String> {
 
 fn necklace_count_row(row: &common::Row) -> Result<(), String> {
     let (n, k) = (num(arg(row, 0)?)?, num(arg(row, 1)?)?);
-    same(
+    same!(
         necklace_count(n, k),
         Ok(num::<u128>(row.value)?),
         "necklace_count",
@@ -152,7 +155,7 @@ fn necklace_count_row(row: &common::Row) -> Result<(), String> {
 
 fn bracelet_count_row(row: &common::Row) -> Result<(), String> {
     let (n, k) = (num(arg(row, 0)?)?, num(arg(row, 1)?)?);
-    same(
+    same!(
         bracelet_count(n, k),
         Ok(num::<u128>(row.value)?),
         "bracelet_count",
@@ -168,23 +171,23 @@ fn necklaces_row(row: &common::Row) -> Result<(), String> {
     while next_necklace(k, &mut items).map_err(fail)? {
         found.push(items.clone());
     }
-    same(found, expected, "necklaces")
+    same!(found, expected, "necklaces")
 }
 
 fn set_partition_row(row: &common::Row) -> Result<(), String> {
     let growth: Vec<usize> = common::list(arg(row, 0)?);
     let place: u128 = num(row.value)?;
-    same(set_partition_rank(&growth), Ok(place), "set_partition_rank")?;
+    same!(set_partition_rank(&growth), Ok(place), "set_partition_rank")?;
     let mut out = vec![usize::MAX; growth.len()];
     set_partition_unrank(place, &mut out).map_err(fail)?;
     let mut next = growth.clone();
     let more = next_set_partition(&mut next);
-    same(
+    same!(
         more,
         set_partition_rank(&next) == Ok(place + 1),
         "next_set_partition",
     )?;
-    same(out, growth, "set_partition_unrank")
+    same!(out, growth, "set_partition_unrank")
 }
 
 fn integer_partitions_row(row: &common::Row) -> Result<(), String> {
@@ -196,10 +199,10 @@ fn integer_partitions_row(row: &common::Row) -> Result<(), String> {
     }
     let mut len = 1;
     for (i, partition) in expected.iter().enumerate() {
-        same(parts.get(..len), Some(partition.as_slice()), "partition")?;
+        same!(parts.get(..len), Some(partition.as_slice()), "partition")?;
         let next = next_integer_partition(&mut parts, len).map_err(fail)?;
         if i + 1 == expected.len() {
-            same(next, None, "end")?;
+            same!(next, None, "end")?;
         } else {
             len = next.ok_or_else(|| "partitions ended early".to_owned())?;
         }
@@ -214,10 +217,10 @@ fn prufer_row(row: &common::Row) -> Result<(), String> {
     let mut work = vec![0; n];
     let mut out = vec![usize::MAX; n.saturating_sub(2)];
     prufer_encode(n, &edges, &mut work, &mut out).map_err(fail)?;
-    same(&out, &code, "prufer_encode")?;
+    same!(&out, &code, "prufer_encode")?;
     let mut decoded = vec![0; 2 * n.saturating_sub(1)];
     prufer_decode(&code, &mut work, &mut decoded).map_err(fail)?;
-    same(edge_set(&decoded), edge_set(&edges), "prufer_decode")
+    same!(edge_set(&decoded), edge_set(&edges), "prufer_decode")
 }
 
 const CHECKS: [(&str, Check); 16] = [
