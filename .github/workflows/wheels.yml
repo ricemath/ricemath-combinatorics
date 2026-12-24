@@ -10,13 +10,16 @@ permissions:
 
 jobs:
   platform-wheels:
-    uses: ricemath/ricemath-beams/.github/workflows/platform-wheels.yml@6cf2475ec82d46cb8d273a26d73ce2a2e5d3d3cb
+    uses: ricemath/ricemath-beams/.github/workflows/platform-wheels.yml@cf8d8115f098bbce09c3b430c688cb653932723a
     with:
-      python-package: ricemath_combinatorics
+      python-package: pyrmathcombinatorics
+      package-kind: ctypes
+      c-library-dir: capi
       c-library-package: ricemath-combinatorics-capi
-      replay-package: ricemath-combinatorics-capi
+      replay-package: ricemath-combinatorics
       replay-results-variable: RICEMATH_COMBINATORICS_REPLAY_RESULTS
       library-stem: ricemath_combinatorics_capi
+      test-command: python -X utf8 -m unittest discover -s python/tests -v
 
   publish:
     name: publish
