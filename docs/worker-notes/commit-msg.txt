@@ -1,0 +1,7 @@
+COMBINATORICS-FIRST-RELEASE-FILES: release workflows, Go licence files and owner steps
+
+Add release.yml, npm.yml, cpan.yml, wasm/build-npm.sh and a package test,
+the Go licence files with module path ricemath.com/combinatorics,
+docs/release-first.md and tests/release_files.rs.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>

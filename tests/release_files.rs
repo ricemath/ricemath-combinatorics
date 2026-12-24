@@ -14,7 +14,7 @@ fn workflow(name: &str) -> String {
 #[test]
 fn each_workflow_has_the_yaml_top_keys() {
     for name in WORKFLOWS {
-        let text = workflow(name);
+        let text = format!("\n{}", workflow(name));
         assert!(text.contains("\nname: "), "{name}");
         assert!(text.contains("\non:\n"), "{name}");
         assert!(text.contains("\njobs:\n"), "{name}");
