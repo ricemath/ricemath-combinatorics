@@ -14,11 +14,25 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 MODULES = ["arithmetic", "combination", "gray", "necklace", "partition", "permutation", "tree"]
 KEYS = [
-    "name", "module", "status", "functions", "signatures", "summary", "fixture",
-    "formula", "range_note", "citations", "validation", "types",
+    "name",
+    "module",
+    "status",
+    "functions",
+    "signatures",
+    "summary",
+    "fixture",
+    "formula",
+    "range_note",
+    "citations",
+    "validation",
+    "types",
 ]
 CITATION_KEYS = ["source", "locator", "read"]
 VALIDATION_KEYS = ["route", "what", "test"]
+
+
+class SpecError(Exception):
+    """A line of a spec file that the reader does not understand."""
 
 
 def scalar(text: str) -> object:
@@ -37,7 +51,7 @@ def parse(text: str) -> dict[str, object]:
         i += 1
         match = re.fullmatch(r"([a-z_]+):(?: (.*))?", line)
         if not match:
-            raise ValueError(f"line not understood: {line!r}")
+            raise SpecError(line)
         key, rest = match.group(1), match.group(2)
         if rest == "|":
             block = []
@@ -62,7 +76,7 @@ def parse(text: str) -> dict[str, object]:
                 elif item.startswith("  - "):
                     items.append(scalar(item[4:]))
                 else:
-                    raise ValueError(f"line not understood: {item!r}")
+                    raise SpecError(item)
             result[key] = items
         else:
             result[key] = scalar(rest)
@@ -70,7 +84,7 @@ def parse(text: str) -> dict[str, object]:
 
 
 def public_functions() -> dict[str, set[str]]:
-    """The `pub fn` items at module level in each source file."""
+    """Find the `pub fn` items at module level in each source file."""
     found = {}
     for module in MODULES:
         text = (ROOT / "src" / f"{module}.rs").read_text(encoding="utf-8")
@@ -79,49 +93,73 @@ def public_functions() -> dict[str, set[str]]:
 
 
 def fixture_functions() -> set[str]:
-    """The function names of the fixture file."""
+    """Find the function names of the fixture file."""
     text = (ROOT / "tests/fixtures/values.tsv").read_text(encoding="utf-8")
     return {line.split("\t")[0] for line in text.splitlines()[2:] if line}
 
 
-def check_spec(path: Path, spec: dict[str, object], public: dict[str, set[str]],
-               fixtures: set[str]) -> tuple[list[str], set[tuple[str, str]]]:
-    """Check one spec; return its errors and the (module, function) pairs it covers."""
+def check_entries(name: str, spec: dict[str, object]) -> list[str]:
+    """Check the lists of citations and validations."""
     errors = []
-    covered = set()
+    for key, fields in (("citations", CITATION_KEYS), ("validation", VALIDATION_KEYS)):
+        entries = spec.get(key)
+        entries = entries if isinstance(entries, list) else []
+        errors += [
+            f"{name}: an entry of {key} lacks one of {fields}"
+            for e in entries
+            if not isinstance(e, dict) or any(f not in e for f in fields)
+        ]
+        dicts = [e for e in entries if isinstance(e, dict)]
+        if key == "validation":
+            errors += [
+                f"{name}: route {e.get('route')!r} is not O, S, X or P"
+                for e in dicts
+                if e.get("route") not in {"O", "S", "X", "P"}
+            ]
+            errors += [
+                f"{name}: test file {e.get('test')} does not exist"
+                for e in dicts
+                if not (ROOT / str(e.get("test"))).is_file()
+            ]
+        else:
+            errors += [
+                f"{name}: read {e.get('read')!r} is not direct or none"
+                for e in dicts
+                if e.get("read") not in {"direct", "none"}
+            ]
+    return errors
+
+
+def check_fixture(name: str, spec: dict[str, object], fixtures: set[str]) -> list[str]:
+    """Check that the fixture key is none or names a fixture function."""
+    fixture = spec.get("fixture")
+    if not isinstance(fixture, str) or fixture == "none":
+        return []
+    match = re.fullmatch(r"tests/fixtures/values\.tsv function=(\w+)", fixture)
+    if match and match.group(1) in fixtures:
+        return []
+    return [f"{name}: fixture {fixture!r} names no fixture function"]
+
+
+def check_spec(
+    path: Path, spec: dict[str, object], public: dict[str, set[str]], fixtures: set[str]
+) -> tuple[list[str], set[tuple[str, str]]]:
+    """Check one spec; return its errors and the (module, function) pairs it covers."""
     name = path.name
-    for key in KEYS:
-        if key not in spec:
-            errors.append(f"{name}: key {key} is missing")
+    errors = [f"{name}: key {key} is missing" for key in KEYS if key not in spec]
     module = spec.get("module")
     functions = spec.get("functions")
+    covered = set()
     if not isinstance(module, str) or module not in public:
         errors.append(f"{name}: module {module!r} is not a module of the crate")
     elif isinstance(functions, list):
-        for function in functions:
-            if function in public[module]:
-                covered.add((module, function))
-            else:
-                errors.append(f"{name}: function {function} does not exist in src/{module}.rs")
-    fixture = spec.get("fixture")
-    if isinstance(fixture, str) and fixture != "none":
-        match = re.fullmatch(r"tests/fixtures/values\.tsv function=(\w+)", fixture)
-        if not match or match.group(1) not in fixtures:
-            errors.append(f"{name}: fixture {fixture!r} names no fixture function")
-    for key, fields in (("citations", CITATION_KEYS), ("validation", VALIDATION_KEYS)):
-        entries = spec.get(key)
-        for entry in entries if isinstance(entries, list) else []:
-            if not isinstance(entry, dict) or [f for f in fields if f not in entry]:
-                errors.append(f"{name}: an entry of {key} lacks one of {fields}")
-    for entry in spec.get("validation", []) if isinstance(spec.get("validation"), list) else []:
-        if isinstance(entry, dict):
-            if entry.get("route") not in {"O", "S", "X", "P"}:
-                errors.append(f"{name}: route {entry.get('route')!r} is not O, S, X or P")
-            if not (ROOT / str(entry.get("test"))).is_file():
-                errors.append(f"{name}: test file {entry.get('test')} does not exist")
-    for entry in spec.get("citations", []) if isinstance(spec.get("citations"), list) else []:
-        if isinstance(entry, dict) and entry.get("read") not in {"direct", "none"}:
-            errors.append(f"{name}: read {entry.get('read')!r} is not direct or none")
+        covered = {(module, f) for f in functions if f in public[module]}
+        errors += [
+            f"{name}: function {f} does not exist in src/{module}.rs"
+            for f in functions
+            if f not in public[module]
+        ]
+    errors += check_fixture(name, spec, fixtures) + check_entries(name, spec)
     return errors, covered
 
 
@@ -134,15 +172,18 @@ def main() -> int:
     for path in sorted((ROOT / "spec").glob("*.yaml")):
         try:
             spec = parse(path.read_text(encoding="utf-8"))
-        except ValueError as problem:
-            errors.append(f"{path.name}: {problem}")
+        except SpecError as problem:
+            errors.append(f"{path.name}: line not understood: {problem}")
             continue
         found, pairs = check_spec(path, spec, public, fixtures)
         errors += found
         covered |= pairs
     for module, names in public.items():
-        errors += [f"src/{module}.rs: pub fn {n} is in no spec" for n in sorted(names)
-                   if (module, n) not in covered]
+        errors += [
+            f"src/{module}.rs: pub fn {n} is in no spec"
+            for n in sorted(names)
+            if (module, n) not in covered
+        ]
     print("\n".join(errors) or "specs: OK")
     return 1 if errors else 0
 
