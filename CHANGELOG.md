@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The C release adds archives for Windows ARM64 and for x86-64-v3 and x86-64-v4 (Linux and Windows); the normal archives stay baseline.
+
 - Add `spec/*.yaml`, one spec file for each public function (or group of forms), `tools/check_specs.py`, `examples/validation_report.rs` and `docs/validation-report.json`. The gate checks the specs and makes the validation report again.
 
 - Add `platform-wheels.yml` and `platform-tests.yml` to `.github/workflows/`. `wheels.yml` and `release-ci.yml` call these files, not files of another repository.
