@@ -33,7 +33,8 @@ def build_wheel(
 ) -> str:
     """Put the release C library in a Python 3 platform wheel."""
     del config_settings, metadata_directory
-    version = re.search(r'^version = "([^"]+)"', (ROOT / "Cargo.toml").read_text(encoding="utf-8"), re.MULTILINE)
+    cargo = (ROOT / "Cargo.toml").read_text(encoding="utf-8")
+    version = re.search(r'^version = "([^"]+)"', cargo, re.MULTILINE)
     if version is None:
         msg = "Cargo.toml has no version"
         raise ValueError(msg)
@@ -60,7 +61,8 @@ def build_wheel(
         "License-File: LICENSE-MIT\nLicense-File: LICENSE-APACHE\n"
         "Description-Content-Type: text/markdown\n\n"
     )
-    files[f"{dist}/METADATA"] = (metadata + (HERE / "README.md").read_text(encoding="utf-8")).encode()
+    readme = (HERE / "README.md").read_text(encoding="utf-8")
+    files[f"{dist}/METADATA"] = (metadata + readme).encode()
     files[f"{dist}/WHEEL"] = (
         f"Wheel-Version: 1.0\nGenerator: pyrmathcombinatorics\nRoot-Is-Purelib: false\nTag: {tag}\n"
     ).encode()
