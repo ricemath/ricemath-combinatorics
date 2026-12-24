@@ -1,7 +1,7 @@
 # First release: steps of the owner
 
 Nothing here runs by itself. The owner does each step. Do the steps for one registry in the order
-given. All versions are `0.0.0` until the owner changes them.
+given. All versions are `0.1.0` until the owner changes them.
 
 ## crates.io
 

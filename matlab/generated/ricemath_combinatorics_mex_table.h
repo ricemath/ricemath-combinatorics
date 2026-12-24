@@ -4,7 +4,7 @@
 
 #include "ricemath_combinatorics.h"
 
-#define RM_MEX_VERSION "0.0.0"
+#define RM_MEX_VERSION "0.1.0"
 
 enum rm_out_kind { RM_OUT_U64, RM_OUT_SIZE, RM_OUT_I32, RM_OUT_U128, RM_OUT_NONE };
 

@@ -27,7 +27,7 @@ To install a package, build the tarball and install it. `build_pkg` writes `rice
 ```matlab
 addpath('matlab/pkg');
 build_pkg('target/pkg', 'target/matlab/ricemath_combinatorics_mex.mex');
-pkg install target/pkg/ricemath-combinatorics-0.0.0.tar.gz
+pkg install target/pkg/ricemath-combinatorics-0.1.0.tar.gz
 pkg load ricemath-combinatorics
 ```
 
@@ -977,7 +977,7 @@ ricemath.combinatorics.version()
 ```
 
 ```text
-ans = 0.0.0
+ans = 0.1.0
 ```
 
 **Method:** The MEX file returns the version of the build.
@@ -1012,7 +1012,7 @@ Every number comes from the C library. No MATLAB code does any maths. Results ar
 
 ## Release notes
 
-Version 0.0.0: first build of the MATLAB and Octave functions. Not published.
+Version 0.1.0: first build of the MATLAB and Octave functions. Not published.
 
 ## Help
 
