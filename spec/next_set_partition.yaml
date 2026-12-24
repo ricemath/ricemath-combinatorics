@@ -1,0 +1,23 @@
+name: next_set_partition
+module: partition
+status: implemented
+functions:
+  - next_set_partition
+signatures: |
+  pub fn next_set_partition(growth: &mut [usize]) -> bool
+summary: "Next restricted growth string in lexicographic order."
+fixture: none
+formula: "Raise the last item that is below its limit (previous maximum plus one) and reset the items after it to 0."
+range_note: "Length at most 25; false at the last string (reset to zeros) or for an invalid string (no change)."
+citations:
+  - source: "Partition of a set (https://en.wikipedia.org/wiki/Partition_of_a_set)"
+    locator: "missing"
+    read: none
+validation:
+  - route: P
+    what: "next visits ranks in order (next_visits_ranks_and_unrank_recovers_each_string)"
+    test: tests/partition.rs
+  - route: P
+    what: "bad growth strings (bad_growth_and_ranks_name_the_argument)"
+    test: tests/partition.rs
+types: "usize slice, bool"

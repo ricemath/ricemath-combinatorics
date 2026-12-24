@@ -1,0 +1,26 @@
+name: order
+module: arithmetic
+status: implemented
+functions:
+  - order
+signatures: |
+  pub fn order(p: &[usize]) -> Result<u128, Error>
+summary: "Order of a permutation: the least common multiple of its cycle lengths."
+fixture: "tests/fixtures/values.tsv function=order"
+formula: "order = lcm of the cycle lengths, with checked multiplication."
+range_note: "Result is u128; Overflow if the order does not fit."
+citations:
+  - source: "Order (group theory) (https://en.wikipedia.org/wiki/Order_(group_theory))"
+    locator: "missing"
+    read: none
+  - source: "Least common multiple (https://en.wikipedia.org/wiki/Least_common_multiple)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "reference values of the fixture generator for order"
+    test: tests/arithmetic.rs
+  - route: P
+    what: "overflow with coprime cycle lengths (order_checks_overflow_of_coprime_cycle_lengths)"
+    test: tests/arithmetic.rs
+types: "usize slice, u128"

@@ -1,0 +1,31 @@
+name: set_partition_rank
+module: partition
+status: implemented
+functions:
+  - set_partition_rank
+  - set_partition_unrank
+signatures: |
+  pub fn set_partition_rank(growth: &[usize]) -> Result<u128, Error>
+  pub fn set_partition_unrank(rank: u128, out: &mut [usize]) -> Result<(), Error>
+summary: "Lexicographic rank of a restricted growth string, and the string of a rank."
+fixture: "tests/fixtures/values.tsv function=set_partition_rank"
+formula: "Count table from the recurrence behind the Bell numbers; rank sums the counts of the smaller choices."
+range_note: "Length at most 25; the first item is 0 and each later item is at most one above the previous maximum."
+citations:
+  - source: "Bell number (https://en.wikipedia.org/wiki/Bell_number)"
+    locator: "missing"
+    read: none
+  - source: "Partition of a set (https://en.wikipedia.org/wiki/Partition_of_a_set)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "reference values of the fixture generator for set_partition_rank"
+    test: tests/partition.rs
+  - route: P
+    what: "ranks at the length limit (ranks_at_the_length_limit)"
+    test: tests/partition.rs
+  - route: P
+    what: "bad growth and ranks (bad_growth_and_ranks_name_the_argument)"
+    test: tests/partition.rs
+types: "usize slice, u128"

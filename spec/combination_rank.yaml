@@ -1,0 +1,31 @@
+name: combination_rank
+module: combination
+status: implemented
+functions:
+  - combination_rank
+  - combination_unrank
+signatures: |
+  pub fn combination_rank(n: usize, items: &[usize]) -> Result<u128, Error>
+  pub fn combination_unrank(n: usize, rank: u128, out: &mut [usize]) -> Result<(), Error>
+summary: "Lexicographic rank of a k-subset of 0..n, and the subset of a rank."
+fixture: "tests/fixtures/values.tsv function=combination_rank"
+formula: "rank is the sum of binomial coefficients of the combinatorial number system, with C(n, k) by exact division."
+range_note: "Binomial numbers must fit in u128, else Overflow; items must rise strictly and be less than n; k is out.len()."
+citations:
+  - source: "Combinatorial number system (https://en.wikipedia.org/wiki/Combinatorial_number_system)"
+    locator: "missing"
+    read: none
+  - source: "Binomial coefficient (https://en.wikipedia.org/wiki/Binomial_coefficient)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "reference values of the fixture generator for combination_rank"
+    test: tests/combination.rs
+  - route: P
+    what: "next visits the ranks in order (next_visits_the_ranks_in_order)"
+    test: tests/combination.rs
+  - route: P
+    what: "large sizes and overflow (large_sizes)"
+    test: tests/combination.rs
+types: "usize slice, u128"
