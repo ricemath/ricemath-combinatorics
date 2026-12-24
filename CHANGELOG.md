@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The C release adds archives for Windows ARM64 and for x86-64-v3 and x86-64-v4 (Linux and Windows); the normal archives stay baseline.
 - Add `platform-wheels.yml` and `platform-tests.yml` to `.github/workflows/`. `wheels.yml` and `release-ci.yml` call these files, not files of another repository.
 
 - Publish the Python package to PyPI from the tag `py-v*`, and set the version 0.1.0 in every package.

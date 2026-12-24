@@ -105,8 +105,8 @@ jobs:
             ./target-cpu-check "$LEVEL" || status=$?
             if [[ "$status" -eq 2 ]]; then
               RUN_LEVEL=no
-              mkdir -p dist-notes
-              echo "$TARGET $LEVEL: built and not run" > "dist-notes/$TARGET-$LEVEL.txt"
+              mkdir -p dist
+              echo "$TARGET $LEVEL: built and not run" > "dist/$TARGET-$LEVEL.notrun.txt"
             elif [[ "$status" -ne 0 ]]; then
               echo "ERROR: the runner has no x86-64-v3 level" >&2
               exit 1
@@ -214,6 +214,7 @@ jobs:
         run: |
           limit=$((2 * 1024 * 1024 * 1024))
           for f in dist/*; do
+            case "$f" in *.notrun.txt) continue ;; esac
             size=$(wc -c < "$f")
             [ "$size" -lt "$limit" ] || { echo "ERROR: $f is 2 GiB or more" >&2; exit 1; }
             case "$f" in
@@ -228,9 +229,7 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: c-archive-${{ matrix.target }}-${{ matrix.level }}
-          path: |
-            dist/*
-            dist-notes/*
+          path: dist/*
           if-no-files-found: error
 
   release:
@@ -262,9 +261,7 @@ jobs:
           done
           archives=("${LIB_CAPI_PACKAGE}"-*.tar.gz "${LIB_CAPI_PACKAGE}"-*.zip)
           test "${#archives[@]}" -eq 10
-          mkdir -p ../notes
-          mv ./*-built-and-not-run.txt ../notes/ 2>/dev/null || true
-          mv ./*.txt ../notes/ 2>/dev/null || true
+          cat ./*.notrun.txt > ../release-notes.txt 2>/dev/null || : > ../release-notes.txt
           sha256sum *.tar.gz *.zip > SHA256SUMS.txt
           sha256sum -c SHA256SUMS.txt
       - name: Attach the verified archives to the tag release
@@ -272,5 +269,5 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release view "$GITHUB_REF_NAME" || gh release create "$GITHUB_REF_NAME" --verify-tag --title "$GITHUB_REF_NAME" --notes 'Prebuilt C libraries. Verify the archives with SHA256SUMS.txt.'
+          gh release view "$GITHUB_REF_NAME" || gh release create "$GITHUB_REF_NAME" --verify-tag --title "$GITHUB_REF_NAME" --notes "Prebuilt C libraries. Verify the archives with SHA256SUMS.txt. $(cat release-notes.txt)"
           gh release upload "$GITHUB_REF_NAME" dist/*.tar.gz dist/*.zip dist/SHA256SUMS.txt --clobber
