@@ -1,0 +1,26 @@
+name: integer_partitions
+module: partition
+status: implemented
+functions:
+  - next_integer_partition
+signatures: |
+  pub fn next_integer_partition(parts: &mut [usize], len: usize) -> Result<Option<usize>, Error>
+summary: "Next integer partition in descending lexicographic order."
+fixture: "tests/fixtures/values.tsv function=integer_partitions"
+formula: "Take the last part above 1, decrease it, and refill the rest with the largest allowed parts."
+range_note: "parts[..len] must be positive and not rising; Length error when the successor needs more space; None after all ones."
+citations:
+  - source: "Partition (number theory) (https://en.wikipedia.org/wiki/Partition_(number_theory))"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "reference values of the fixture generator for integer_partitions"
+    test: tests/partition.rs
+  - route: P
+    what: "sum kept and parts descend (integer_successors_preserve_sum_and_descend)"
+    test: tests/partition.rs
+  - route: P
+    what: "input rules (integer_input_rules_and_short_buffers_leave_inputs_unchanged)"
+    test: tests/partition.rs
+types: "usize slice, Option<usize>"

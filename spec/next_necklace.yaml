@@ -1,0 +1,29 @@
+name: next_necklace
+module: necklace
+status: implemented
+functions:
+  - next_necklace
+signatures: |
+  pub fn next_necklace(k: usize, items: &mut [usize]) -> Result<bool, Error>
+summary: "Next necklace over 0..k in lexicographic order."
+fixture: "tests/fixtures/values.tsv function=necklaces"
+formula: "Successor of a necklace in least-rotation form over 0..k, in the manner of the generation of necklaces."
+range_note: "k at least 1; items in 0..k and in least rotation, else InvalidInput with items unchanged; resets to zeros at the last necklace."
+citations:
+  - source: "Necklace (combinatorics) (https://en.wikipedia.org/wiki/Necklace_(combinatorics))"
+    locator: "missing"
+    read: none
+  - source: "Fredricksen, Kessler and Maiorana"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "reference values of the fixture generator for necklaces"
+    test: tests/necklace.rs
+  - route: P
+    what: "enumeration against exhaustive words (rotations_and_counts_match_exhaustive_words)"
+    test: tests/necklace.rs
+  - route: P
+    what: "input rules (invalid_inputs_and_count_boundaries)"
+    test: tests/necklace.rs
+types: "usize slice, Result<bool>"

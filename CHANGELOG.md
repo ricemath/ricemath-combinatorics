@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add `spec/*.yaml`, one spec file for each public function (or group of forms), `tools/check_specs.py`, `examples/validation_report.rs` and `docs/validation-report.json`. The gate checks the specs and makes the validation report again.
+
 - Add `platform-wheels.yml` and `platform-tests.yml` to `.github/workflows/`. `wheels.yml` and `release-ci.yml` call these files, not files of another repository.
 
 - Publish the Python package to PyPI from the tag `py-v*`, and set the version 0.1.0 in every package.

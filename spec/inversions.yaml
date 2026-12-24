@@ -1,0 +1,28 @@
+name: inversions
+module: arithmetic
+status: implemented
+functions:
+  - inversions
+  - is_even
+signatures: |
+  pub fn inversions(p: &[usize]) -> Result<u64, Error>
+  pub fn is_even(p: &[usize]) -> Result<bool, Error>
+summary: "Number of inversions of a permutation, and its parity."
+fixture: "tests/fixtures/values.tsv function=inversions"
+formula: "inversions = number of pairs i < j with p[i] > p[j]; is_even = (n - number of cycles) is even."
+range_note: "Count is u64; Overflow if it does not fit. The code compares every pair, so it is quadratic in n."
+citations:
+  - source: "Inversion (discrete mathematics) (https://en.wikipedia.org/wiki/Inversion_(discrete_mathematics))"
+    locator: "missing"
+    read: none
+  - source: "Parity of a permutation (https://en.wikipedia.org/wiki/Parity_of_a_permutation)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "reference values of the fixture generator for inversions"
+    test: tests/arithmetic.rs
+  - route: P
+    what: "is_even agrees with the cycle count (inverse_composes_to_identity_beyond_fixture_sizes)"
+    test: tests/arithmetic.rs
+types: "usize slice, u64, bool"

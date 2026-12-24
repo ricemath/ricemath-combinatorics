@@ -1,0 +1,29 @@
+name: necklace_count
+module: necklace
+status: implemented
+functions:
+  - necklace_count
+signatures: |
+  pub fn necklace_count(n: usize, k: usize) -> Result<u128, Error>
+summary: "Exact number of necklaces of length n over k symbols."
+fixture: "tests/fixtures/values.tsv function=necklace_count"
+formula: "(1/n) * sum over d dividing n of phi(d) * k^(n/d) (Burnside's lemma); the empty word counts as 1."
+range_note: "k at least 1; Overflow if the count exceeds u128."
+citations:
+  - source: "Burnside's lemma (https://en.wikipedia.org/wiki/Burnside%27s_lemma)"
+    locator: "missing"
+    read: none
+  - source: "Euler's totient function (https://en.wikipedia.org/wiki/Euler%27s_totient_function)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "reference values of the fixture generator for necklace_count"
+    test: tests/necklace.rs
+  - route: P
+    what: "counts against exhaustive words (rotations_and_counts_match_exhaustive_words)"
+    test: tests/necklace.rs
+  - route: P
+    what: "count boundaries (count_boundaries)"
+    test: tests/necklace.rs
+types: "usize, u128"
