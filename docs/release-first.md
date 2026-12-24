@@ -1,13 +1,13 @@
 # First release: steps of the owner
 
 Nothing here runs by itself. The owner does each step. Do the steps for one registry in the order
-given. All versions are `0.0.0` until the owner changes them.
+given. All versions are `0.1.0` until the owner changes them.
 
 ## crates.io
 
 Tag: `v<version>`. Workflow: `.github/workflows/release.yml`.
 
-1. In `Cargo.toml`, set the version and remove the line `publish = false`.
+1. The version is 0.1.0 and `publish = false` is removed.
 2. On crates.io, add a trusted publisher for the crate `ricemath-combinatorics`: repository
    `ricemath/ricemath-combinatorics`, workflow `release.yml`, environment `crates-io`. For a new
    name, the first upload needs a normal token once; then add the trusted publisher.

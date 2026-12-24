@@ -67,7 +67,7 @@ in `wasm/js/` has an ES module and types. See [its guide](wasm/js/README.md). It
 
 `python/` holds `pyrmathcombinatorics` for Python 3.10 or later. It wraps all 24 functions
 with `ctypes`, types, structured errors and iterators. Each wheel includes the C library.
-See [the Python guide](python/README.md). It is not published.
+See [the Python guide](python/README.md).
 
 ## Java
 

@@ -11,7 +11,7 @@ cc -std=c99 -I capi/include capi/tests/example.c \
 target/release/c-example
 ```
 
-The crate also builds a shared library and an rlib. The crate is not published.
+The crate also builds a shared library and an rlib.
 Include `ricemath_combinatorics.h`. Generate the header with
 `python3 -I tools/gen_capi.py`. The gate checks that it matches the exports.
 
