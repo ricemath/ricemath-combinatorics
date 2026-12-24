@@ -1,6 +1,6 @@
 # ricemath-combinatorics for C# and .NET
 
-Languages: [Rust](../README.md) · [C](../docs/c-api.md) · [Python](../python/README.md) · [JavaScript and TypeScript](../wasm/js/README.md) · [Java](../java/README.md) · **C# and .NET**
+Languages: [Rust](../README.md) · [C](../docs/c-api.md) · [Python](../python/README.md) · [JavaScript and TypeScript](../wasm/js/README.md) · [Java](../java/README.md) · **C# and .NET** · [COBOL](../cobol/README.md)
 
 This library numbers, lists and counts small collections of objects, such as
 orderings, subsets, ways to split a set, rings of beads and trees. It uses exact

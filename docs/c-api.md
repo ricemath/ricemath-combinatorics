@@ -1,6 +1,6 @@
 # C API
 
-Languages: [Rust](../README.md) · [C](c-api.md) · [Python](../python/README.md) · [JavaScript and TypeScript](../wasm/js/README.md) · [Java](../java/README.md) · [C# and .NET](../csharp/README.md)
+Languages: [Rust](../README.md) · [C](c-api.md) · [Python](../python/README.md) · [JavaScript and TypeScript](../wasm/js/README.md) · [Java](../java/README.md) · [C# and .NET](../csharp/README.md) · [COBOL](../cobol/README.md)
 
 Build the library and link a C99 program:
 
