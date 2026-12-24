@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add `platform-wheels.yml` and `platform-tests.yml` to `.github/workflows/`. `wheels.yml` and `release-ci.yml` call these files, not files of another repository.
+
 - Publish the Python package to PyPI from the tag `py-v*`, and set the version 0.1.0 in every package.
 
 ## 0.1.0 - 2026-12-24

@@ -6,8 +6,15 @@ fn workflows() -> Vec<(String, String)> {
     let mut files = Vec::new();
     for entry in fs::read_dir(dir).expect("workflow folder") {
         let path = entry.expect("entry").path();
-        let name = path.file_name().expect("name").to_string_lossy().into_owned();
-        if name.ends_with(".yml") {
+        let name = path
+            .file_name()
+            .expect("name")
+            .to_string_lossy()
+            .into_owned();
+        if path
+            .extension()
+            .is_some_and(|ext| ext.eq_ignore_ascii_case("yml"))
+        {
             files.push((name, fs::read_to_string(&path).expect("workflow file")));
         }
     }
@@ -31,7 +38,10 @@ fn problem(spec: &str) -> Option<String> {
         return Some(format!("names a ricemath repository: {spec}"));
     }
     let id = spec.split_once('@').map_or("", |(_, id)| id);
-    let full = id.len() == 40 && id.bytes().all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b));
+    let full = id.len() == 40
+        && id
+            .bytes()
+            .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b));
     if full {
         None
     } else {
@@ -54,7 +64,10 @@ fn no_uses_line_names_a_ricemath_repository_or_a_short_id() {
 
 #[test]
 fn the_check_fails_for_bad_uses_values() {
-    assert!(problem("ricemath/x/.github/workflows/a.yml@0123456789012345678901234567890123456789").is_some());
+    assert!(
+        problem("ricemath/x/.github/workflows/a.yml@0123456789012345678901234567890123456789")
+            .is_some()
+    );
     assert!(problem("actions/checkout@v4").is_some());
     assert!(problem("actions/checkout@3d3c42e5").is_some());
     assert!(problem("actions/checkout").is_some());
