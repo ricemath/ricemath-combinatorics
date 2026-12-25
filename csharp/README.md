@@ -10,26 +10,18 @@ third-party package. You can call it from C#, F# and Visual Basic.
 
 ## Install
 
-From NuGet, add one package. It has the C library inside, so you install no C library:
+The package is not on NuGet yet. Until then, build it from the source. Use the
+full source checkout. Install the .NET 10 SDK, Rust and Cargo. These commands
+need no network.
 
 ```sh
-dotnet add package RiceMath.Combinatorics
+cargo build --release -p ricemath-combinatorics-capi
+dotnet build csharp/src/RiceMath.Combinatorics.csproj
+dotnet add reference csharp/src/RiceMath.Combinatorics.csproj
 ```
 
-The package has no dependency. It holds the C library in `runtimes/<rid>/native/` for these platforms:
-
-- `linux-x64`
-- `linux-arm64`
-- `osx-x64`
-- `osx-arm64`
-- `win-x64`
-
-The platform `win-arm64` is not built: no workflow builds the C library for it. On that platform, set
-`RICEMATH_COMBINATORICS_LIB` to a library that you build yourself.
-
-### Build from source
-Build from the full source checkout. Install the .NET 10 SDK, Rust and Cargo.
-These commands need no network.
+Run `dotnet add reference` in the folder of your own project. For an offline
+build, use these commands instead of the first and second command:
 
 ```sh
 cargo build --offline --locked --release -p ricemath-combinatorics-capi
@@ -37,8 +29,8 @@ dotnet restore csharp/src/RiceMath.Combinatorics.csproj --source /nonexistent
 dotnet build csharp/src/RiceMath.Combinatorics.csproj --no-restore
 ```
 
-Reference `RiceMath.Combinatorics.dll` from your project. The assembly finds the
-C library in this order:
+Set the environment variable `RICEMATH_COMBINATORICS_LIB` to the full path of the
+C library that you built. The assembly finds the C library in this order:
 
 1. The file named by the environment variable `RICEMATH_COMBINATORICS_LIB`.
 2. The library of the package, in `runtimes/<platform>/native/` next to your program.
@@ -48,6 +40,25 @@ When none works, the error message names `RICEMATH_COMBINATORICS_LIB` and the
 expected file name. The file is `libricemath_combinatorics_capi.so` on Linux,
 `libricemath_combinatorics_capi.dylib` on macOS and
 `ricemath_combinatorics_capi.dll` on Windows. The process must be 64-bit.
+
+### From NuGet
+
+When the package is on NuGet, this command installs it:
+
+```sh
+dotnet add package RiceMath.Combinatorics
+```
+
+The package would hold the C library in `runtimes/<rid>/native/` for these platforms:
+
+- `linux-x64`
+- `linux-arm64`
+- `osx-x64`
+- `osx-arm64`
+- `win-x64`
+
+The platform `win-arm64` is not built: no workflow builds the C library for it. On that platform, set
+`RICEMATH_COMBINATORICS_LIB` to a library that you build yourself.
 
 ## Complete example
 
