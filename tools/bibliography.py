@@ -357,8 +357,10 @@ def page(reg: Register) -> str:
         out.extend(
             (
                 f"## {key}\n",
-                f"{', '.join(work.get('authors', []))}. {work.get('title')}. "
-                f"{work.get('year', '')}. Checked: {work.get('checked')}.",
+                (
+                    f"{', '.join(work.get('authors', []))}. {work.get('title')}. "
+                    f"{work.get('year', '')}. Checked: {work.get('checked')}."
+                ),
             )
         )
         if work.get("url"):
