@@ -66,6 +66,13 @@ fn lengths(p: &[usize]) -> impl Iterator<Item = usize> + '_ {
 /// assert_eq!(out, [1, 2, 0]);
 /// # Ok::<(), ricemath_combinatorics::Error>(())
 /// ```
+///
+/// # References
+///
+/// - Kind: definition.
+/// - Method: `docs/methods/arithmetic.md#inverse`.
+/// - Permutation (web, n.d.): see-also, missing; nobody read it.
+/// - Status: complete.
 pub fn inverse(p: &[usize], out: &mut [usize]) -> Result<(), Error> {
     validate(p, "p")?;
     capacity(out, p.len())?;
@@ -100,6 +107,13 @@ pub fn inverse(p: &[usize], out: &mut [usize]) -> Result<(), Error> {
 /// assert_eq!(out, [0, 2, 1]);
 /// # Ok::<(), ricemath_combinatorics::Error>(())
 /// ```
+///
+/// # References
+///
+/// - Kind: definition.
+/// - Method: `docs/methods/arithmetic.md#compose`.
+/// - Permutation (web, n.d.): see-also, missing; nobody read it.
+/// - Status: complete.
 pub fn compose(p: &[usize], q: &[usize], out: &mut [usize]) -> Result<(), Error> {
     validate(p, "p")?;
     if q.len() != p.len() {
@@ -137,6 +151,13 @@ pub fn compose(p: &[usize], q: &[usize], out: &mut [usize]) -> Result<(), Error>
 /// use ricemath_combinatorics::arithmetic::inversions;
 /// assert_eq!(inversions(&[2, 0, 1]), Ok(2));
 /// ```
+///
+/// # References
+///
+/// - Kind: definition.
+/// - Method: `docs/methods/arithmetic.md#inversions`.
+/// - Inversion (discrete mathematics) (web, n.d.): see-also, missing; nobody read it.
+/// - Status: complete.
 pub fn inversions(p: &[usize]) -> Result<u64, Error> {
     validate(p, "p")?;
     let mut count = 0_u64;
@@ -170,6 +191,13 @@ pub fn inversions(p: &[usize]) -> Result<u64, Error> {
 /// use ricemath_combinatorics::arithmetic::is_even;
 /// assert_eq!(is_even(&[1, 0, 2]), Ok(false));
 /// ```
+///
+/// # References
+///
+/// - Kind: published.
+/// - Method: `docs/methods/arithmetic.md#is_even`.
+/// - Parity of a permutation (web, n.d.): formula, missing; nobody read it.
+/// - Status: not complete; the source is not yet read (docs/missing-citations.txt).
 pub fn is_even(p: &[usize]) -> Result<bool, Error> {
     validate(p, "p")?;
     Ok((p.len() - lengths(p).count()) % 2 == 0)
@@ -198,6 +226,14 @@ pub fn is_even(p: &[usize]) -> Result<bool, Error> {
 /// assert_eq!(cycle_type(&[1, 0, 2], &mut out), Ok(2));
 /// assert_eq!(out, [2, 1, 0]);
 /// ```
+///
+/// # References
+///
+/// - Kind: definition.
+/// - Method: `docs/methods/arithmetic.md#cycle_type`.
+/// - Cyclic permutation (web, n.d.): see-also, missing; nobody read it.
+/// - Permutation (web, n.d.): see-also, missing; nobody read it.
+/// - Status: complete.
 pub fn cycle_type(p: &[usize], out: &mut [usize]) -> Result<usize, Error> {
     validate(p, "p")?;
     let count = lengths(p).count();
@@ -231,6 +267,14 @@ pub fn cycle_type(p: &[usize], out: &mut [usize]) -> Result<usize, Error> {
 /// use ricemath_combinatorics::arithmetic::order;
 /// assert_eq!(order(&[1, 2, 0, 4, 3]), Ok(6));
 /// ```
+///
+/// # References
+///
+/// - Kind: derived.
+/// - Method: `docs/methods/arithmetic.md#order`.
+/// - Order (group theory) (web, n.d.): see-also, missing; nobody read it.
+/// - Least common multiple (web, n.d.): see-also, missing; nobody read it.
+/// - Status: complete.
 pub fn order(p: &[usize]) -> Result<u128, Error> {
     validate(p, "p")?;
     let mut result = 1_u128;

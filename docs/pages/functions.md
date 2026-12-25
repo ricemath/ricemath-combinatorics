@@ -107,6 +107,8 @@ Orderings of `0..n`: rank, unrank and the next ordering. The constant `permutati
 
 **How it fits:** [unrank](#unrank) is the inverse. [next_permutation](#next_permutation) steps through the same order. For the same idea on subsets, see [combination_rank](#combination_rank).
 
+**Sources:** Lehmer code (web, n.d.), Factorial number system (web, n.d.). Method: `docs/methods/permutation.md#rank`. Status: not complete.
+
 ### unrank
 
 **In plain words:** Builds the permutation of `0..n` that sits at a given position in dictionary order. Use it to pick or to number permutations.
@@ -123,6 +125,8 @@ Orderings of `0..n`: rank, unrank and the next ordering. The constant `permutati
 
 **How it fits:** It is the inverse of [rank](#rank). Use [next_permutation](#next_permutation) when you want every permutation and not one.
 
+**Sources:** Factorial number system (web, n.d.). Method: `docs/methods/permutation.md#unrank`. Status: not complete.
+
 ### next_permutation
 
 **In plain words:** Rearranges a slice into the next arrangement in dictionary order. Use it in a loop to visit every arrangement once.
@@ -138,6 +142,8 @@ Orderings of `0..n`: rank, unrank and the next ordering. The constant `permutati
 **More detail:** Start with a sorted slice and call the function until it returns `false`. You then see each arrangement exactly one time. With equal items, a repeated arrangement is skipped: `[1, 1, 2]` goes to `[1, 2, 1]`, and the list has three arrangements, not six. This is the standard method for [lexicographic generation of permutations](https://en.wikipedia.org/wiki/Permutation#Generation_in_lexicographic_order). Each call needs no memory beyond the slice.
 
 **How it fits:** [rank](#rank) and [unrank](#unrank) number the same sequence of arrangements. For subsets, the matching function is [next_combination](#next_combination).
+
+**Sources:** Permutation (web, n.d.). Method: `docs/methods/permutation.md#next_permutation`. Status: not complete.
 
 ## Permutation arithmetic
 
@@ -159,6 +165,8 @@ These functions work on a permutation of `0..p.len()` and write results to a buf
 
 **How it fits:** Use [compose](#compose) to check that `compose(p, inverse(p))` is the identity. [order](#order) tells how many repeats of `p` also give the identity.
 
+**Sources:** Permutation (web, n.d.). Method: `docs/methods/arithmetic.md#inverse`. Status: complete.
+
 ### compose
 
 **In plain words:** Combines two permutations of the same length into one: apply `q`, then look up `p`. Use it to chain rearrangements.
@@ -174,6 +182,8 @@ These functions work on a permutation of `0..p.len()` and write results to a buf
 **More detail:** This is the product of two permutations as [function composition](https://en.wikipedia.org/wiki/Permutation#Product_and_inverse). The result is again a permutation. The order matters: `compose(p, q)` is usually not `compose(q, p)`.
 
 **How it fits:** [inverse](#inverse) gives the permutation that cancels one of the two. [cycle_type](#cycle_type) and [order](#order) describe what happens when you compose a permutation with itself.
+
+**Sources:** Permutation (web, n.d.). Method: `docs/methods/arithmetic.md#compose`. Status: complete.
 
 ### inversions
 
@@ -191,6 +201,8 @@ These functions work on a permutation of `0..p.len()` and write results to a buf
 
 **How it fits:** [is_even](#is_even) gives only the parity of this count, and it is cheaper. [rank](#rank) numbers the same permutation by dictionary order.
 
+**Sources:** Inversion (discrete mathematics) (web, n.d.). Method: `docs/methods/arithmetic.md#inversions`. Status: complete.
+
 ### is_even
 
 **In plain words:** Tells whether a permutation is even or odd. Use it when a rule depends on the sign of a permutation.
@@ -206,6 +218,8 @@ These functions work on a permutation of `0..p.len()` and write results to a buf
 **More detail:** A swap of two items is odd. Every permutation is a product of swaps, and the number of swaps is always even or always odd for one permutation. This is the [parity of a permutation](https://en.wikipedia.org/wiki/Parity_of_a_permutation). The result agrees with the parity of [inversions](#inversions), but there is no count to overflow.
 
 **How it fits:** [cycle_type](#cycle_type) gives the cycles that this function counts. [inversions](#inversions) gives the full count.
+
+**Sources:** Parity of a permutation (web, n.d.). Method: `docs/methods/arithmetic.md#is_even`. Status: not complete.
 
 ### cycle_type
 
@@ -223,6 +237,8 @@ These functions work on a permutation of `0..p.len()` and write results to a buf
 
 **How it fits:** [order](#order) takes the least common multiple of these lengths. [is_even](#is_even) uses their count.
 
+**Sources:** Cyclic permutation (web, n.d.), Permutation (web, n.d.). Method: `docs/methods/arithmetic.md#cycle_type`. Status: complete.
+
 ### order
 
 **In plain words:** Finds how many times you must repeat a permutation to get back the identity. Use it to find the period of a shuffle.
@@ -238,6 +254,8 @@ These functions work on a permutation of `0..p.len()` and write results to a buf
 **More detail:** After `m` repeats, an item in a cycle of length `L` is back home when `m` is a multiple of `L`. All items are home when `m` is a multiple of every cycle length. The smallest such `m` is the [least common multiple](https://en.wikipedia.org/wiki/Least_common_multiple). It is the [order](https://en.wikipedia.org/wiki/Order_(group_theory)) of the permutation as a group element. The example has a cycle of length 3 and one of length 2, so the order is 6.
 
 **How it fits:** [cycle_type](#cycle_type) shows the lengths that go into this number. [compose](#compose) is the operation that you repeat.
+
+**Sources:** Order (group theory) (web, n.d.), Least common multiple (web, n.d.). Method: `docs/methods/arithmetic.md#order`. Status: complete.
 
 ## Subsets
 
@@ -259,6 +277,8 @@ Subsets of `0..n` with `k` items, written in rising order and sorted in dictiona
 
 **How it fits:** [combination_unrank](#combination_unrank) is the inverse. [next_combination](#next_combination) walks through the same order. [rank](#rank) does the same job for permutations.
 
+**Sources:** Combinatorial number system (web, n.d.), Binomial coefficient (web, n.d.). Method: `docs/methods/combination.md#combination_rank`. Status: not complete.
+
 ### combination_unrank
 
 **In plain words:** Builds the subset of `0..n` that sits at a given position in dictionary order. The size of the subset is the length of `out`.
@@ -275,6 +295,8 @@ Subsets of `0..n` with `k` items, written in rising order and sorted in dictiona
 
 **How it fits:** [combination_rank](#combination_rank) is the inverse. Use [next_combination](#next_combination) when you want every subset.
 
+**Sources:** Combinatorial number system (web, n.d.), Binomial coefficient (web, n.d.). Method: `docs/methods/combination.md#combination_unrank`. Status: not complete.
+
 ### next_combination
 
 **In plain words:** Changes a subset into the next subset of the same size in dictionary order. Use it in a loop to visit every subset once.
@@ -290,6 +312,8 @@ Subsets of `0..n` with `k` items, written in rising order and sorted in dictiona
 **More detail:** Start with the first subset `0, 1, ..., k-1`. Call the function until it returns `false`. You then see every [combination](https://en.wikipedia.org/wiki/Combination) of `k` items exactly one time. Two cases can give `false`: the end of the list, or a bad input. After the end, `items` is the first subset again, so a loop can restart.
 
 **How it fits:** [combination_rank](#combination_rank) and [combination_unrank](#combination_unrank) number the same sequence. [next_permutation](#next_permutation) is the same idea for orderings.
+
+**Sources:** Combination (web, n.d.). Method: `docs/methods/combination.md#next_combination`. Status: not complete.
 
 ## Gray codes
 
@@ -313,6 +337,8 @@ A Gray code lists numbers so that each neighbour differs in one bit.
 
 **How it fits:** [gray_decode](#gray_decode) is the inverse. The functions work on one number at a time and use no other function of the library.
 
+**Sources:** Gray code (web, n.d.). Method: `docs/methods/gray.md#gray_encode`. Status: complete.
+
 ### gray_decode
 
 **In plain words:** Turns a Gray code back into the number it stands for.
@@ -328,6 +354,8 @@ A Gray code lists numbers so that each neighbour differs in one bit.
 **More detail:** Each bit of the number is the XOR of all bits of the code from that bit upward. The six shifts spread this running XOR over all 64 bits. The result is the exact inverse of [gray_encode](#gray_encode) for every `u64`. See [Gray code](https://en.wikipedia.org/wiki/Gray_code).
 
 **How it fits:** It undoes [gray_encode](#gray_encode). Use it to read the number back from an encoder reading.
+
+**Sources:** Gray code (web, n.d.). Method: `docs/methods/gray.md#gray_decode`. Status: complete.
 
 ## Set partitions and integer partitions
 
@@ -349,6 +377,8 @@ A [partition of a set](https://en.wikipedia.org/wiki/Partition_of_a_set) splits 
 
 **How it fits:** [set_partition_unrank](#set_partition_unrank) is the inverse. [next_set_partition](#next_set_partition) walks through the same order.
 
+**Sources:** Bell number (web, n.d.), Partition of a set (web, n.d.). Method: `docs/methods/partition.md#set_partition_rank`. Status: not complete.
+
 ### set_partition_unrank
 
 **In plain words:** Builds the restricted growth string at a given position in dictionary order. It writes one way to split a set into groups.
@@ -364,6 +394,8 @@ A [partition of a set](https://en.wikipedia.org/wiki/Partition_of_a_set) splits 
 **More detail:** It reverses [set_partition_rank](#set_partition_rank). At each position, a number from 0 up to the current number of groups is allowed. Each choice leaves a known count of completions. The code subtracts these counts from the rank until the rank fits inside one. That fixes the choice. See [partition of a set](https://en.wikipedia.org/wiki/Partition_of_a_set).
 
 **How it fits:** It is the inverse of [set_partition_rank](#set_partition_rank). Use [next_set_partition](#next_set_partition) to list all splits.
+
+**Sources:** Bell number (web, n.d.), Partition of a set (web, n.d.). Method: `docs/methods/partition.md#set_partition_unrank`. Status: not complete.
 
 ### next_set_partition
 
@@ -381,6 +413,8 @@ A [partition of a set](https://en.wikipedia.org/wiki/Partition_of_a_set) splits 
 
 **How it fits:** [set_partition_rank](#set_partition_rank) and [set_partition_unrank](#set_partition_unrank) number the same sequence. [next_integer_partition](#next_integer_partition) splits a number, not a set.
 
+**Sources:** Partition of a set (web, n.d.). Method: `docs/methods/partition.md#next_set_partition`. Status: not complete.
+
 ### next_integer_partition
 
 **In plain words:** Changes a list of parts that add up to `n` into the next one, from largest to smallest in dictionary order. Use it in a loop to visit every way to write `n` as a sum.
@@ -396,6 +430,8 @@ A [partition of a set](https://en.wikipedia.org/wiki/Partition_of_a_set) splits 
 **More detail:** The [integer partitions](https://en.wikipedia.org/wiki/Partition_(number_theory)) of 4 in this order are `4`, `3+1`, `2+2`, `2+1+1`, `1+1+1+1`. The pivot is the last part above 1. After it drops by one, the freed amount is split into as many pivot-sized parts as fit, plus one smaller part for the remainder. The sum stays `n`. A buffer of length `n` is always enough.
 
 **How it fits:** It is separate from the set functions such as [next_set_partition](#next_set_partition): it splits a number, and no rank function goes with it.
+
+**Sources:** Partition (number theory) (web, n.d.). Method: `docs/methods/partition.md#next_integer_partition`. Status: not complete.
 
 ## Necklaces and bracelets
 
@@ -417,6 +453,8 @@ A [necklace](https://en.wikipedia.org/wiki/Necklace_(combinatorics)) of length `
 
 **How it fits:** [next_necklace](#next_necklace) needs its input in this standard form. It also uses this function to check that form.
 
+**Sources:** Lexicographically least circular substrings (paper, 1980), Lexicographically minimal string rotation (web, n.d.). Method: `docs/methods/necklace.md#least_rotation`. Status: not complete.
+
 ### next_necklace
 
 **In plain words:** Steps to the next necklace in dictionary order. A necklace is a ring of symbols, written from its smallest rotation.
@@ -432,6 +470,8 @@ A [necklace](https://en.wikipedia.org/wiki/Necklace_(combinatorics)) of length `
 **More detail:** For length 3 and 2 symbols the list is `000`, `001`, `011`, `111`. Each is the smallest rotation of its ring. The refill step copies the prefix again and again over the rest of the ring. See [necklace](https://en.wikipedia.org/wiki/Necklace_(combinatorics)).
 
 **How it fits:** [least_rotation](#least_rotation) gives the standard form that this function expects. [necklace_count](#necklace_count) says how many steps the list has.
+
+**Sources:** unknown; the title is not in the repository (paper, unknown), Necklace (combinatorics) (web, n.d.). Method: `docs/methods/necklace.md#next_necklace`. Status: not complete.
 
 ### necklace_count
 
@@ -449,6 +489,8 @@ A [necklace](https://en.wikipedia.org/wiki/Necklace_(combinatorics)) of length `
 
 **How it fits:** [bracelet_count](#bracelet_count) also treats a flipped ring as the same. [next_necklace](#next_necklace) lists the necklaces that this function counts.
 
+**Sources:** Burnside's lemma (web, n.d.), Euler's totient function (web, n.d.). Method: `docs/methods/necklace.md#necklace_count`. Status: not complete.
+
 ### bracelet_count
 
 **In plain words:** Counts the bracelets of length `n` that use `k` symbols. A bracelet is a necklace that you may also flip over.
@@ -464,6 +506,8 @@ A [necklace](https://en.wikipedia.org/wiki/Necklace_(combinatorics)) of length `
 **More detail:** Flips are extra symmetries, so there are `2n` of them in all: `n` turns and `n` flips. An odd `n` has one kind of flip. An even `n` has two kinds. For `n = 6` and 2 symbols there are 14 necklaces but 13 bracelets, since two of the necklaces are mirror images of each other. See [Burnside's lemma](https://en.wikipedia.org/wiki/Burnside%27s_lemma).
 
 **How it fits:** [necklace_count](#necklace_count) is the count for turns only. The count of bracelets is never above the count of necklaces.
+
+**Sources:** Burnside's lemma (web, n.d.). Method: `docs/methods/necklace.md#bracelet_count`. Status: not complete.
 
 ## Trees
 
@@ -487,6 +531,8 @@ A labelled tree on `n` vertices has the vertices `0..n`. The code gives its edge
 
 **How it fits:** [prufer_decode](#prufer_decode) is the inverse.
 
+**Sources:** Pruefer sequence (web, n.d.). Method: `docs/methods/tree.md#prufer_encode`. Status: not complete.
+
 ### prufer_decode
 
 **In plain words:** Turns a Pruefer code back into the edges of the labelled tree that it describes.
@@ -504,3 +550,5 @@ A labelled tree on `n` vertices has the vertices `0..n`. The code gives its edge
 **How it fits:** It is the inverse of [prufer_encode](#prufer_encode). Use it to build a tree from any list of `m` numbers below `m + 2`.
 
 <!-- user-page -->
+
+**Sources:** Pruefer sequence (web, n.d.). Method: `docs/methods/tree.md#prufer_decode`. Status: not complete.

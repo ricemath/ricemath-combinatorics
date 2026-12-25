@@ -47,6 +47,14 @@ const fn overflow() -> Error {
 /// use ricemath_combinatorics::combination::combination_rank;
 /// assert_eq!(combination_rank(4, &[2, 3]), Ok(5));
 /// ```
+///
+/// # References
+///
+/// - Kind: textbook.
+/// - Method: `docs/methods/combination.md#combination_rank`.
+/// - Combinatorial number system (web, n.d.): formula, missing; nobody read it.
+/// - Binomial coefficient (web, n.d.): formula, missing; nobody read it.
+/// - Status: not complete; the source is not yet read (docs/missing-citations.txt).
 pub fn combination_rank(n: usize, items: &[usize]) -> Result<u128, Error> {
     if !check(n, items) {
         return Err(Error::InvalidInput {
@@ -85,6 +93,14 @@ pub fn combination_rank(n: usize, items: &[usize]) -> Result<u128, Error> {
 /// assert_eq!(out, [2, 3]);
 /// # Ok::<(), ricemath_combinatorics::Error>(())
 /// ```
+///
+/// # References
+///
+/// - Kind: textbook.
+/// - Method: `docs/methods/combination.md#combination_unrank`.
+/// - Combinatorial number system (web, n.d.): formula, missing; nobody read it.
+/// - Binomial coefficient (web, n.d.): formula, missing; nobody read it.
+/// - Status: not complete; the source is not yet read (docs/missing-citations.txt).
 pub fn combination_unrank(n: usize, rank: u128, out: &mut [usize]) -> Result<(), Error> {
     let k = out.len();
     if k > n {
@@ -134,6 +150,13 @@ pub fn combination_unrank(n: usize, rank: u128, out: &mut [usize]) -> Result<(),
 /// assert!(next_combination(4, &mut items));
 /// assert_eq!(items, [1, 2]);
 /// ```
+///
+/// # References
+///
+/// - Kind: algorithm.
+/// - Method: `docs/methods/combination.md#next_combination`.
+/// - Combination (web, n.d.): algorithm, missing; nobody read it.
+/// - Status: not complete; the source is not yet read (docs/missing-citations.txt).
 pub fn next_combination(n: usize, items: &mut [usize]) -> bool {
     if !check(n, items) {
         return false;
