@@ -11,7 +11,7 @@ use std::io::Write;
 use ricemath_combinatorics::arithmetic::{
     compose, cycle_type, inverse, inversions, is_even, order,
 };
-use ricemath_combinatorics::combination::{combination_rank, combination_unrank};
+use ricemath_combinatorics::combination::{combination_rank, combination_unrank, next_combination};
 use ricemath_combinatorics::gray::{gray_decode, gray_encode};
 use ricemath_combinatorics::permutation::{next_permutation, rank, unrank};
 use ricemath_combinatorics::{
@@ -306,12 +306,20 @@ fn prufer_decode_row(row: &common::Row) -> Result<(), String> {
 const CHECKS: [(&str, &str, Check); 27] = [
     ("bracelet_count", "bracelet_count", bracelet_count_row),
     ("combination_rank", "combination_rank", combination_row),
-    ("combination_unrank", "combination_rank", combination_unrank_row),
+    (
+        "combination_unrank",
+        "combination_rank",
+        combination_unrank_row,
+    ),
     ("compose", "compose", compose_row),
     ("cycle_type", "cycle_type", cycle_type_row),
     ("gray_decode", "gray_encode", gray_decode_row),
     ("gray_encode", "gray_encode", gray_row),
-    ("integer_partitions", "integer_partitions", integer_partitions_row),
+    (
+        "integer_partitions",
+        "integer_partitions",
+        integer_partitions_row,
+    ),
     ("inverse", "inverse", inverse_row),
     ("inversions", "inversions", inversions_row),
     ("is_even", "inversions", is_even_row),
@@ -319,17 +327,33 @@ const CHECKS: [(&str, &str, Check); 27] = [
     ("necklace_count", "necklace_count", necklace_count_row),
     ("necklaces", "necklaces", necklaces_row),
     ("next_combination", "combination_rank", next_combination_row),
-    ("next_integer_partition", "integer_partitions", integer_partitions_row),
+    (
+        "next_integer_partition",
+        "integer_partitions",
+        integer_partitions_row,
+    ),
     ("next_necklace", "necklaces", next_necklace_row),
     ("next_permutation", "next_permutation", next_perm),
-    ("next_set_partition", "set_partition_rank", next_set_partition_row),
+    (
+        "next_set_partition",
+        "set_partition_rank",
+        next_set_partition_row,
+    ),
     ("order", "order", order_row),
     ("permutation_rank", "permutation_rank", permutation_rank),
     ("prufer_decode", "prufer_encode", prufer_decode_row),
     ("prufer_encode", "prufer_encode", prufer_row),
     ("rank", "permutation_rank", rank_row),
-    ("set_partition_rank", "set_partition_rank", set_partition_row),
-    ("set_partition_unrank", "set_partition_rank", set_partition_unrank_row),
+    (
+        "set_partition_rank",
+        "set_partition_rank",
+        set_partition_row,
+    ),
+    (
+        "set_partition_unrank",
+        "set_partition_rank",
+        set_partition_unrank_row,
+    ),
     ("unrank", "permutation_rank", unrank_row),
 ];
 
