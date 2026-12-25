@@ -1,9 +1,12 @@
-"""Keep the register of sources and methods true: python3 -I tools/bibliography.py --check | --write.
+"""Keep the register of sources and methods true.
 
+Run: python3 -I tools/bibliography.py --check, or --write.
 The register is docs/bibliography/works.toml (one table for each work) and
-docs/bibliography/functions.toml (one table for each public function). See docs/bibliography/README.md.
-`--check` fails with the name and what to write. `--write` makes works.bib, docs/pages/bibliography.md,
-the `# References` part of each function's rustdoc, a Sources line in docs/pages/functions.md and one README line.
+docs/bibliography/functions.toml (one table for each public function).
+See docs/bibliography/README.md.
+`--check` fails with the name and what to write. `--write` makes works.bib,
+docs/pages/bibliography.md, the `# References` part of each function's rustdoc,
+a Sources line in docs/pages/functions.md and one README line.
 Standard library only.
 """
 
@@ -159,7 +162,8 @@ def check_specs(reg: Register) -> list[str]:
                     or RANK.get(current.get("read", "none"), 0) > best.get(key, 0)
                 ):
                     errors.append(
-                        f"{path.name}: citation work {key!r} is not in the register or its read says more"
+                        f"{path.name}: citation work {key!r} is not in the register "
+                        "or its read says more"
                     )
                 current = {}
             match = re.match(r"^(?:  - |    )(work|read): (\S+)$", line)
@@ -170,6 +174,14 @@ def check_specs(reg: Register) -> list[str]:
 
 def problems(reg: Register) -> list[str]:
     """Return every failure of the register."""
+    errors = check_works(reg)
+    for name, entry in reg.funcs.items():
+        errors += check_entry(reg, name, entry)
+    return errors + check_lists(reg) + check_specs(reg)
+
+
+def check_works(reg: Register) -> list[str]:
+    """Check the form of each work."""
     errors = []
     for name, work in reg.works.items():
         if (
@@ -178,11 +190,14 @@ def problems(reg: Register) -> list[str]:
             or not work.get("title")
             or "checked" not in work
         ):
-            errors.append(
-                f"{name}: a work needs kind in {sorted(WORK_KINDS)}, authors, title, year and checked"
-            )
-    for name, entry in reg.funcs.items():
-        errors += check_entry(reg, name, entry)
+            kinds = sorted(WORK_KINDS)
+            errors.append(f"{name}: a work needs kind in {kinds}, authors, title, checked")
+    return errors
+
+
+def check_lists(reg: Register) -> list[str]:
+    """Check the entries against the gap list, the first-gaps list and src/."""
+    errors = []
     for name in reg.public:
         if name not in reg.funcs and name not in reg.gaps:
             errors.append(
@@ -200,7 +215,7 @@ def problems(reg: Register) -> list[str]:
             errors.append(
                 f"{name}: not in {FIRST}; that list only gets shorter, so do not add a name"
             )
-    return errors + check_specs(reg)
+    return errors
 
 
 def read_words(ref: dict, reg: Register) -> str:
@@ -283,8 +298,9 @@ def patch_readme(reg: Register, text: str) -> str:
     """Write the one README line with the true counts."""
     done = sum(reg.complete(n) for n in reg.public)
     line = (
-        f"{BEGIN}\nSources: {done} of {len(reg.public)} public functions have a complete source and method; "
-        f"{len(reg.public) - done} are in the gap list. See [the bibliography](docs/pages/bibliography.md).\n{END}"
+        f"{BEGIN}\nSources: {done} of {len(reg.public)} public functions have a complete "
+        f"source and method; {len(reg.public) - done} are in the gap list. "
+        f"See [the bibliography](docs/pages/bibliography.md).\n{END}"
     )
     if BEGIN in text:
         return re.sub(
