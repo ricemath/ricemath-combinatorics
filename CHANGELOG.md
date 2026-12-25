@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add the register of sources and methods: `docs/bibliography/`, `docs/methods/`, `tools/bibliography.py` (`--check` in the gate, `--write`), `tests/bibliography/`. All 24 public functions have an entry and a method section; 7 are complete and 17 are in `docs/missing-citations.txt` because nobody read the cited source. Only doc comments change in `src/`. AGENTS.md has the owner decision of 2026-12-25 about sources.
+
 - Add `COMBINATORICS.PERMUTATION_RANK` and `COMBINATORICS.PERMUTATION_UNRANK` to `excel-xll/`, with a replay and error tests.
 - Gate: the COBOL steps use the `cobc` whose version was checked (no `/usr/bin` PATH override). The version check requires GnuCOBOL 3.2 or later. A failed replay prints the last lines of its output.
 - Add `cobol/`: copybooks and `CALL` of all 24 C functions for GnuCOBOL 3 or later.
