@@ -59,20 +59,28 @@ fn read(rel: &str) -> String {
 fn every_c_export_has_an_xll_udf_row() {
     let header = read("capi/include/ricemath_combinatorics.h");
     let list = read("excel-xll/src/udf_list.h");
-    assert!(!header_exports(&header).is_empty(), "no exports found in the header");
+    assert!(
+        !header_exports(&header).is_empty(),
+        "no exports found in the header"
+    );
     let missing = missing_udfs(&header, &list);
-    assert!(missing.is_empty(), "XLL folder has no UDF row for: {missing:?}");
+    assert!(
+        missing.is_empty(),
+        "XLL folder has no UDF row for: {missing:?}"
+    );
 }
 
 #[test]
 fn a_copy_without_a_function_names_it() {
     let header = read("capi/include/ricemath_combinatorics.h");
     let list = read("excel-xll/src/udf_list.h");
-    let without: String = list
-        .lines()
-        .filter(|line| !line.starts_with("RM_UDF(permutation_unrank,"))
-        .map(|line| format!("{line}\n"))
-        .collect();
+    let mut without = String::new();
+    for line in list.lines() {
+        if !line.starts_with("RM_UDF(permutation_unrank,") {
+            without.push_str(line);
+            without.push('\n');
+        }
+    }
     let missing = missing_udfs(&header, &without);
     assert_eq!(missing, vec!["permutation_unrank".to_string()]);
 }
