@@ -351,8 +351,12 @@ static void check_other_udfs(HMODULE xll)
         }
         expect_row(((Udf1)udf_ptr(xll, "xll_next_permutation"))(&x), want, 4, "next_permutation bits");
     }
+}
+
+/* The permutation rank and unrank: a round trip through the C library, then the same through the UDFs. */
+static void check_permutation_udfs(HMODULE xll)
+{
     {
-        /* A round trip through the C library, then the same through the UDFs. */
         size_t pperm[4] = {2, 0, 3, 1};
         const double pvals[4] = {2.0, 0.0, 3.0, 1.0};
         XLOPER12 pcells[MAX_CELLS];
@@ -406,6 +410,7 @@ static void check_new_udfs(HMODULE xll)
 {
     check_arithmetic_combination(xll);
     check_other_udfs(xll);
+    check_permutation_udfs(xll);
     check_prufer(xll);
 }
 
