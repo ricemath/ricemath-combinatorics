@@ -238,6 +238,8 @@ def patch_page(reg: Register, text: str) -> str:
         if not match or match.group(1) not in reg.funcs:
             continue
         body = [x for x in part.rstrip("\n").split("\n") if not x.startswith("**Sources:**")]
+        while body and not body[-1]:
+            body.pop()
         entry = reg.funcs[match.group(1)]
         names = [str(r["work"]) for r in entry.get("refs", [])]
         what = ", ".join(label(reg, k) for k in names) or f"same as `{entry.get('of')}`"

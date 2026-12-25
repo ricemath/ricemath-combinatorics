@@ -96,6 +96,13 @@ fn remove_leaf(work: &mut [usize], leaf: usize, vertex: usize) {
 /// assert_eq!(out, [1, 1]);
 /// # Ok::<(), ricemath_combinatorics::Error>(())
 /// ```
+///
+/// # References
+///
+/// - Kind: algorithm.
+/// - Method: `docs/methods/tree.md#prufer_encode`.
+/// - Pruefer sequence (web, n.d.): algorithm, missing; nobody read it.
+/// - Status: not complete; the source is not yet read (docs/missing-citations.txt).
 pub fn prufer_encode(
     n: usize,
     edges: &[usize],
@@ -177,6 +184,13 @@ pub fn prufer_encode(
 /// assert_eq!(out, [0, 1, 2, 1, 1, 3]);
 /// # Ok::<(), ricemath_combinatorics::Error>(())
 /// ```
+///
+/// # References
+///
+/// - Kind: algorithm.
+/// - Method: `docs/methods/tree.md#prufer_decode`.
+/// - Pruefer sequence (web, n.d.): algorithm, missing; nobody read it.
+/// - Status: not complete; the source is not yet read (docs/missing-citations.txt).
 pub fn prufer_decode(code: &[usize], work: &mut [usize], out: &mut [usize]) -> Result<(), Error> {
     let size_error = invalid("code", "buffer sizes must fit usize");
     let n = code.len().checked_add(2).ok_or(size_error)?;
