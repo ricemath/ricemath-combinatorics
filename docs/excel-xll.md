@@ -712,7 +712,7 @@ The file `excel-xll/src/xll_abi.h` holds our own text of the Excel C API declara
 
 ## Release notes
 
-- The XLL has 22 functions. `permutation_rank` and `permutation_unrank` have no Excel function yet.
+- The XLL has 24 functions: every C export of the header has a UDF. `COMBINATORICS.PERMUTATION_RANK` and `COMBINATORICS.PERMUTATION_UNRANK` are the last two added.
 
 ## Help
 
