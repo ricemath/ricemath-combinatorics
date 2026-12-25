@@ -74,3 +74,23 @@ fn only_a_tag_publishes() {
     assert!(release.contains("refs/tags/v"));
     assert!(!build.contains("gh release"));
 }
+
+#[test]
+fn ten_matrix_entries_with_levels_and_flags() {
+    let text = workflow();
+    let build = text.split("\n  release:").next().unwrap_or("");
+    assert_eq!(build.matches("          - target: ").count(), 10);
+    assert_eq!(build.matches("level: baseline").count(), 6);
+    assert_eq!(build.matches("level: x86-64-v3").count(), 2);
+    assert_eq!(build.matches("level: x86-64-v4").count(), 2);
+    assert!(build.contains("target: aarch64-pc-windows-msvc"));
+    assert!(build.contains("os: windows-11-arm"));
+    assert!(build.contains("-C target-cpu=$LEVEL -C target-feature=-fma"));
+    assert!(!build.contains("target-cpu=native"));
+    assert!(build.contains("-arch=$arch -host_arch=$arch"));
+    assert!(build.contains("built and not run"));
+    assert!(build.contains("fixture_results.tsv"));
+    let release = text.split("\n  release:").nth(1).unwrap_or("");
+    assert!(release.contains("-eq 10"));
+    assert!(!release.contains("-eq 5"));
+}

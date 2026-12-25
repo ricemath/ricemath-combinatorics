@@ -1,7 +1,7 @@
 # PLAN: ricemath-combinatorics
 
 Status: seeded. The seed holds the error type, `permutation::{rank, unrank, next_permutation}`, the fixtures of every planned function and
-the gate. The other functions come row by row. Nothing is published (`publish = false`).
+the gate. The other functions come row by row. The Python package goes to PyPI as 0.1.0.
 
 Combinatorial objects for Rust: rank, unrank and next for permutations, subsets and set partitions, Gray codes, integer partitions, necklaces and Pruefer codes. no_std, no allocation, exact integers.
 

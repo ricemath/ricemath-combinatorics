@@ -13,7 +13,7 @@ import (
 	"fmt"
 	"math/big"
 
-	combinatorics "github.com/ricemath/ricemath-combinatorics/go"
+	combinatorics "ricemath.com/combinatorics"
 )
 
 type detail = C.rm_combinatorics_detail

@@ -1,5 +1,5 @@
 name = "ricemath_combinatorics"
-version = "0.0.0"
+version = "0.1.0"
 description = "Rank, list and count permutations, subsets, partitions and trees"
 long-description = """
 Number, list and count small collections of objects: orderings, subsets, ways to split a set, rings of beads and trees. Every function returns a value, not an exception. The library allocates no memory and uses exact whole numbers.

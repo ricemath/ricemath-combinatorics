@@ -1,0 +1,29 @@
+name: least_rotation
+module: necklace
+status: implemented
+functions:
+  - least_rotation
+signatures: |
+  pub fn least_rotation<T: Ord>(items: &[T]) -> usize
+summary: "Start of the lexicographically least rotation of a slice."
+fixture: "tests/fixtures/values.tsv function=least_rotation"
+formula: "Linear time, constant space search for the smallest start of the least rotation."
+range_note: "Any ordered slice; the empty slice gives 0; the smallest start is returned for periodic input."
+citations:
+  - source: "Lexicographically minimal string rotation (https://en.wikipedia.org/wiki/Lexicographically_minimal_string_rotation)"
+    locator: "missing"
+    read: none
+  - source: "Booth 1980"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "reference values of the fixture generator for least_rotation"
+    test: tests/necklace.rs
+  - route: P
+    what: "agreement with exhaustive words (rotations_and_counts_match_exhaustive_words)"
+    test: tests/necklace.rs
+  - route: P
+    what: "long periodic input (empty_and_long_periodic_rotations)"
+    test: tests/necklace.rs
+types: "generic T: Ord, usize"

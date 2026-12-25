@@ -1,0 +1,23 @@
+name: next_combination
+module: combination
+status: implemented
+functions:
+  - next_combination
+signatures: |
+  pub fn next_combination(n: usize, items: &mut [usize]) -> bool
+summary: "Next k-subset of 0..n in lexicographic order."
+fixture: none
+formula: "Raise the rightmost item that can rise and reset the items after it to consecutive values."
+range_note: "Returns false and writes the first subset at the end; false with no change on an invalid subset."
+citations:
+  - source: "Combination (https://en.wikipedia.org/wiki/Combination)"
+    locator: "missing"
+    read: none
+validation:
+  - route: P
+    what: "next visits the ranks in order (next_visits_the_ranks_in_order)"
+    test: tests/combination.rs
+  - route: P
+    what: "input rules (input_rules)"
+    test: tests/combination.rs
+types: "usize slice, bool"

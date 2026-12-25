@@ -18,6 +18,14 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 
 
+def library_file(library: str) -> Path:
+    """Return the C library to pack: the copy in _lib when present, else target/release."""
+    packed = HERE / "pyrmathcombinatorics" / "_lib" / library
+    if packed.is_file():
+        return packed
+    return ROOT / "target/release" / library
+
+
 def build_wheel(
     wheel_directory: str,
     config_settings: dict[str, object] | None = None,
@@ -25,12 +33,13 @@ def build_wheel(
 ) -> str:
     """Put the release C library in a Python 3 platform wheel."""
     del config_settings, metadata_directory
-    version = re.search(r'^version = "([^"]+)"', (ROOT / "Cargo.toml").read_text(), re.MULTILINE)
+    cargo = (ROOT / "Cargo.toml").read_text(encoding="utf-8")
+    version = re.search(r'^version = "([^"]+)"', cargo, re.MULTILINE)
     if version is None:
         msg = "Cargo.toml has no version"
         raise ValueError(msg)
     number = version.group(1)
-    if f'version = "{number}"' not in (HERE / "pyproject.toml").read_text():
+    if f'version = "{number}"' not in (HERE / "pyproject.toml").read_text(encoding="utf-8"):
         msg = "Python and Cargo versions differ"
         raise ValueError(msg)
     platform = sysconfig.get_platform().replace("-", "_").replace(".", "_")
@@ -44,7 +53,7 @@ def build_wheel(
         f"pyrmathcombinatorics/{name}": (HERE / "pyrmathcombinatorics" / name).read_bytes()
         for name in ("__init__.py", "py.typed")
     }
-    files[f"pyrmathcombinatorics/{library}"] = (ROOT / "target/release" / library).read_bytes()
+    files[f"pyrmathcombinatorics/{library}"] = library_file(library).read_bytes()
     metadata = (
         f"Metadata-Version: 2.4\nName: pyrmathcombinatorics\nVersion: {number}\n"
         "Summary: Exact combinatorial functions over the ricemath C library.\n"
@@ -52,7 +61,8 @@ def build_wheel(
         "License-File: LICENSE-MIT\nLicense-File: LICENSE-APACHE\n"
         "Description-Content-Type: text/markdown\n\n"
     )
-    files[f"{dist}/METADATA"] = (metadata + (HERE / "README.md").read_text()).encode()
+    readme = (HERE / "README.md").read_text(encoding="utf-8")
+    files[f"{dist}/METADATA"] = (metadata + readme).encode()
     files[f"{dist}/WHEEL"] = (
         f"Wheel-Version: 1.0\nGenerator: pyrmathcombinatorics\nRoot-Is-Purelib: false\nTag: {tag}\n"
     ).encode()

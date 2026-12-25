@@ -42,6 +42,10 @@ assert_eq!(items, [1, 2, 1]);
 - `necklace::{least_rotation, next_necklace, necklace_count, bracelet_count}`
 - `tree::{prufer_encode, prufer_decode}`
 
+## Specs and validation report
+
+Each public function has a spec in `spec/`; `python3 -I tools/check_specs.py` checks them. `cargo run --example validation_report -- <path>` replays the fixtures and writes the report; the gate compares it with `docs/validation-report.json`.
+
 ## C library
 
 `capi/` exports all 24 functions with caller-owned buffers and status codes.
@@ -67,7 +71,7 @@ in `wasm/js/` has an ES module and types. See [its guide](wasm/js/README.md). It
 
 `python/` holds `pyrmathcombinatorics` for Python 3.10 or later. It wraps all 24 functions
 with `ctypes`, types, structured errors and iterators. Each wheel includes the C library.
-See [the Python guide](python/README.md). It is not published.
+See [the Python guide](python/README.md).
 
 ## Java
 

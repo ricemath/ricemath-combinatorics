@@ -1,0 +1,26 @@
+name: cycle_type
+module: arithmetic
+status: implemented
+functions:
+  - cycle_type
+signatures: |
+  pub fn cycle_type(p: &[usize], out: &mut [usize]) -> Result<usize, Error>
+summary: "Cycle lengths of a permutation, longest first."
+fixture: "tests/fixtures/values.tsv function=cycle_type"
+formula: "Only the smallest point of each cycle gives its length; lengths are written largest first."
+range_note: "out needs at least as many items as the permutation has cycles; the count is returned and the rest of out is unchanged."
+citations:
+  - source: "Cyclic permutation (https://en.wikipedia.org/wiki/Cyclic_permutation)"
+    locator: "missing"
+    read: none
+  - source: "Permutation, cycle type (https://en.wikipedia.org/wiki/Permutation#Cycle_type)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "reference values of the fixture generator for cycle_type"
+    test: tests/arithmetic.rs
+  - route: P
+    what: "cycle lengths sum to n and descend (inverse_composes_to_identity_beyond_fixture_sizes)"
+    test: tests/arithmetic.rs
+types: "usize slice, usize"

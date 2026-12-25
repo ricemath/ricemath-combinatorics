@@ -1,0 +1,26 @@
+name: inverse
+module: arithmetic
+status: implemented
+functions:
+  - inverse
+signatures: |
+  pub fn inverse(p: &[usize], out: &mut [usize]) -> Result<(), Error>
+summary: "Inverse of a permutation written into a caller buffer."
+fixture: "tests/fixtures/values.tsv function=inverse"
+formula: "out[p[i]] = i."
+range_note: "p must hold each of 0..n once; out needs at least p.len() items; the rest of out is unchanged."
+citations:
+  - source: "Permutation, product and inverse (https://en.wikipedia.org/wiki/Permutation#Product_and_inverse)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "reference values of the fixture generator for inverse"
+    test: tests/arithmetic.rs
+  - route: P
+    what: "p composed with its inverse is the identity (inverse_composes_to_identity_beyond_fixture_sizes)"
+    test: tests/arithmetic.rs
+  - route: P
+    what: "invalid inputs and short buffers (invalid_inputs_name_arguments_and_preserve_output, short_buffers_and_mismatched_permutations)"
+    test: tests/arithmetic.rs
+types: "usize slice"

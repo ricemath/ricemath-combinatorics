@@ -16,14 +16,14 @@ The Go package `combinatorics` numbers, lists and counts small collections of ob
 
 ## Use
 
-- Module path: `github.com/ricemath/ricemath-combinatorics/go`.
+- Module path: `ricemath.com/combinatorics`.
 - Package name: `combinatorics`.
 - You need Go 1.24 or newer. The package uses the standard library only.
 - The package is not published. Use it from a clone. Add a `replace` line to your `go.mod`:
 
 ```text
-require github.com/ricemath/ricemath-combinatorics/go v0.0.0
-replace github.com/ricemath/ricemath-combinatorics/go => ../ricemath-combinatorics/go
+require ricemath.com/combinatorics v0.1.0
+replace ricemath.com/combinatorics => ../ricemath-combinatorics/go
 ```
 
 ## API
@@ -126,7 +126,7 @@ Go checks `ExampleSetPartitionRank` in the same way. It prints `rank of [0] is 0
 
 ## cgo package
 
-The import path is `github.com/ricemath/ricemath-combinatorics/go/cgo` (package `combinatoricscgo`). It calls the Rust code itself through the C library of `capi/`. It has the names and signatures of package `combinatorics` for all 24 functions. `NextPermutation` takes a slice of `uint64`, because the C function does.
+The import path is `ricemath.com/combinatorics/cgo` (package `combinatoricscgo`). It calls the Rust code itself through the C library of `capi/`. It has the names and signatures of package `combinatorics` for all 24 functions. `NextPermutation` takes a slice of `uint64`, because the C function does.
 
 Build the static library first:
 

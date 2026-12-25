@@ -1,0 +1,23 @@
+name: compose
+module: arithmetic
+status: implemented
+functions:
+  - compose
+signatures: |
+  pub fn compose(p: &[usize], q: &[usize], out: &mut [usize]) -> Result<(), Error>
+summary: "Product of two permutations of the same length."
+fixture: "tests/fixtures/values.tsv function=compose"
+formula: "out[i] = p[q[i]]."
+range_note: "p and q must be permutations of the same length n; out needs at least n items."
+citations:
+  - source: "Permutation, product and inverse (https://en.wikipedia.org/wiki/Permutation#Product_and_inverse)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "reference values of the fixture generator for compose"
+    test: tests/arithmetic.rs
+  - route: P
+    what: "p with its inverse gives the identity (inverse_composes_to_identity_beyond_fixture_sizes)"
+    test: tests/arithmetic.rs
+types: "usize slice"

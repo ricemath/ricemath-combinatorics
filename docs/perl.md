@@ -866,7 +866,7 @@ All results are exact integers. The module does no floating-point work. The C li
 
 ## Release notes
 
-Version 0.0.0. The module is not on CPAN.
+Version 0.1.0. The module is not on CPAN.
 
 ## Help
 

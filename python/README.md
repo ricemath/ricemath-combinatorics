@@ -4,7 +4,7 @@ Languages: [Rust](../README.md) · [C](../docs/c-api.md) · [Python](README.md) 
 
 Exact combinatorial functions for Python 3.10 or later. The package calls the
 C library with `ctypes`. Each wheel includes that library. It has no Python
-runtime or build dependencies. The package is not published.
+runtime or build dependencies.
 
 ## Install
 

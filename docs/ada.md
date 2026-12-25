@@ -1043,7 +1043,7 @@ All results are exact whole numbers. The library uses no floating-point numbers 
 
 ## Release notes
 
-- 0.0.0: first version. It has the 24 functions of the Rust library, the example of this page and the Alire manifest. It is not published.
+- 0.1.0: first version. It has the 24 functions of the Rust library, the example of this page and the Alire manifest. It is not published.
 
 ## Help
 

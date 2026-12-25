@@ -1,6 +1,6 @@
 [package]
 name = "ricemath-combinatorics"
-version = "0.0.0"
+version = "0.1.0"
 edition = "2024"
 rust-version = "1.85"
 description = "Combinatorial objects for Rust: rank, unrank and next for permutations, subsets and set partitions, Gray codes, integer partitions, necklaces and Pruefer codes. no_std, no allocation, exact integers."
@@ -9,8 +9,7 @@ readme = "README.md"
 keywords = ["combinatorics", "permutation", "gray-code", "ranking", "no-std"]
 categories = ["mathematics", "algorithms", "no-std"]
 repository = "https://github.com/ricemath/ricemath-combinatorics"
-# Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
-publish = false
+include = ["/src/**", "/tests/**", "/examples/**", "/README.md", "/LICENSE-MIT", "/LICENSE-APACHE", "/NOTICE", "/PROVENANCE.md", "/CHANGELOG.md", "/CITATION.cff", "/Cargo.toml"]
 
 [lib]
 name = "ricemath_combinatorics"
