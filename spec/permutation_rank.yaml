@@ -1,0 +1,28 @@
+name: permutation_rank
+module: permutation
+status: implemented
+functions:
+  - rank
+  - unrank
+signatures: |
+  pub fn rank(permutation: &[usize]) -> Result<u128, Error>
+  pub fn unrank(rank: u128, out: &mut [usize]) -> Result<(), Error>
+summary: "Lexicographic rank of a permutation of 0..n, and the permutation of a rank."
+fixture: "tests/fixtures/values.tsv function=permutation_rank"
+formula: "rank: result = result * (n - i) + (count of unused values below permutation[i]) over i; unrank divides the rank by factorials."
+range_note: "n at most 34 (MAX_LEN) because 34! is less than 2^128; rank is u128 counted from 0."
+citations:
+  - source: "Lehmer code (https://en.wikipedia.org/wiki/Lehmer_code)"
+    locator: "missing"
+    read: none
+  - source: "Factorial number system (https://en.wikipedia.org/wiki/Factorial_number_system)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "reference values of the fixture generator for permutation_rank"
+    test: tests/permutation.rs
+  - route: P
+    what: "input rules: duplicates, out of range, length above 34, rank too large (input_rules)"
+    test: tests/permutation.rs
+types: "usize slice, u128"

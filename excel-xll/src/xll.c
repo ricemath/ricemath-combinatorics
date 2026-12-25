@@ -10,7 +10,7 @@
 #define XLL_EXPORT __declspec(dllexport)
 #define MAX_CELLS 16384U
 #define MAX_TEXT 256U
-#define MAX_ARGS 12U
+#define MAX_ARGS 16U
 #define TYPE_MASK 0x0FFFU
 #define EXACT_LIMIT 9007199254740992.0 /* 2^53: the largest whole number a double holds exactly */
 
@@ -19,6 +19,8 @@ static _Thread_local XLOPER12 g_cells[MAX_CELLS];
 static _Thread_local size_t g_in_p[MAX_CELLS];
 static _Thread_local size_t g_in_q[MAX_CELLS];
 static _Thread_local size_t g_out[MAX_CELLS];
+static _Thread_local size_t g_work[MAX_CELLS];
+static _Thread_local uint64_t g_u64[MAX_CELLS];
 static XLOPER12 g_info;
 static XCHAR g_info_text[32];
 
@@ -213,6 +215,296 @@ static XLOPER12 *run_unary_i32(UnaryI32Fn fn, XLOPER12 *p)
     return (status == RM_COMBINATORICS_OK) ? return_number((double)value) : return_status(status);
 }
 
+/* ---- more arguments and results ---- */
+
+/* A whole number below 2^53 in a double argument. Returns 0 or the Excel error code. */
+static int32_t read_count(double v, size_t *out)
+{
+    if (!(v >= 0.0) || v >= EXACT_LIMIT || v != (double)(uint64_t)v) {
+        return xlerrNum;
+    }
+    *out = (size_t)v;
+    return 0;
+}
+
+static XLOPER12 *return_u128(rm_combinatorics_u128 value)
+{
+    if (value.hi != 0U || (double)value.lo >= EXACT_LIMIT) {
+        return return_error(xlerrNum);
+    }
+    return return_number((double)value.lo);
+}
+
+static XLOPER12 *return_u64(uint64_t value)
+{
+    return ((double)value >= EXACT_LIMIT) ? return_error(xlerrNum) : return_number((double)value);
+}
+
+/* The size of an output buffer: 1 to MAX_CELLS cells. */
+static int32_t read_buffer(double v, size_t *out)
+{
+    int32_t code = read_count(v, out);
+    if (code == 0 && (*out < 1U || *out > MAX_CELLS)) {
+        code = xlerrValue;
+    }
+    return code;
+}
+
+/* The next value of a row in place: the row, or #NUM! when there is no next value. */
+static XLOPER12 *return_next(int32_t status, int32_t has_next, const size_t *values, size_t count)
+{
+    if (status != RM_COMBINATORICS_OK) {
+        return return_status(status);
+    }
+    return (has_next != 0) ? return_row(values, count) : return_error(xlerrNum);
+}
+
+typedef int32_t (*SliceCountFn)(const size_t *, size_t, size_t *, size_t, size_t *, rm_combinatorics_detail *);
+typedef int32_t (*SliceU128Fn)(const size_t *, size_t, rm_combinatorics_u128 *, rm_combinatorics_detail *);
+typedef int32_t (*NSliceU128Fn)(size_t, const size_t *, size_t, rm_combinatorics_u128 *,
+                                rm_combinatorics_detail *);
+typedef int32_t (*NRankRowFn)(size_t, rm_combinatorics_u128, size_t *, size_t, rm_combinatorics_detail *);
+typedef int32_t (*NSliceNextFn)(size_t, size_t *, size_t, int32_t *, rm_combinatorics_detail *);
+typedef int32_t (*U64U64Fn)(uint64_t, uint64_t *, rm_combinatorics_detail *);
+typedef int32_t (*SliceIndexFn)(const uint64_t *, size_t, size_t *, rm_combinatorics_detail *);
+typedef int32_t (*NKU128Fn)(size_t, size_t, rm_combinatorics_u128 *, rm_combinatorics_detail *);
+typedef int32_t (*RankRowFn)(rm_combinatorics_u128, size_t *, size_t, rm_combinatorics_detail *);
+typedef int32_t (*NextU64Fn)(uint64_t *, size_t, int32_t *, rm_combinatorics_detail *);
+typedef int32_t (*NextSizeFn)(size_t *, size_t, int32_t *, rm_combinatorics_detail *);
+typedef int32_t (*NextIntPartFn)(size_t *, size_t, size_t, size_t *, int32_t *, rm_combinatorics_detail *);
+typedef int32_t (*PruferEncFn)(size_t, const size_t *, size_t, size_t *, size_t, size_t *, size_t,
+                               rm_combinatorics_detail *);
+typedef int32_t (*PruferDecFn)(const size_t *, size_t, size_t *, size_t, size_t *, size_t,
+                               rm_combinatorics_detail *);
+
+static XLOPER12 *run_slice_count_row(SliceCountFn fn, XLOPER12 *p, double out_size)
+{
+    size_t n = 0;
+    size_t out_len = 0;
+    size_t count = 0;
+    int32_t code = read_slice(p, g_in_p, &n);
+    if (code == 0) {
+        code = read_buffer(out_size, &out_len);
+    }
+    if (code != 0) {
+        return return_error(code);
+    }
+    int32_t status = fn(g_in_p, n, g_out, out_len, &count, NULL);
+    return (status == RM_COMBINATORICS_OK) ? return_row(g_out, count) : return_status(status);
+}
+
+static XLOPER12 *run_slice_u128(SliceU128Fn fn, XLOPER12 *p)
+{
+    size_t n = 0;
+    rm_combinatorics_u128 value = {0, 0};
+    int32_t code = read_slice(p, g_in_p, &n);
+    if (code != 0) {
+        return return_error(code);
+    }
+    int32_t status = fn(g_in_p, n, &value, NULL);
+    return (status == RM_COMBINATORICS_OK) ? return_u128(value) : return_status(status);
+}
+
+static XLOPER12 *run_n_slice_u128(NSliceU128Fn fn, double n_arg, XLOPER12 *items)
+{
+    size_t n = 0;
+    size_t len = 0;
+    rm_combinatorics_u128 value = {0, 0};
+    int32_t code = read_count(n_arg, &n);
+    if (code == 0) {
+        code = read_slice(items, g_in_p, &len);
+    }
+    if (code != 0) {
+        return return_error(code);
+    }
+    int32_t status = fn(n, g_in_p, len, &value, NULL);
+    return (status == RM_COMBINATORICS_OK) ? return_u128(value) : return_status(status);
+}
+
+static XLOPER12 *run_n_rank_row(NRankRowFn fn, double n_arg, double rank_arg, double out_size)
+{
+    size_t n = 0;
+    size_t rank = 0;
+    size_t out_len = 0;
+    int32_t code = read_count(n_arg, &n);
+    if (code == 0) {
+        code = read_count(rank_arg, &rank);
+    }
+    if (code == 0) {
+        code = read_buffer(out_size, &out_len);
+    }
+    if (code != 0) {
+        return return_error(code);
+    }
+    rm_combinatorics_u128 rank128 = {(uint64_t)rank, 0};
+    int32_t status = fn(n, rank128, g_out, out_len, NULL);
+    return (status == RM_COMBINATORICS_OK) ? return_row(g_out, out_len) : return_status(status);
+}
+
+static XLOPER12 *run_n_slice_next(NSliceNextFn fn, double n_arg, XLOPER12 *items)
+{
+    size_t n = 0;
+    size_t len = 0;
+    int32_t has_next = 0;
+    int32_t code = read_count(n_arg, &n);
+    if (code == 0) {
+        code = read_slice(items, g_in_p, &len);
+    }
+    if (code != 0) {
+        return return_error(code);
+    }
+    int32_t status = fn(n, g_in_p, len, &has_next, NULL);
+    return return_next(status, has_next, g_in_p, len);
+}
+
+static XLOPER12 *run_u64_u64(U64U64Fn fn, double value)
+{
+    size_t n = 0;
+    uint64_t out = 0;
+    int32_t code = read_count(value, &n);
+    if (code != 0) {
+        return return_error(code);
+    }
+    int32_t status = fn((uint64_t)n, &out, NULL);
+    return (status == RM_COMBINATORICS_OK) ? return_u64(out) : return_status(status);
+}
+
+static XLOPER12 *run_slice_index(SliceIndexFn fn, XLOPER12 *p)
+{
+    size_t n = 0;
+    size_t out = 0;
+    int32_t code = read_slice(p, g_in_p, &n);
+    if (code != 0) {
+        return return_error(code);
+    }
+    for (size_t i = 0; i < n; i++) {
+        g_u64[i] = (uint64_t)g_in_p[i];
+    }
+    int32_t status = fn(g_u64, n, &out, NULL);
+    return (status == RM_COMBINATORICS_OK) ? return_u64((uint64_t)out) : return_status(status);
+}
+
+static XLOPER12 *run_nk_u128(NKU128Fn fn, double n_arg, double k_arg)
+{
+    size_t n = 0;
+    size_t k = 0;
+    rm_combinatorics_u128 value = {0, 0};
+    int32_t code = read_count(n_arg, &n);
+    if (code == 0) {
+        code = read_count(k_arg, &k);
+    }
+    if (code != 0) {
+        return return_error(code);
+    }
+    int32_t status = fn(n, k, &value, NULL);
+    return (status == RM_COMBINATORICS_OK) ? return_u128(value) : return_status(status);
+}
+
+static XLOPER12 *run_rank_row(RankRowFn fn, double rank_arg, double out_size)
+{
+    size_t rank = 0;
+    size_t out_len = 0;
+    int32_t code = read_count(rank_arg, &rank);
+    if (code == 0) {
+        code = read_buffer(out_size, &out_len);
+    }
+    if (code != 0) {
+        return return_error(code);
+    }
+    rm_combinatorics_u128 rank128 = {(uint64_t)rank, 0};
+    int32_t status = fn(rank128, g_out, out_len, NULL);
+    return (status == RM_COMBINATORICS_OK) ? return_row(g_out, out_len) : return_status(status);
+}
+
+static XLOPER12 *run_next_u64(NextU64Fn fn, XLOPER12 *p)
+{
+    size_t n = 0;
+    int32_t has_next = 0;
+    int32_t code = read_slice(p, g_in_p, &n);
+    if (code != 0) {
+        return return_error(code);
+    }
+    for (size_t i = 0; i < n; i++) {
+        g_u64[i] = (uint64_t)g_in_p[i];
+    }
+    int32_t status = fn(g_u64, n, &has_next, NULL);
+    for (size_t i = 0; i < n; i++) {
+        g_out[i] = (size_t)g_u64[i];
+    }
+    return return_next(status, has_next, g_out, n);
+}
+
+static XLOPER12 *run_next_size(NextSizeFn fn, XLOPER12 *p)
+{
+    size_t n = 0;
+    int32_t has_next = 0;
+    int32_t code = read_slice(p, g_in_p, &n);
+    if (code != 0) {
+        return return_error(code);
+    }
+    int32_t status = fn(g_in_p, n, &has_next, NULL);
+    return return_next(status, has_next, g_in_p, n);
+}
+
+static XLOPER12 *run_next_int_part(NextIntPartFn fn, XLOPER12 *p, double len_arg)
+{
+    size_t n = 0;
+    size_t len = 0;
+    size_t new_len = 0;
+    int32_t has_next = 0;
+    int32_t code = read_slice(p, g_in_p, &n);
+    if (code == 0) {
+        code = read_count(len_arg, &len);
+    }
+    if (code != 0) {
+        return return_error(code);
+    }
+    int32_t status = fn(g_in_p, n, len, &new_len, &has_next, NULL);
+    return return_next(status, has_next, g_in_p, new_len);
+}
+
+static XLOPER12 *run_prufer_enc(PruferEncFn fn, double n_arg, XLOPER12 *edges, double work_size, double out_size)
+{
+    size_t n = 0;
+    size_t len = 0;
+    size_t work_len = 0;
+    size_t out_len = 0;
+    int32_t code = read_count(n_arg, &n);
+    if (code == 0) {
+        code = read_slice(edges, g_in_p, &len);
+    }
+    if (code == 0) {
+        code = read_buffer(work_size, &work_len);
+    }
+    if (code == 0) {
+        code = read_buffer(out_size, &out_len);
+    }
+    if (code != 0) {
+        return return_error(code);
+    }
+    int32_t status = fn(n, g_in_p, len, g_work, work_len, g_out, out_len, NULL);
+    return (status == RM_COMBINATORICS_OK) ? return_row(g_out, out_len) : return_status(status);
+}
+
+static XLOPER12 *run_prufer_dec(PruferDecFn fn, XLOPER12 *code_arg, double work_size, double out_size)
+{
+    size_t len = 0;
+    size_t work_len = 0;
+    size_t out_len = 0;
+    int32_t code = read_slice(code_arg, g_in_p, &len);
+    if (code == 0) {
+        code = read_buffer(work_size, &work_len);
+    }
+    if (code == 0) {
+        code = read_buffer(out_size, &out_len);
+    }
+    if (code != 0) {
+        return return_error(code);
+    }
+    int32_t status = fn(g_in_p, len, g_work, work_len, g_out, out_len, NULL);
+    return (status == RM_COMBINATORICS_OK) ? return_row(g_out, out_len) : return_status(status);
+}
+
 /* ---- the UDFs: one X-macro row each ---- */
 
 // NOLINTNEXTLINE(bugprone-macro-parentheses): name is pasted into an identifier
@@ -223,15 +515,57 @@ static XLOPER12 *run_unary_i32(UnaryI32Fn fn, XLOPER12 *p)
 #define RM_SIG_unary_u64(name) XLL_EXPORT XLOPER12 *xll_##name(XLOPER12 *p)
 // NOLINTNEXTLINE(bugprone-macro-parentheses): name is pasted into an identifier
 #define RM_SIG_unary_i32(name) XLL_EXPORT XLOPER12 *xll_##name(XLOPER12 *p)
+// NOLINTNEXTLINE(bugprone-macro-parentheses): name is pasted into an identifier
+#define RM_SIG_slice_count_row(name) XLL_EXPORT XLOPER12 *xll_##name(XLOPER12 *p, double out_size)
+// NOLINTNEXTLINE(bugprone-macro-parentheses): name is pasted into an identifier
+#define RM_SIG_slice_u128(name) XLL_EXPORT XLOPER12 *xll_##name(XLOPER12 *p)
+// NOLINTNEXTLINE(bugprone-macro-parentheses): name is pasted into an identifier
+#define RM_SIG_n_slice_u128(name) XLL_EXPORT XLOPER12 *xll_##name(double n, XLOPER12 *items)
+// NOLINTNEXTLINE(bugprone-macro-parentheses): name is pasted into an identifier
+#define RM_SIG_n_rank_row(name) XLL_EXPORT XLOPER12 *xll_##name(double n, double rank, double out_size)
+// NOLINTNEXTLINE(bugprone-macro-parentheses): name is pasted into an identifier
+#define RM_SIG_n_slice_next(name) XLL_EXPORT XLOPER12 *xll_##name(double n, XLOPER12 *items)
+// NOLINTNEXTLINE(bugprone-macro-parentheses): name is pasted into an identifier
+#define RM_SIG_u64_u64(name) XLL_EXPORT XLOPER12 *xll_##name(double value)
+// NOLINTNEXTLINE(bugprone-macro-parentheses): name is pasted into an identifier
+#define RM_SIG_slice_index(name) XLL_EXPORT XLOPER12 *xll_##name(XLOPER12 *p)
+// NOLINTNEXTLINE(bugprone-macro-parentheses): name is pasted into an identifier
+#define RM_SIG_nk_u128(name) XLL_EXPORT XLOPER12 *xll_##name(double n, double k)
+// NOLINTNEXTLINE(bugprone-macro-parentheses): name is pasted into an identifier
+#define RM_SIG_rank_row(name) XLL_EXPORT XLOPER12 *xll_##name(double rank, double out_size)
+// NOLINTNEXTLINE(bugprone-macro-parentheses): name is pasted into an identifier
+#define RM_SIG_next_u64(name) XLL_EXPORT XLOPER12 *xll_##name(XLOPER12 *p)
+// NOLINTNEXTLINE(bugprone-macro-parentheses): name is pasted into an identifier
+#define RM_SIG_next_size(name) XLL_EXPORT XLOPER12 *xll_##name(XLOPER12 *p)
+// NOLINTNEXTLINE(bugprone-macro-parentheses): name is pasted into an identifier
+#define RM_SIG_next_int_part(name) XLL_EXPORT XLOPER12 *xll_##name(XLOPER12 *p, double len)
+// NOLINTNEXTLINE(bugprone-macro-parentheses): name is pasted into an identifier
+#define RM_SIG_prufer_enc(name) XLL_EXPORT XLOPER12 *xll_##name(double n, XLOPER12 *edges, double work_size, double out_size)
+// NOLINTNEXTLINE(bugprone-macro-parentheses): name is pasted into an identifier
+#define RM_SIG_prufer_dec(name) XLL_EXPORT XLOPER12 *xll_##name(XLOPER12 *code, double work_size, double out_size)
 #define RM_CALL_unary_slice(name) return run_unary_slice(rm_combinatorics_##name, p)
 #define RM_CALL_binary_slice(name) return run_binary_slice(rm_combinatorics_##name, p, q)
 #define RM_CALL_unary_u64(name) return run_unary_u64(rm_combinatorics_##name, p)
 #define RM_CALL_unary_i32(name) return run_unary_i32(rm_combinatorics_##name, p)
+#define RM_CALL_slice_count_row(name) return run_slice_count_row(rm_combinatorics_##name, p, out_size)
+#define RM_CALL_slice_u128(name) return run_slice_u128(rm_combinatorics_##name, p)
+#define RM_CALL_n_slice_u128(name) return run_n_slice_u128(rm_combinatorics_##name, n, items)
+#define RM_CALL_n_rank_row(name) return run_n_rank_row(rm_combinatorics_##name, n, rank, out_size)
+#define RM_CALL_n_slice_next(name) return run_n_slice_next(rm_combinatorics_##name, n, items)
+#define RM_CALL_u64_u64(name) return run_u64_u64(rm_combinatorics_##name, value)
+#define RM_CALL_slice_index(name) return run_slice_index(rm_combinatorics_##name, p)
+#define RM_CALL_nk_u128(name) return run_nk_u128(rm_combinatorics_##name, n, k)
+#define RM_CALL_rank_row(name) return run_rank_row(rm_combinatorics_##name, rank, out_size)
+#define RM_CALL_next_u64(name) return run_next_u64(rm_combinatorics_##name, p)
+#define RM_CALL_next_size(name) return run_next_size(rm_combinatorics_##name, p)
+#define RM_CALL_next_int_part(name) return run_next_int_part(rm_combinatorics_##name, p, len)
+#define RM_CALL_prufer_enc(name) return run_prufer_enc(rm_combinatorics_##name, n, edges, work_size, out_size)
+#define RM_CALL_prufer_dec(name) return run_prufer_dec(rm_combinatorics_##name, code, work_size, out_size)
 
-#define RM_UDF(name, id, shape, types, args, help, h1, h2) RM_SIG_##shape(name);
+#define RM_UDF(name, id, shape, types, args, help, h1, h2, h3, h4) RM_SIG_##shape(name);
 #include "udf_list.h"
 #undef RM_UDF
-#define RM_UDF(name, id, shape, types, args, help, h1, h2) \
+#define RM_UDF(name, id, shape, types, args, help, h1, h2, h3, h4) \
     RM_SIG_##shape(name) \
     { \
         RM_CALL_##shape(name); \
@@ -245,11 +579,11 @@ typedef struct UdfRow {
     const char *name;
     const char *args;
     const char *help;
-    const char *arg_help[2];
+    const char *arg_help[4];
 } UdfRow;
 
-#define RM_UDF(name, id, shape, types, args, help, h1, h2) \
-    {"xll_" #name, types, "COMBINATORICS." id, args, help, {h1, h2}},
+#define RM_UDF(name, id, shape, types, args, help, h1, h2, h3, h4) \
+    {"xll_" #name, types, "COMBINATORICS." id, args, help, {h1, h2, h3, h4}},
 static const UdfRow k_rows[] = {
 #include "udf_list.h"
 };
@@ -282,7 +616,10 @@ static int register_row(const UdfRow *row, const XLOPER12 *module)
     XLOPER12 args[MAX_ARGS];
     XLOPER12 *ptrs[MAX_ARGS];
     XLOPER12 result;
-    int nargs = (row->arg_help[1] != NULL) ? 2 : 1;
+    int nargs = 0;
+    while (nargs < 4 && row->arg_help[nargs] != NULL) {
+        nargs++;
+    }
     int count = 10 + nargs;
 
     memset(args, 0, sizeof args);

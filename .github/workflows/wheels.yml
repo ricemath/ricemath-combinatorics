@@ -2,7 +2,7 @@ name: wheels
 
 on:
   push:
-    tags: ["v*"]
+    tags: ["py-v*"]
   workflow_dispatch:
 
 permissions:
@@ -10,12 +10,31 @@ permissions:
 
 jobs:
   platform-wheels:
-    uses: ricemath/ricemath-beams/.github/workflows/platform-wheels.yml@6cf2475ec82d46cb8d273a26d73ce2a2e5d3d3cb
+    uses: ./.github/workflows/platform-wheels.yml
     with:
-      python-package: ricemath_combinatorics
+      python-package: pyrmathcombinatorics
+      package-kind: ctypes
+      c-library-dir: capi
       c-library-package: ricemath-combinatorics-capi
-      replay-package: ricemath-combinatorics-capi
+      replay-package: ricemath-combinatorics
       replay-results-variable: RICEMATH_COMBINATORICS_REPLAY_RESULTS
       library-stem: ricemath_combinatorics_capi
+      test-command: python -X utf8 -m unittest discover -s python/tests -v
 
-  # No upload exists yet: the owner adds the publish job (environment pypi) with the first publish.
+  publish:
+    name: publish
+    needs: platform-wheels
+    if: startsWith(github.ref, 'refs/tags/py-v')
+    runs-on: ubuntu-24.04
+    environment: pypi
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          pattern: wheels-*
+          path: dist
+          merge-multiple: true
+      - uses: pypa/gh-action-pypi-publish@ed0c53931b1dc9bd32cbe73a98c7f6766f8a527e # v1.13.0
+        with:
+          packages-dir: dist

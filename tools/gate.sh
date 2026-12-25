@@ -4,14 +4,25 @@
 # "GATE GREEN".
 set -euo pipefail
 export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$HOME/.local/rlang/bin:$PATH"
+[ -d "$HOME/.local/opt/gnatcheck/gate-bin" ] && PATH="$PATH:$HOME/.local/opt/gnatcheck/gate-bin"
 cd "$(dirname "$0")/.."
 export CARGO_NET_OFFLINE=true
 J="-j 2"
 
 step() { printf '\n== %s\n' "$*"; }
 
+require_tool() {
+  if ! command -v "$1" >/dev/null 2>&1; then
+    echo "GATE FAILED: required tool $1 is missing" >&2
+    exit 1
+  fi
+}
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
+
+step "spec files match the public functions (standard-library check)"
+python3 -I tools/check_specs.py
 
 step "cargo fmt --check"
 cargo fmt --all --check
@@ -76,6 +87,14 @@ if grep -E '^\s*-?\s*uses:' .github/workflows/maven.yml | grep -Ev '@[0-9a-f]{40
 if grep -E 'uses:\s*ricemath/' .github/workflows/maven.yml; then echo "ERROR: maven.yml uses a workflow of another repository"; exit 1; fi
 grep -q "startsWith(github.ref, 'refs/tags/v')" .github/workflows/maven.yml
 grep -q 'environment: maven-central' .github/workflows/maven.yml
+step "C# binding (net10.0): build with no package source, format check, fixture replay"
+bash csharp/tools/test.sh
+step "C# package: pack for this platform, check the metadata, replay from the package"
+bash csharp/tools/pack.sh
+if grep -E '^\s*-?\s*uses:' .github/workflows/nuget.yml | grep -Ev '@[0-9a-f]{40}( |$)'; then echo "ERROR: nuget.yml has an action without a full commit id"; exit 1; fi
+if grep -E 'uses:\s*ricemath/' .github/workflows/nuget.yml; then echo "ERROR: nuget.yml uses a workflow of another repository"; exit 1; fi
+grep -q "startsWith(github.ref, 'refs/tags/v')" .github/workflows/nuget.yml
+grep -q 'environment: nuget' .github/workflows/nuget.yml
 step "JavaScript lint v1"
 JS_FILES=$(find wasm js tools \( -name '*.js' -o -name '*.mjs' \) 2>/dev/null | sort || true)
 if [ -z "$JS_FILES" ]; then echo "SKIPPED: no JavaScript files"; fi
@@ -110,6 +129,10 @@ for f in $(find tools -name '*.sh' | sort); do bash -n "$f"; done
 
 step "cargo test"
 cargo test --offline --locked $J --workspace
+
+step "validation report is made again and matches docs/validation-report.json"
+cargo run --offline --locked $J --quiet --example validation_report -- target/validation-report.json
+cmp docs/validation-report.json target/validation-report.json
 
 step "cargo test --no-default-features (no_std mode on the host)"
 cargo test --offline --locked $J --no-default-features
@@ -222,6 +245,32 @@ if have_go "no Go cross builds"; then
   (cd go && CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...)
 fi
 
+step "Ada: required tools (a missing tool fails the gate with its name)"
+for tool in gnat gprbuild gnatformat gnatcheck gnatprove; do
+  require_tool "$tool"
+done
+if [ ! -f /usr/share/gpr/aunit.gpr ] && [ ! -f "$HOME/.local/share/gpr/aunit.gpr" ] && [ -z "${GPR_PROJECT_PATH:-}" ]; then
+  echo "GATE FAILED: required tool AUnit (aunit.gpr) is missing" >&2
+  exit 1
+fi
+ADA_OUT="$PWD/target/ada"
+
+step "Ada: build, warnings are errors"
+gprbuild -q -P ada/ricemath_combinatorics.gpr -XADA_BUILD_DIR="$ADA_OUT"
+
+step "Ada: gnatformat --check"
+gnatformat --check -P ada/ricemath_combinatorics.gpr -XADA_BUILD_DIR="$ADA_OUT"
+
+step "Ada: gnatcheck"
+(cd ada && gnatcheck -q -P ricemath_combinatorics.gpr -XADA_BUILD_DIR="$ADA_OUT" --subdirs=check -rules -from=gnatcheck.rules)
+
+step "Ada: gnatprove level 2, silver"
+gnatprove -P ada/ricemath_combinatorics.gpr -XADA_BUILD_DIR="$ADA_OUT" --level=2 --mode=silver -j2 --warnings=error
+
+step "Ada: AUnit tests (Float and Long_Float)"
+gprbuild -q -P ada/tests/ricemath_tests.gpr -XADA_BUILD_DIR="$ADA_OUT"
+"$ADA_OUT/test_main" "$PWD/Cargo.toml"
+
 PATH="$PATH:$HOME/perl5/bin"; export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 PERL_FILES=$(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort)
 PERL_PM=$(find perl -type f -name '*.pm' | sort)
@@ -318,5 +367,40 @@ else
   : > target/xll/fixture_results.tsv
 fi
 XDG_RUNTIME_DIR="$PWD/target/xll/run" TMPDIR="$PWD/target/xll/tmp" WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_combinatorics.xll target/xll/fixture_results.tsv tests/fixtures
+
+step "MATLAB: generated files match the C header"
+python3 -I tools/matlab/gen_mex.py --check
+step "MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)"
+MATLAB_T0=$SECONDS
+if grep -rnE 'mh:ignore_style *$|mh:ignore_style *--? *$|pragma Justify *\([^,)]*\) *;|pragma Justify *\([^,)]*, *"[^"]*" *\) *;' matlab --include='*.m' | grep -v 'matlab/generated/' ; then
+  echo "ERROR: a MATLAB lint exception has no reason"; exit 1
+fi
+for mh in mh_style mh_lint mh_metric; do
+  if have "$mh"; then (cd matlab && "$mh" $([ "$mh" = mh_metric ] && echo --ci || echo --brief) .); else echo "SKIPPED: $mh is not installed"; fi
+done
+step "MATLAB: MEX gateway C lint"
+if ! have mkoctfile; then echo "SKIPPED: mkoctfile is not installed"
+else
+  M_INC="-Icapi/include -Imatlab/src -Imatlab/generated"
+  M_SYS="-isystem $(mkoctfile -p OCTINCLUDEDIR)"
+  gcc -std=c99 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer $M_INC $M_SYS -c matlab/src/mex_core.c -o /dev/null
+  if have clang-tidy; then clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet matlab/src/mex_core.c -- -std=c99 $M_INC $M_SYS; else echo "SKIPPED: clang-tidy is not installed"; fi
+  if have cppcheck; then cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet $M_INC matlab/src/mex_core.c; else echo "SKIPPED: cppcheck is not installed"; fi
+fi
+step "MATLAB: mkoctfile --mex build and Octave tests"
+if ! have octave || ! have mkoctfile; then echo "SKIPPED: octave or mkoctfile is not installed"
+else
+  cargo build --offline --locked $J --release -p ricemath-combinatorics-capi
+  mkdir -p target/matlab
+  CFLAGS="-std=c99 -O2 -Wall -Wextra -Werror" mkoctfile --mex -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c target/release/libricemath_combinatorics_capi.a -ldl -lpthread -lm -o target/matlab/ricemath_combinatorics_mex.mex
+  if [ -f wasm/examples/fixture_results.rs ]; then
+    cargo run --offline --locked $J --quiet -p ricemath-combinatorics-wasm --example fixture_results > target/matlab/fixture_results.tsv
+  else
+    echo "NOTE: wasm/examples/fixture_results.rs does not exist yet; the results file is empty"
+    : > target/matlab/fixture_results.tsv
+  fi
+  RICEMATH_COMBINATORICS_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
+fi
+echo "MATLAB steps took $((SECONDS - MATLAB_T0)) seconds"
 
 printf '\nGATE GREEN\n'

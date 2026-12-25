@@ -1,6 +1,6 @@
 # C API
 
-Languages: [Rust](../README.md) · [C](c-api.md) · [Python](../python/README.md) · [JavaScript and TypeScript](../wasm/js/README.md) · [Java](../java/README.md)
+Languages: [Rust](../README.md) · [C](c-api.md) · [Python](../python/README.md) · [JavaScript and TypeScript](../wasm/js/README.md) · [Java](../java/README.md) · [C# and .NET](../csharp/README.md)
 
 Build the library and link a C99 program:
 
@@ -11,7 +11,7 @@ cc -std=c99 -I capi/include capi/tests/example.c \
 target/release/c-example
 ```
 
-The crate also builds a shared library and an rlib. The crate is not published.
+The crate also builds a shared library and an rlib.
 Include `ricemath_combinatorics.h`. Generate the header with
 `python3 -I tools/gen_capi.py`. The gate checks that it matches the exports.
 
@@ -31,15 +31,29 @@ archives and attaches them to the release, with `SHA256SUMS.txt`.
 
 On Windows, link `ricemath_combinatorics_capi.dll.lib` and keep the DLL near the program.
 
-Platforms (shared and static library in each archive):
+Archives (shared and static library in each). Take the normal archive unless you know your processor:
 
-| Platform | Target | Archive |
-|---|---|---|
-| Linux x86_64 | `x86_64-unknown-linux-gnu` | `.tar.gz` |
-| Linux aarch64 | `aarch64-unknown-linux-gnu` | `.tar.gz` |
-| macOS x86_64 | `x86_64-apple-darwin` | `.tar.gz` |
-| macOS aarch64 | `aarch64-apple-darwin` | `.tar.gz` |
-| Windows x86_64 | `x86_64-pc-windows-msvc` | `.zip` |
+| Archive | Target | Level | Format |
+|---|---|---|---|
+| `ricemath-combinatorics-capi-<version>-<target>` (normal, recommended) | each target below | baseline | `.tar.gz`, or `.zip` on Windows |
+| Linux x86_64 | `x86_64-unknown-linux-gnu` | baseline | `.tar.gz` |
+| Linux aarch64 | `aarch64-unknown-linux-gnu` | baseline | `.tar.gz` |
+| macOS x86_64 | `x86_64-apple-darwin` | baseline | `.tar.gz` |
+| macOS aarch64 | `aarch64-apple-darwin` | baseline | `.tar.gz` |
+| Windows x86_64 | `x86_64-pc-windows-msvc` | baseline | `.zip` |
+| Windows ARM64 | `aarch64-pc-windows-msvc` | baseline | `.zip` |
+| `...-x86_64-unknown-linux-gnu-x86-64-v3` | Linux x86_64 | x86-64-v3 | `.tar.gz` |
+| `...-x86_64-unknown-linux-gnu-x86-64-v4` | Linux x86_64 | x86-64-v4 | `.tar.gz` |
+| `...-x86_64-pc-windows-msvc-x86-64-v3` | Windows x86_64 | x86-64-v3 | `.zip` |
+| `...-x86_64-pc-windows-msvc-x86-64-v4` | Windows x86_64 | x86-64-v4 | `.zip` |
+
+The level archives use `-C target-cpu=<level> -C target-feature=-fma`, so no fused
+multiply-add changes a result bit. Each one gives the same results as the normal archive.
+A level archive that the build runner could not run says `built and not run` in the release text.
+
+To see the level of a processor on Linux, run `/lib64/ld-linux-x86-64.so.2 --help`.
+It lists `x86-64-v3 (supported, searched)` and `x86-64-v4 (...)` when the processor has them.
+A program stops on a processor below the level of its archive.
 
 ## Types and buffers
 

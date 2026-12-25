@@ -2,6 +2,22 @@
 
 ## Unreleased
 
+- The C release adds archives for Windows ARM64 and for x86-64-v3 and x86-64-v4 (Linux and Windows); the normal archives stay baseline.
+
+- Add `spec/*.yaml`, one spec file for each public function (or group of forms), `tools/check_specs.py`, `examples/validation_report.rs` and `docs/validation-report.json`. The gate checks the specs and makes the validation report again.
+
+- Add `platform-wheels.yml` and `platform-tests.yml` to `.github/workflows/`. `wheels.yml` and `release-ci.yml` call these files, not files of another repository.
+
+- Publish the Python package to PyPI from the tag `py-v*`, and set the version 0.1.0 in every package.
+
+## 0.1.0 - 2026-12-24
+
+- Add the release files: the workflows `release.yml`, `npm.yml` and `cpan.yml` (a tag publishes, a manual start is a dry run),
+  the licence files and the changelog in `go/`, the Go module path `ricemath.com/combinatorics`, and `docs/release-first.md`.
+- Add the NuGet package `RiceMath.Combinatorics` with the C library for each built platform, and the workflow `nuget.yml`.
+  The gate packs it and replays the C# tests from the package.
+- Add `csharp/`: all 24 C functions as the .NET assembly `RiceMath.Combinatorics` (`net10.0`, `LibraryImport`).
+  Replay exact fixtures. Check errors, four threads, strict build and format. Add the user page.
 - Add the workflow `c-release.yml`: prebuilt C library archives for Linux, macOS and Windows, published on a version tag.
 - Add `fortran/`: ISO C interfaces for all 24 C functions.
   Replay the fixtures. Check errors and the complete example with fpm.

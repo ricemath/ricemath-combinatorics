@@ -1,0 +1,20 @@
+name: next_permutation
+module: permutation
+status: implemented
+functions:
+  - next_permutation
+signatures: |
+  pub fn next_permutation<T: Ord>(items: &mut [T]) -> bool
+summary: "Rearranges a slice into the next lexicographic arrangement; equal items allowed."
+fixture: "tests/fixtures/values.tsv function=next_permutation"
+formula: "Find the last i with items[i] < items[i+1]; swap items[i] with the last larger item to its right; reverse the tail."
+range_note: "Any ordered slice length; returns false and sorts the slice at the last arrangement."
+citations:
+  - source: "Permutation, generation in lexicographic order (https://en.wikipedia.org/wiki/Permutation#Generation_in_lexicographic_order)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "reference values of the fixture generator for next_permutation"
+    test: tests/permutation.rs
+types: "generic T: Ord, bool"

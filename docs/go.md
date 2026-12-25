@@ -12,18 +12,18 @@ The Go package `combinatorics` numbers, lists and counts small collections of ob
 | 2 | Combination and necklace | done |
 | 3 | Partition, permutation and tree | done |
 | 4 | This document and the checked example | done |
-| 5 | cgo package | planned |
+| 5 | cgo package | done |
 
 ## Use
 
-- Module path: `github.com/ricemath/ricemath-combinatorics/go`.
+- Module path: `ricemath.com/combinatorics`.
 - Package name: `combinatorics`.
 - You need Go 1.24 or newer. The package uses the standard library only.
 - The package is not published. Use it from a clone. Add a `replace` line to your `go.mod`:
 
 ```text
-require github.com/ricemath/ricemath-combinatorics/go v0.0.0
-replace github.com/ricemath/ricemath-combinatorics/go => ../ricemath-combinatorics/go
+require ricemath.com/combinatorics v0.1.0
+replace ricemath.com/combinatorics => ../ricemath-combinatorics/go
 ```
 
 ## API
@@ -123,6 +123,31 @@ text: p: must hold each of 0..n one time
 ```
 
 Go checks `ExampleSetPartitionRank` in the same way. It prints `rank of [0] is 0`.
+
+## cgo package
+
+The import path is `ricemath.com/combinatorics/cgo` (package `combinatoricscgo`). It calls the Rust code itself through the C library of `capi/`. It has the names and signatures of package `combinatorics` for all 24 functions. `NextPermutation` takes a slice of `uint64`, because the C function does.
+
+Build the static library first:
+
+```text
+cargo build --release -p ricemath-combinatorics-capi
+```
+
+The package needs cgo and a C compiler. With `CGO_ENABLED=0` only its package comment is built, so the cross builds of the gate pass. A status of the C library becomes the error of package `combinatorics` with the same type and input name. A `LengthError` from this package has `Expected` and `Found` at zero.
+
+The test `TestAgreementOnFixtureRows` runs each row of `tests/fixtures/values.tsv` on both packages. They give the same value or the same error kind on every row.
+
+One run of `go test -bench . -benchtime 200000x ./cgo/` on an Intel Xeon E5-2699 v4:
+
+| Benchmark | ns/op |
+| --- | --- |
+| `BenchmarkInverseGo` | 7.5 |
+| `BenchmarkInverseCgo` | 1019 |
+| `BenchmarkSetPartitionRankGo` | 529 |
+| `BenchmarkSetPartitionRankCgo` | 1833 |
+
+Each cgo call copies its arguments to C memory and crosses the cgo boundary, so the pure Go package is faster for small inputs. Use the pure Go package by default. Use the cgo package only when you need the results of the Rust code itself.
 
 [https://justanyone.com](https://justanyone.com)
 

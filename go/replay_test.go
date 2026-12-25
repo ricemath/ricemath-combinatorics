@@ -10,7 +10,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/ricemath/ricemath-combinatorics/go/internal/fixture"
+	"ricemath.com/combinatorics/internal/fixture"
 )
 
 // This file ports tests/common/mod.rs. The Rust helpers hold no tolerance: a

@@ -5,7 +5,7 @@
   <modelVersion>4.0.0</modelVersion>
   <groupId>com.ricemath</groupId>
   <artifactId>ricemath-combinatorics</artifactId>
-  <version>0.0.0</version>
+  <version>0.1.0</version>
   <name>ricemath-combinatorics</name>
   <description>Exact combinatorial ranks, successors and counts for Java, with native libraries included.</description>
   <url>https://ricemath.com</url>

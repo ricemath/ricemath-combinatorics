@@ -1,3 +1,3 @@
-module github.com/ricemath/ricemath-combinatorics/go
+module ricemath.com/combinatorics
 
 go 1.24

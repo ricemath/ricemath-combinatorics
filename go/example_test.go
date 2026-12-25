@@ -4,7 +4,7 @@ import (
 	"errors"
 	"fmt"
 
-	combinatorics "github.com/ricemath/ricemath-combinatorics/go"
+	combinatorics "ricemath.com/combinatorics"
 )
 
 func ExampleInverse() {

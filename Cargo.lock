@@ -4,18 +4,18 @@ version = 4
 
 [[package]]
 name = "ricemath-combinatorics"
-version = "0.0.0"
+version = "0.1.0"
 
 [[package]]
 name = "ricemath-combinatorics-capi"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "ricemath-combinatorics",
 ]
 
 [[package]]
 name = "ricemath-combinatorics-wasm"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "ricemath-combinatorics",
 ]

@@ -1,6 +1,6 @@
 # ricemath-combinatorics for Fortran
 
-Languages: [Rust](../README.md) · [C](../docs/c-api.md) · [Python](../python/README.md) · [JavaScript and TypeScript](../wasm/js/README.md) · [Java](../java/README.md) · **Fortran**
+Languages: [Rust](../README.md) · [C](../docs/c-api.md) · [Python](../python/README.md) · [JavaScript and TypeScript](../wasm/js/README.md) · [Java](../java/README.md) · [C# and .NET](../csharp/README.md) · **Fortran**
 
 This library numbers, lists and counts orderings, subsets, set partitions,
 integer partitions, rings of beads and labelled trees. It also converts Gray codes.
