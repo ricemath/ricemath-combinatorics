@@ -114,7 +114,7 @@ def test_ref_to_unknown_work_fails() -> None:
 
 
 def test_via_missing_fails() -> None:
-    """read = via without a via key fails."""
+    """A ref with read via and no via key fails."""
     fails("needs `via`", funcs=FUNCS.replace('"direct"', '"via"'))
 
 
@@ -124,7 +124,7 @@ def test_heading_missing_fails() -> None:
 
 
 def test_direct_ref_without_locator_fails() -> None:
-    """A direct ref with locator missing fails."""
+    """A direct ref whose locator is missing fails."""
     fails("needs a locator", funcs=FUNCS.replace('"p. 1"', '"missing"'))
 
 
