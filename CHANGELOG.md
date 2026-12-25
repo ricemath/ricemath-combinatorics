@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Add `COMBINATORICS.PERMUTATION_RANK` and `COMBINATORICS.PERMUTATION_UNRANK` to `excel-xll/`, with a replay and error tests.
 - Gate: the COBOL steps use the `cobc` whose version was checked (no `/usr/bin` PATH override). The version check requires GnuCOBOL 3.2 or later. A failed replay prints the last lines of its output.
 - Add `cobol/`: copybooks and `CALL` of all 24 C functions for GnuCOBOL 3 or later.
   Replay the fixtures. Check errors and the complete example. Add the user page.

@@ -41,7 +41,7 @@ static const RpSpec k_specs[] = {
     {"cycle_type", "QB", 1},   {"order", "Q", 0},          {"combination_rank", "BQ", 0},
     {"gray_encode", "B", 0},   {"least_rotation", "Q", 0}, {"necklace_count", "BB", 0},
     {"bracelet_count", "BB", 0}, {"set_partition_rank", "Q", 0}, {"prufer_encode", "BQBB", 2},
-    {"next_permutation", "Q", 3},
+    {"next_permutation", "Q", 3},  {"permutation_rank", "Q", 0},
 };
 
 static RpVal g_rp_args[RP_MAX_ARGS];

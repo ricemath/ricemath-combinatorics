@@ -59,6 +59,8 @@ The first three lines show a result. The last line shows an error: after the las
 | `COMBINATORICS.NEXT_SET_PARTITION` | `growth` | `rm_combinatorics_next_set_partition` |
 | `COMBINATORICS.NEXT_INTEGER_PARTITION` | `parts`, `len` | `rm_combinatorics_next_integer_partition` |
 | `COMBINATORICS.NEXT_PERMUTATION` | `items` | `rm_combinatorics_next_permutation` |
+| `COMBINATORICS.PERMUTATION_RANK` | `p` | `rm_combinatorics_permutation_rank` |
+| `COMBINATORICS.PERMUTATION_UNRANK` | `rank`, `out` | `rm_combinatorics_permutation_unrank` |
 | `COMBINATORICS.PRUFER_ENCODE` | `n`, `edges`, `work`, `out` | `rm_combinatorics_prufer_encode` |
 | `COMBINATORICS.PRUFER_DECODE` | `code`, `work`, `out` | `rm_combinatorics_prufer_decode` |
 
@@ -573,6 +575,57 @@ The first three lines show a result. The last line shows an error: after the las
 
 **Method:** the XLL reads the cells, calls `rm_combinatorics_next_permutation` of the permutation module and writes the result back. Module: `permutation`.
 
+### `COMBINATORICS.PERMUTATION_RANK`
+
+**In plain words:** Rank of a permutation of 0..n-1 (a count). #NUM! when it is not a permutation or the rank is 2^53 or more.
+
+**Call:** `=COMBINATORICS.PERMUTATION_RANK(p)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `p` | range | positions | Permutation of 0..n-1 as a row or column of whole numbers | whole numbers below 2^53 |
+
+**Result:** Rank of the permutation (a count).
+
+**Errors:**
+
+| Error | Cause | Fix |
+| --- | --- | --- |
+| `#NUM!` | The C library gives an error status: a number repeats or is outside 0..n-1, or the rank is 2^53 or more. | Give a permutation of 0..n-1. |
+| `#VALUE!` | A cell holds text. | Use numbers in the cells. |
+
+**Example:** `=COMBINATORICS.PERMUTATION_RANK(p)`. Use the argument rules above.
+
+**Method:** the XLL reads the cells, calls `rm_combinatorics_permutation_rank` of the permutation module and writes the result back. Module: `permutation`.
+
+### `COMBINATORICS.PERMUTATION_UNRANK`
+
+**In plain words:** Permutation of 0..out-1 with a given rank. Result: a row of positions. #NUM! when the rank is too big.
+
+**Call:** `=COMBINATORICS.PERMUTATION_UNRANK(rank, out)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `rank` | number | count | Rank of the permutation | whole number below 2^53 |
+| `out` | number | count | Number of items | whole number, at least 1 |
+
+**Result:** A row of positions, one per item.
+
+**Errors:**
+
+| Error | Cause | Fix |
+| --- | --- | --- |
+| `#NUM!` | The C library gives an error status: the rank is negative or not less than out factorial. | Give a rank in range. |
+| `#VALUE!` | A cell holds text, or the output size is zero. | Use numbers in the cells. |
+
+**Example:** `=COMBINATORICS.PERMUTATION_UNRANK(rank, out)`. Use the argument rules above.
+
+**Method:** the XLL reads the arguments, calls `rm_combinatorics_permutation_unrank` of the permutation module and writes the result back. Module: `permutation`.
+
 ### `COMBINATORICS.PRUFER_ENCODE`
 
 **In plain words:** Pruefer code of a tree. Result: a row of vertex numbers.
@@ -659,7 +712,7 @@ The file `excel-xll/src/xll_abi.h` holds our own text of the Excel C API declara
 
 ## Release notes
 
-- The XLL has 22 functions. `permutation_rank` and `permutation_unrank` have no Excel function yet.
+- The XLL has 24 functions: every C export of the header has a UDF. `COMBINATORICS.PERMUTATION_RANK` and `COMBINATORICS.PERMUTATION_UNRANK` are the last two added.
 
 ## Help
 

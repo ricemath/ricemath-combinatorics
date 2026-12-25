@@ -176,30 +176,17 @@ static int row_matches(const XLOPER12 *r, const size_t *want, size_t n)
 // NOLINTNEXTLINE(bugprone-suspicious-include): the replay is one unit with the harness
 #include "replay.c"
 
-/* Every C export of ricemath_combinatorics.h (none takes a callback). A row has the same name, except the
- * two exports of k_deferred: no UDF of the XLL takes them yet, and the check fails when this list changes. */
+/* Every C export of ricemath_combinatorics.h (none takes a callback). Each one has a UDF row with the same name. */
 static const char *const k_exports[] = {
     "permutation_rank", "permutation_unrank", "next_permutation", "inverse", "compose", "inversions",
     "is_even", "cycle_type", "order", "combination_rank", "combination_unrank", "next_combination",
     "gray_encode", "gray_decode", "set_partition_rank", "set_partition_unrank", "next_set_partition",
     "next_integer_partition", "least_rotation", "next_necklace", "necklace_count", "bracelet_count",
     "prufer_encode", "prufer_decode"};
-static const char *const k_deferred[] = {"permutation_rank", "permutation_unrank"};
-
-static int is_deferred(const char *name)
-{
-    for (size_t i = 0; i < sizeof k_deferred / sizeof k_deferred[0]; i++) {
-        if (strcmp(k_deferred[i], name) == 0) {
-            return 1;
-        }
-    }
-    return 0;
-}
 
 static void check_exports(void)
 {
     size_t rows = sizeof k_expect / sizeof k_expect[0];
-    size_t deferred = 0;
     char proc[MAX_NAME];
     for (size_t i = 0; i < sizeof k_exports / sizeof k_exports[0]; i++) {
         int found = 0;
@@ -207,16 +194,12 @@ static void check_exports(void)
         for (size_t j = 0; j < rows; j++) {
             found += (strcmp(k_expect[j].procedure, proc) == 0);
         }
-        if (is_deferred(k_exports[i])) {
-            deferred++;
-            check(found == 0, "a deferred export has no row: update k_deferred");
-        } else if (found != 1) {
+        if (found != 1) {
             (void)printf("FAIL: the C export %s has no UDF row\n", k_exports[i]);
             check(0, "every C export has a UDF row");
         }
     }
-    check(deferred == sizeof k_deferred / sizeof k_deferred[0], "the deferred list is exact");
-    check(rows + deferred == sizeof k_exports / sizeof k_exports[0], "no UDF row without a C export");
+    check(rows == sizeof k_exports / sizeof k_exports[0], "no UDF row without a C export");
 }
 
 static void expect_row(const XLOPER12 *r, const size_t *want, size_t n, const char *what)
@@ -370,6 +353,36 @@ static void check_other_udfs(HMODULE xll)
     }
 }
 
+/* The permutation rank and unrank: a round trip through the C library, then the same through the UDFs. */
+static void check_permutation_udfs(HMODULE xll)
+{
+    {
+        size_t pperm[4] = {2, 0, 3, 1};
+        const double pvals[4] = {2.0, 0.0, 3.0, 1.0};
+        XLOPER12 pcells[MAX_CELLS];
+        rm_combinatorics_u128 prank = {0, 0};
+        size_t pback[4];
+        XLOPER12 pxp = make_row(pcells, pvals, 4);
+        check(rm_combinatorics_permutation_rank(pperm, 4, &prank, NULL) == RM_COMBINATORICS_OK,
+              "C permutation_rank");
+        check(rm_combinatorics_permutation_unrank(prank, pback, 4, NULL) == RM_COMBINATORICS_OK
+                  && memcmp(pback, pperm, sizeof pperm) == 0,
+              "C permutation_unrank round trip");
+        expect_num(((Udf1)udf_ptr(xll, "xll_permutation_rank"))(&pxp), (double)prank.lo,
+                   "permutation_rank bits");
+        expect_row(((UdfBB)udf_ptr(xll, "xll_permutation_unrank"))((double)prank.lo, 4.0), pperm, 4,
+                   "permutation_unrank bits");
+        {
+            const double dup[4] = {0.0, 0.0, 2.0, 3.0};
+            XLOPER12 pxd = make_row(pcells, dup, 4);
+            check(is_error(((Udf1)udf_ptr(xll, "xll_permutation_rank"))(&pxd), xlerrNum),
+                  "permutation_rank of a repeated position is #NUM!");
+        }
+        check(is_error(((UdfBB)udf_ptr(xll, "xll_permutation_unrank"))(-1.0, 4.0), xlerrNum),
+              "permutation_unrank negative rank is #NUM!");
+    }
+}
+
 /* The Pruefer UDFs: the code of a tree and the tree of a code. */
 static void check_prufer(HMODULE xll)
 {
@@ -397,6 +410,7 @@ static void check_new_udfs(HMODULE xll)
 {
     check_arithmetic_combination(xll);
     check_other_udfs(xll);
+    check_permutation_udfs(xll);
     check_prufer(xll);
 }
 
