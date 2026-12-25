@@ -111,7 +111,7 @@ def present(root, lang, names):
     return found
 
 
-def read_exceptions(root, langs, names, errors):
+def read_exceptions(root, errors):
     path = root / EXCEPTIONS
     rows = []
     if not path.is_file():
@@ -127,42 +127,47 @@ def read_exceptions(root, langs, names, errors):
     return rows
 
 
-def run(root, only=None):
-    errors = []
-    names = header_functions(root)
-    langs = [only] if only else list(SOURCES)
-    rows = read_exceptions(root, langs, names, errors) if not only else []
+def check_rows(rows, names, errors):
     excused = {}
     for lang, func, reason in rows:
         if lang not in SOURCES:
             errors.append(f"{EXCEPTIONS}: unknown language {lang}")
-        elif func.startswith("*"):
-            if not any(n.endswith(func[1:]) for n in names):
-                errors.append(f"{EXCEPTIONS}: {lang} {func}: not necessary, no such function in the header")
-        elif func not in names:
+        elif not any(n.endswith(func[1:]) for n in names) if func.startswith("*") else func not in names:
             errors.append(f"{EXCEPTIONS}: {lang} {func}: not necessary, no such function in the header")
         if BAD_REASONS.search(reason):
             errors.append(f"{EXCEPTIONS}: {lang} {func}: the reason '{reason}' is not a reason")
         excused[(lang, func)] = False
-    lines = []
-    for lang in langs:
-        found = present(root, lang, names)
-        for n in names:
-            keys = [(lang, n)] + [(lang, k) for k in {f for _, f in excused if f.startswith("*") and n.endswith(f[1:])}]
-            hit = [k for k in keys if k in excused]
-            if n in found:
-                if (lang, n) in excused:
-                    errors.append(f"{EXCEPTIONS}: {lang} {n}: not necessary, the function is there")
-                continue
-            if hit:
-                for k in hit:
-                    excused[k] = True
-                continue
+    return excused
+
+
+def check_lang(root, lang, names, excused, errors):
+    found = present(root, lang, names)
+    stars = {f for _, f in excused if f.startswith("*")}
+    for n in names:
+        keys = [(lang, n)] + [(lang, k) for k in stars if n.endswith(k[1:])]
+        hit = [k for k in keys if k in excused]
+        if n in found:
+            if (lang, n) in excused:
+                errors.append(f"{EXCEPTIONS}: {lang} {n}: not necessary, the function is there")
+        elif hit:
+            for k in hit:
+                excused[k] = True
+        else:
             errors.append(f"{lang}: missing function {n}")
-        for (l, f), used in excused.items():
-            if l == lang and f.startswith("*") and not used:
-                errors.append(f"{EXCEPTIONS}: {l} {f}: not necessary, every matching function is there")
-        lines.append(f"{lang}: {len(found)} of {len(names)} functions" + ("" if len(found) == len(names) else " (see exceptions)"))
+    for (lg, f), used in excused.items():
+        if lg == lang and f.startswith("*") and not used:
+            errors.append(f"{EXCEPTIONS}: {lg} {f}: not necessary, every matching function is there")
+    tail = "" if len(found) == len(names) else " (see exceptions)"
+    return f"{lang}: {len(found)} of {len(names)} functions{tail}"
+
+
+def run(root, only=None):
+    errors = []
+    names = header_functions(root)
+    langs = [only] if only else list(SOURCES)
+    rows = [] if only else read_exceptions(root, errors)
+    excused = check_rows(rows, names, errors)
+    lines = [check_lang(root, lang, names, excused, errors) for lang in langs]
     return lines, errors
 
 
