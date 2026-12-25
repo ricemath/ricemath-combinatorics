@@ -317,6 +317,7 @@ def main(argv: list[str]) -> int:
     if "--write" in argv:
         for path, text in outputs(reg).items():
             if not path.exists() or path.read_text() != text:
+                path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_text(text)
         return 0
     errors = problems(reg)
