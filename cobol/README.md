@@ -5,7 +5,7 @@ Languages: [Rust](../README.md) · [C](../docs/c-api.md) · [Python](../python/R
 This library numbers, lists and counts orderings, subsets, set partitions,
 integer partitions, rings of beads and labelled trees. It also converts Gray codes.
 It uses exact whole numbers. Your COBOL program calls the C library with `CALL`.
-It needs GnuCOBOL 3 or later (`cobc`), Rust and Cargo.
+It needs GnuCOBOL 3.2 or later (`cobc`), Rust and Cargo. GnuCOBOL 3.1 is refused: it gives a wrong `permutation_rank` for 19 digits.
 The package is not published.
 
 ## Install
