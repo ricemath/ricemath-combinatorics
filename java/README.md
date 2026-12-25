@@ -6,35 +6,13 @@ This library numbers, lists and counts small collections of objects, such as
 orderings, subsets, ways to split a set, rings of beads and trees. It uses exact
 whole numbers. Java calls the C library through the Foreign Function and Memory
 API. It needs Java 22 or later. It has no third-party dependencies and uses no JNI.
-The jar holds the C library for each supported platform, so you add one
+The released jar holds the C library for each supported platform, so you add one
 dependency and call the library.
-
-## Dependency
-
-Maven:
-
-```xml
-<dependency>
-  <groupId>com.ricemath</groupId>
-  <artifactId>ricemath-combinatorics</artifactId>
-  <version>VERSION</version>
-</dependency>
-```
-
-Gradle:
-
-```groovy
-implementation 'com.ricemath:ricemath-combinatorics:VERSION'
-```
-
-Use the version of `Cargo.toml` for `VERSION`. Platforms in the jar: linux-x86_64,
-linux-aarch64, macos-x86_64, macos-aarch64 and windows-x86_64. On another
-platform the loader raises an error that names the platform and the
-`ricemath.combinatorics.lib` property.
 
 ## Install
 
-Build from the full source checkout. Install a JDK with `javac`, `java`, `jar`
+The package is not on Maven Central yet. Until then, build it from the source.
+Use the full source checkout. Install a JDK with `javac`, `java`, `jar`
 and `javadoc`, plus Rust and Cargo. These commands need no network.
 
 ```sh
@@ -58,6 +36,31 @@ The library file is `libricemath_combinatorics_capi.so` on Linux,
 `libricemath_combinatorics_capi.dylib` on macOS, and
 `ricemath_combinatorics_capi.dll` on Windows. The source jar command above does
 not pack a native library. Build the C library for the same platform as Java.
+
+## Dependency
+
+When the package is on Maven Central, this command installs it:
+
+Maven:
+
+```xml
+<dependency>
+  <groupId>com.ricemath</groupId>
+  <artifactId>ricemath-combinatorics</artifactId>
+  <version>VERSION</version>
+</dependency>
+```
+
+Gradle:
+
+```groovy
+implementation 'com.ricemath:ricemath-combinatorics:VERSION'
+```
+
+Use the version of `Cargo.toml` for `VERSION`. Platforms in the jar: linux-x86_64,
+linux-aarch64, macos-x86_64, macos-aarch64 and windows-x86_64. On another
+platform the loader raises an error that names the platform and the
+`ricemath.combinatorics.lib` property.
 
 ## Complete example
 
