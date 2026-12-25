@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Check that each language folder has each function of the C header (standard library only).
 
 Usage: check_language_functions.py [--root DIR] [--only LANG] [--self-test]
