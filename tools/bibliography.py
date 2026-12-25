@@ -154,7 +154,7 @@ def check_specs(reg: Register) -> list[str]:
     errors = []
     for path in sorted((reg.root / "spec").glob("*.yaml")):
         current: dict[str, str] = {}
-        for line in [*path.read_text().splitlines(), "end"]:
+        for line in (*path.read_text().splitlines(), "end"):
             if line.startswith("  - ") or not line.startswith(" "):
                 key = current.get("work")
                 if key is not None and (
@@ -223,7 +223,8 @@ def read_words(ref: dict, reg: Register) -> str:
     state = str(ref.get("read"))
     text = WORDS.get(state, state)
     if state == "via":
-        text += f" ({reg.works.get(ref.get('via'), {}).get('title', ref.get('via'))})"
+        via = str(ref.get("via"))
+        text += f" ({reg.works.get(via, {}).get('title', via)})"
     return text
 
 
@@ -328,7 +329,7 @@ def bib(reg: Register) -> str:
         ):
             fields[{"container": "journal"}.get(field, field)] = work.get(field)
         body = ",\n".join(f"  {k} = {{{v}}}" for k, v in fields.items() if v not in (None, ""))
-        out.append(f"@{types.get(work.get('kind'), 'misc')}{{{key},\n{body}\n}}\n")
+        out.append(f"@{types.get(str(work.get('kind')), 'misc')}{{{key},\n{body}\n}}\n")
     return "\n".join(out)
 
 
@@ -353,10 +354,12 @@ def page(reg: Register) -> str:
             for r in e.get("refs", [])
             if r.get("work") == key
         ]
-        out.append(f"## {key}\n")
-        out.append(
-            f"{', '.join(work.get('authors', []))}. {work.get('title')}. "
-            f"{work.get('year', '')}. Checked: {work.get('checked')}."
+        out.extend(
+            (
+                f"## {key}\n",
+                f"{', '.join(work.get('authors', []))}. {work.get('title')}. "
+                f"{work.get('year', '')}. Checked: {work.get('checked')}.",
+            )
         )
         if work.get("url"):
             out.append(f"URL: <{work['url']}>")
