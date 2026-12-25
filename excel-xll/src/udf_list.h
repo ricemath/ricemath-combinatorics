@@ -61,6 +61,12 @@ RM_UDF(next_integer_partition, "NEXT_INTEGER_PARTITION", next_int_part, "QQB$", 
 RM_UDF(next_permutation, "NEXT_PERMUTATION", next_u64, "QQ$", "items",
        "Next permutation in lexicographic order. #NUM! after the last one.",
        "Row of whole numbers (items).", NULL, NULL, NULL)
+RM_UDF(permutation_rank, "PERMUTATION_RANK", slice_u128, "QQ$", "p",
+       "Rank of a permutation of 0..n-1 (a count). #NUM! when it is not a permutation or the rank is 2^53 or more.",
+       "Permutation of 0..n-1 as a row or column of whole numbers (positions).", NULL, NULL, NULL)
+RM_UDF(permutation_unrank, "PERMUTATION_UNRANK", rank_row, "QBB$", "rank,out",
+       "Permutation of 0..out-1 with a given rank. Result: a row of positions. #NUM! when the rank is too big.",
+       "Rank of the permutation (a count).", "Number of items (a count).", NULL, NULL)
 RM_UDF(prufer_encode, "PRUFER_ENCODE", prufer_enc, "QBQBB$", "n,edges,work,out",
        "Pruefer code of a tree. Result: a row of vertex numbers.",
        "Number of vertices (a count).", "Edges as a row: 2 (n - 1) vertex numbers.",
