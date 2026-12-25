@@ -27,6 +27,14 @@ fn rotated(index: usize, offset: usize, len: usize) -> usize {
 /// use ricemath_combinatorics::least_rotation;
 /// assert_eq!(least_rotation(&[1, 0, 1, 0]), 1);
 /// ```
+///
+/// # References
+///
+/// - Kind: algorithm.
+/// - Method: `docs/methods/necklace.md#least_rotation`.
+/// - Lexicographically least circular substrings (paper, 1980): algorithm, missing; nobody read it.
+/// - Lexicographically minimal string rotation (web, n.d.): algorithm, missing; nobody read it.
+/// - Status: not complete; the source is not yet read (docs/missing-citations.txt).
 #[must_use]
 pub fn least_rotation<T: Ord>(items: &[T]) -> usize {
     let n = items.len();
@@ -80,6 +88,14 @@ pub fn least_rotation<T: Ord>(items: &[T]) -> usize {
 /// assert_eq!(next_necklace(2, &mut items), Ok(true));
 /// assert_eq!(items, [0, 0, 1]);
 /// ```
+///
+/// # References
+///
+/// - Kind: algorithm.
+/// - Method: `docs/methods/necklace.md#next_necklace`.
+/// - unknown; the title is not in the repository (paper, unknown): algorithm, missing; nobody read it.
+/// - Necklace (combinatorics) (web, n.d.): algorithm, missing; nobody read it.
+/// - Status: not complete; the source is not yet read (docs/missing-citations.txt).
 pub fn next_necklace(k: usize, items: &mut [usize]) -> Result<bool, Error> {
     alphabet(k)?;
     if items.iter().any(|&x| x >= k) || least_rotation(items) != 0 {
@@ -224,6 +240,14 @@ fn count(n: usize, k: usize, reflection: bool, function: &'static str) -> Result
 /// use ricemath_combinatorics::necklace_count;
 /// assert_eq!(necklace_count(6, 2), Ok(14));
 /// ```
+///
+/// # References
+///
+/// - Kind: textbook.
+/// - Method: `docs/methods/necklace.md#necklace_count`.
+/// - Burnside's lemma (web, n.d.): formula, missing; nobody read it.
+/// - Euler's totient function (web, n.d.): formula, missing; nobody read it.
+/// - Status: not complete; the source is not yet read (docs/missing-citations.txt).
 pub fn necklace_count(n: usize, k: usize) -> Result<u128, Error> {
     count(n, k, false, "necklace_count")
 }
@@ -245,6 +269,13 @@ pub fn necklace_count(n: usize, k: usize) -> Result<u128, Error> {
 /// use ricemath_combinatorics::bracelet_count;
 /// assert_eq!(bracelet_count(6, 2), Ok(13));
 /// ```
+///
+/// # References
+///
+/// - Kind: textbook.
+/// - Method: `docs/methods/necklace.md#bracelet_count`.
+/// - Burnside's lemma (web, n.d.): formula, missing; nobody read it.
+/// - Status: not complete; the source is not yet read (docs/missing-citations.txt).
 pub fn bracelet_count(n: usize, k: usize) -> Result<u128, Error> {
     count(n, k, true, "bracelet_count")
 }

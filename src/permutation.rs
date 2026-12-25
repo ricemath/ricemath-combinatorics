@@ -26,6 +26,14 @@ const RULE: &str = "must hold each of 0..n one time, with n at most 34";
 /// use ricemath_combinatorics::permutation::rank;
 /// assert_eq!(rank(&[2, 0, 1]), Ok(4));
 /// ```
+///
+/// # References
+///
+/// - Kind: textbook.
+/// - Method: `docs/methods/permutation.md#rank`.
+/// - Lehmer code (web, n.d.): formula, missing; nobody read it.
+/// - Factorial number system (web, n.d.): formula, missing; nobody read it.
+/// - Status: not complete; the source is not yet read (docs/missing-citations.txt).
 pub fn rank(permutation: &[usize]) -> Result<u128, Error> {
     let n = permutation.len();
     let invalid = Error::InvalidInput {
@@ -69,6 +77,13 @@ pub fn rank(permutation: &[usize]) -> Result<u128, Error> {
 /// assert_eq!(out, [2, 0, 1]);
 /// # Ok::<(), ricemath_combinatorics::Error>(())
 /// ```
+///
+/// # References
+///
+/// - Kind: textbook.
+/// - Method: `docs/methods/permutation.md#unrank`.
+/// - Factorial number system (web, n.d.): formula, missing; nobody read it.
+/// - Status: not complete; the source is not yet read (docs/missing-citations.txt).
 pub fn unrank(rank: u128, out: &mut [usize]) -> Result<(), Error> {
     let n = out.len();
     if n > MAX_LEN {
@@ -119,6 +134,13 @@ pub fn unrank(rank: u128, out: &mut [usize]) -> Result<(), Error> {
 /// assert!(next_permutation(&mut items));
 /// assert_eq!(items, [1, 2, 1]);
 /// ```
+///
+/// # References
+///
+/// - Kind: algorithm.
+/// - Method: `docs/methods/permutation.md#next_permutation`.
+/// - Permutation (web, n.d.): algorithm, missing; nobody read it.
+/// - Status: not complete; the source is not yet read (docs/missing-citations.txt).
 pub fn next_permutation<T: Ord>(items: &mut [T]) -> bool {
     let rise = items
         .windows(2)

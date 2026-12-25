@@ -1,0 +1,161 @@
+# One table for each public function. See docs/bibliography/README.md for the form.
+# No paid standard is the only source of any function in this file.
+
+["inverse"]
+kind = "definition"
+method = "docs/methods/arithmetic.md#inverse"
+refs = [{ work = "wp-permutation", locator = "missing", read = "none", role = "see-also" }]
+note = "The definition is in the method section. The page is a see-also that nobody read."
+
+["compose"]
+kind = "definition"
+method = "docs/methods/arithmetic.md#compose"
+refs = [{ work = "wp-permutation", locator = "missing", read = "none", role = "see-also" }]
+note = "The code writes out[i] = p[q[i]]: apply q first, then p."
+
+["inversions"]
+kind = "definition"
+method = "docs/methods/arithmetic.md#inversions"
+refs = [{ work = "wp-inversion", locator = "missing", read = "none", role = "see-also" }]
+
+["is_even"]
+kind = "published"
+method = "docs/methods/arithmetic.md#is_even"
+refs = [{ work = "wp-parity-of-a-permutation", locator = "missing", read = "none", role = "formula" }]
+note = "The code counts cycles; it does not count inversions. Parity = (n - cycles) mod 2. No derivation yet."
+
+["cycle_type"]
+kind = "definition"
+method = "docs/methods/arithmetic.md#cycle_type"
+refs = [
+  { work = "wp-cyclic-permutation", locator = "missing", read = "none", role = "see-also" },
+  { work = "wp-permutation", locator = "missing", read = "none", role = "see-also" },
+]
+
+["order"]
+kind = "derived"
+method = "docs/methods/arithmetic.md#order"
+refs = [
+  { work = "wp-order-group-theory", locator = "missing", read = "none", role = "see-also" },
+  { work = "wp-lcm", locator = "missing", read = "none", role = "see-also" },
+]
+
+["combination_rank"]
+kind = "textbook"
+method = "docs/methods/combination.md#combination_rank"
+refs = [
+  { work = "wp-combinatorial-number-system", locator = "missing", read = "none", role = "formula" },
+  { work = "wp-binomial-coefficient", locator = "missing", read = "none", role = "formula" },
+]
+note = "The code uses rank = C(n,k) - 1 - sum C(n-1-c_i, k-i), counted from the end of the order."
+
+["combination_unrank"]
+kind = "textbook"
+method = "docs/methods/combination.md#combination_unrank"
+refs = [
+  { work = "wp-combinatorial-number-system", locator = "missing", read = "none", role = "formula" },
+  { work = "wp-binomial-coefficient", locator = "missing", read = "none", role = "formula" },
+]
+
+["next_combination"]
+kind = "algorithm"
+method = "docs/methods/combination.md#next_combination"
+refs = [{ work = "wp-combination", locator = "missing", read = "none", role = "algorithm" }]
+
+["gray_encode"]
+kind = "definition"
+method = "docs/methods/gray.md#gray_encode"
+refs = [{ work = "wp-gray-code", locator = "missing", read = "none", role = "see-also" }]
+
+["gray_decode"]
+kind = "derived"
+method = "docs/methods/gray.md#gray_decode"
+refs = [{ work = "wp-gray-code", locator = "missing", read = "none", role = "see-also" }]
+
+["least_rotation"]
+kind = "algorithm"
+method = "docs/methods/necklace.md#least_rotation"
+refs = [
+  { work = "booth1980", locator = "missing", read = "none", role = "algorithm" },
+  { work = "wp-min-rotation", locator = "missing", read = "none", role = "algorithm" },
+]
+note = "The code is a two-pointer scan (candidates i and j, and an offset). Nobody read Booth 1980, so it is not known whether this is his algorithm."
+
+["next_necklace"]
+kind = "algorithm"
+method = "docs/methods/necklace.md#next_necklace"
+refs = [
+  { work = "fredricksen-kessler-maiorana", locator = "missing", read = "none", role = "algorithm" },
+  { work = "wp-necklace", locator = "missing", read = "none", role = "algorithm" },
+]
+note = "The spec names Fredricksen, Kessler and Maiorana, but nobody read them. The steps are written from the code."
+
+["necklace_count"]
+kind = "textbook"
+method = "docs/methods/necklace.md#necklace_count"
+refs = [
+  { work = "wp-burnside", locator = "missing", read = "none", role = "formula" },
+  { work = "wp-totient", locator = "missing", read = "none", role = "formula" },
+]
+note = "n at 256 or more gives Overflow at once, because 2^n/(2n) is above u128::MAX."
+
+["bracelet_count"]
+kind = "textbook"
+method = "docs/methods/necklace.md#bracelet_count"
+refs = [{ work = "wp-burnside", locator = "missing", read = "none", role = "formula" }]
+note = "The reflection terms are written from the code; the cited page was not read."
+
+["set_partition_rank"]
+kind = "algorithm"
+method = "docs/methods/partition.md#set_partition_rank"
+refs = [
+  { work = "wp-bell-number", locator = "missing", read = "none", role = "formula" },
+  { work = "wp-set-partition", locator = "missing", read = "none", role = "see-also" },
+]
+
+["set_partition_unrank"]
+kind = "algorithm"
+method = "docs/methods/partition.md#set_partition_unrank"
+refs = [
+  { work = "wp-bell-number", locator = "missing", read = "none", role = "formula" },
+  { work = "wp-set-partition", locator = "missing", read = "none", role = "see-also" },
+]
+
+["next_set_partition"]
+kind = "algorithm"
+method = "docs/methods/partition.md#next_set_partition"
+refs = [{ work = "wp-set-partition", locator = "missing", read = "none", role = "algorithm" }]
+
+["next_integer_partition"]
+kind = "algorithm"
+method = "docs/methods/partition.md#next_integer_partition"
+refs = [{ work = "wp-integer-partition", locator = "missing", read = "none", role = "algorithm" }]
+
+["rank"]
+kind = "textbook"
+method = "docs/methods/permutation.md#rank"
+refs = [
+  { work = "wp-lehmer-code", locator = "missing", read = "none", role = "formula" },
+  { work = "wp-factorial-number-system", locator = "missing", read = "none", role = "formula" },
+]
+
+["unrank"]
+kind = "textbook"
+method = "docs/methods/permutation.md#unrank"
+refs = [{ work = "wp-factorial-number-system", locator = "missing", read = "none", role = "formula" }]
+
+["next_permutation"]
+kind = "algorithm"
+method = "docs/methods/permutation.md#next_permutation"
+refs = [{ work = "wp-permutation", locator = "missing", read = "none", role = "algorithm" }]
+note = "The spec cites the section Generation in lexicographic order; nobody read it."
+
+["prufer_encode"]
+kind = "algorithm"
+method = "docs/methods/tree.md#prufer_encode"
+refs = [{ work = "wp-prufer", locator = "missing", read = "none", role = "algorithm" }]
+
+["prufer_decode"]
+kind = "algorithm"
+method = "docs/methods/tree.md#prufer_decode"
+refs = [{ work = "wp-prufer", locator = "missing", read = "none", role = "algorithm" }]

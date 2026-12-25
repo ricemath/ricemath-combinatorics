@@ -79,6 +79,10 @@ See [the Python guide](python/README.md).
 See [the Java guide](java/README.md) for build steps, errors and examples.
 The gate needs a JDK with `javac`, `java` and `javadoc`.
 
+<!-- bibliography:start -->
+Sources: 7 of 24 public functions have a complete source and method; 17 are in the gap list. See [the bibliography](docs/pages/bibliography.md).
+<!-- bibliography:end -->
+
 ## Limits
 
 Counting numbers (Bell, Stirling, Catalan, binomial tables) are in `ricemath-sequences`. Permutation groups, Young tableaux and random objects are out.

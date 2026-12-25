@@ -71,6 +71,14 @@ fn completions(table: &Counts, remaining: usize, blocks: usize) -> u128 {
 /// use ricemath_combinatorics::set_partition_rank;
 /// assert_eq!(set_partition_rank(&[0, 1, 0]), Ok(2));
 /// ```
+///
+/// # References
+///
+/// - Kind: algorithm.
+/// - Method: `docs/methods/partition.md#set_partition_rank`.
+/// - Bell number (web, n.d.): formula, missing; nobody read it.
+/// - Partition of a set (web, n.d.): see-also, missing; nobody read it.
+/// - Status: not complete; the source is not yet read (docs/missing-citations.txt).
 pub fn set_partition_rank(growth: &[usize]) -> Result<u128, Error> {
     if !valid_growth(growth) {
         return Err(Error::InvalidInput {
@@ -111,6 +119,14 @@ pub fn set_partition_rank(growth: &[usize]) -> Result<u128, Error> {
 /// assert_eq!(out, [0, 1, 0]);
 /// # Ok::<(), ricemath_combinatorics::Error>(())
 /// ```
+///
+/// # References
+///
+/// - Kind: algorithm.
+/// - Method: `docs/methods/partition.md#set_partition_unrank`.
+/// - Bell number (web, n.d.): formula, missing; nobody read it.
+/// - Partition of a set (web, n.d.): see-also, missing; nobody read it.
+/// - Status: not complete; the source is not yet read (docs/missing-citations.txt).
 pub fn set_partition_unrank(rank: u128, out: &mut [usize]) -> Result<(), Error> {
     let n = out.len();
     if n > LIMIT {
@@ -159,6 +175,13 @@ pub fn set_partition_unrank(rank: u128, out: &mut [usize]) -> Result<(), Error> 
 /// assert!(next_set_partition(&mut growth));
 /// assert_eq!(growth, [0, 1, 0]);
 /// ```
+///
+/// # References
+///
+/// - Kind: algorithm.
+/// - Method: `docs/methods/partition.md#next_set_partition`.
+/// - Partition of a set (web, n.d.): algorithm, missing; nobody read it.
+/// - Status: not complete; the source is not yet read (docs/missing-citations.txt).
 pub fn next_set_partition(growth: &mut [usize]) -> bool {
     if !valid_growth(growth) {
         return false;
@@ -209,6 +232,13 @@ pub fn next_set_partition(growth: &mut [usize]) -> bool {
 /// assert_eq!(next_integer_partition(&mut parts, 1), Ok(Some(2)));
 /// assert_eq!(parts, [3, 1, 0, 0]);
 /// ```
+///
+/// # References
+///
+/// - Kind: algorithm.
+/// - Method: `docs/methods/partition.md#next_integer_partition`.
+/// - Partition (number theory) (web, n.d.): algorithm, missing; nobody read it.
+/// - Status: not complete; the source is not yet read (docs/missing-citations.txt).
 pub fn next_integer_partition(parts: &mut [usize], len: usize) -> Result<Option<usize>, Error> {
     let Some(active) = parts.get(..len) else {
         return Err(Error::Length {
