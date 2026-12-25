@@ -283,7 +283,23 @@ step "Ada: gnatformat --check"
 gnatformat --check -P ada/ricemath_combinatorics.gpr -XADA_BUILD_DIR="$ADA_OUT"
 
 step "Ada: gnatcheck"
-(cd ada && gnatcheck -q -P ricemath_combinatorics.gpr -XADA_BUILD_DIR="$ADA_OUT" --subdirs=check -rules -from=gnatcheck.rules)
+GNATCHECK_OUT="$ADA_OUT/check/gnatcheck.out"
+rm -f "$GNATCHECK_OUT"
+if ! gnatcheck_text=$(cd ada && gnatcheck -P ricemath_combinatorics.gpr -XADA_BUILD_DIR="$ADA_OUT" --subdirs=check -rules -from=gnatcheck.rules 2>&1); then
+  echo "GATE FAILED: gnatcheck found rule violations. Findings (file:line:column: rule text):" >&2
+  findings=""
+  if [ -f "$GNATCHECK_OUT" ]; then
+    findings=$(grep -E '^[^[:space:]].*:[0-9]+:[0-9]+' "$GNATCHECK_OUT" || true)
+  fi
+  if [ -n "$findings" ]; then
+    printf '%s\n' "$findings" >&2
+  else
+    echo "No finding line was found in $GNATCHECK_OUT. The output of gnatcheck follows:" >&2
+    printf '%s\n' "$gnatcheck_text" >&2
+    echo "The step looked for: $GNATCHECK_OUT" >&2
+  fi
+  exit 1
+fi
 
 step "Ada: gnatprove level 2, silver"
 gnatprove -P ada/ricemath_combinatorics.gpr -XADA_BUILD_DIR="$ADA_OUT" --level=2 --mode=silver -j2 --warnings=error
