@@ -88,7 +88,9 @@ class Sample(unittest.TestCase):
 
     def test_gap_name_not_in_first_gaps_fails(self) -> None:
         """A gap line for a name that is not in first-gaps.txt fails."""
-        self.fails("not in docs/bibliography/first-gaps.txt", funcs=NONE, gaps="f\tnobody read the work\n")
+        self.fails(
+            "not in docs/bibliography/first-gaps.txt", funcs=NONE, gaps="f\tnobody read the work\n"
+        )
 
     def test_complete_function_in_gap_list_fails(self) -> None:
         """A complete function in the gap list fails."""
@@ -103,7 +105,7 @@ class Sample(unittest.TestCase):
         self.fails("work 'zz'", funcs=FUNCS.replace("w1", "zz"))
 
     def test_via_missing_fails(self) -> None:
-        """read = via without a via key fails."""
+        """Read = via without a via key fails."""
         self.fails("needs `via`", funcs=FUNCS.replace('"direct"', '"via"'))
 
     def test_heading_missing_fails(self) -> None:
@@ -128,7 +130,9 @@ class Sample(unittest.TestCase):
     def test_spec_read_above_register_fails(self) -> None:
         """A spec citation that says read direct for a work that nobody read fails."""
         spec = 'name: f\ncitations:\n  - source: "S"\n    work: w1\n    locator: "p. 1"\n    read: direct\n'
-        self.fails("citation work 'w1'", funcs=NONE, gaps="f\tnobody read\n", first="f\n", spec=spec)
+        self.fails(
+            "citation work 'w1'", funcs=NONE, gaps="f\tnobody read\n", first="f\n", spec=spec
+        )
 
     def test_definition_needs_its_definition(self) -> None:
         """A definition entry with no Definition paragraph is not complete."""

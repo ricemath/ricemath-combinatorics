@@ -94,7 +94,10 @@ def slug(heading: str) -> str:
 
 def sourced(ref: dict) -> bool:
     """Say whether a ref has a locator and a read source."""
-    return ref.get("read") in ("direct", "via") and ref.get("locator", "missing") not in ("", "missing")
+    return ref.get("read") in ("direct", "via") and ref.get("locator", "missing") not in (
+        "",
+        "missing",
+    )
 
 
 def check_entry(reg: Register, name: str, entry: dict) -> list[str]:
@@ -107,11 +110,15 @@ def check_entry(reg: Register, name: str, entry: dict) -> list[str]:
         return [*errors, f"{name}: kind must be one of {sorted(KINDS)}"]
     if kind == "same-as":
         if entry.get("of") not in reg.funcs or entry.get("refs"):
-            errors.append(f"{name}: same-as needs `of` = a plain function that has an entry, and no refs")
+            errors.append(
+                f"{name}: same-as needs `of` = a plain function that has an entry, and no refs"
+            )
     else:
         method = str(entry.get("method", ""))
         if reg.section(method) is None:
-            errors.append(f"{name}: write the section {method or 'docs/methods/<module>.md#<heading>'}")
+            errors.append(
+                f"{name}: write the section {method or 'docs/methods/<module>.md#<heading>'}"
+            )
         if not entry.get("refs") and kind not in ("definition", "derived"):
             errors.append(f"{name}: write at least one ref")
     for ref in entry.get("refs", []):
@@ -129,7 +136,9 @@ def check_ref(reg: Register, name: str, ref: dict) -> list[str]:
     if ref.get("read") == "via" and ref.get("via") not in reg.works:
         errors.append(f"{name}: read = via needs `via` = the key of the work that was read")
     if ref.get("read") in ("direct", "via") and ref.get("locator", "missing") in ("", "missing"):
-        errors.append(f"{name}: a {ref.get('read')} ref needs a locator (page, section or equation)")
+        errors.append(
+            f"{name}: a {ref.get('read')} ref needs a locator (page, section or equation)"
+        )
     return errors
 
 
@@ -145,8 +154,13 @@ def check_specs(reg: Register) -> list[str]:
         for line in [*path.read_text().splitlines(), "end"]:
             if line.startswith("  - ") or not line.startswith(" "):
                 key = current.get("work")
-                if key is not None and (key not in reg.works or RANK.get(current.get("read", "none"), 0) > best.get(key, 0)):
-                    errors.append(f"{path.name}: citation work {key!r} is not in the register or its read says more")
+                if key is not None and (
+                    key not in reg.works
+                    or RANK.get(current.get("read", "none"), 0) > best.get(key, 0)
+                ):
+                    errors.append(
+                        f"{path.name}: citation work {key!r} is not in the register or its read says more"
+                    )
                 current = {}
             match = re.match(r"^(?:  - |    )(work|read): (\S+)$", line)
             if match:
@@ -158,13 +172,22 @@ def problems(reg: Register) -> list[str]:
     """Return every failure of the register."""
     errors = []
     for name, work in reg.works.items():
-        if work.get("kind") not in WORK_KINDS or not work.get("authors") or not work.get("title") or "checked" not in work:
-            errors.append(f"{name}: a work needs kind in {sorted(WORK_KINDS)}, authors, title, year and checked")
+        if (
+            work.get("kind") not in WORK_KINDS
+            or not work.get("authors")
+            or not work.get("title")
+            or "checked" not in work
+        ):
+            errors.append(
+                f"{name}: a work needs kind in {sorted(WORK_KINDS)}, authors, title, year and checked"
+            )
     for name, entry in reg.funcs.items():
         errors += check_entry(reg, name, entry)
     for name in reg.public:
         if name not in reg.funcs and name not in reg.gaps:
-            errors.append(f"{name}: write its entry in docs/bibliography/functions.toml, or a line in {GAPS}")
+            errors.append(
+                f"{name}: write its entry in docs/bibliography/functions.toml, or a line in {GAPS}"
+            )
         complete = reg.complete(name)
         if complete and name in reg.gaps:
             errors.append(f"{name}: it is complete; remove its line from {GAPS}")
@@ -174,7 +197,9 @@ def problems(reg: Register) -> list[str]:
         if name not in reg.public:
             errors.append(f"{name}: no public function of this name in src/; remove it from {GAPS}")
         if name not in reg.first:
-            errors.append(f"{name}: not in {FIRST}; that list only gets shorter, so do not add a name")
+            errors.append(
+                f"{name}: not in {FIRST}; that list only gets shorter, so do not add a name"
+            )
     return errors + check_specs(reg)
 
 
@@ -205,7 +230,11 @@ def rustdoc(reg: Register, name: str) -> list[str]:
         f"/// - {label(reg, r['work'])}: {r.get('role')}, {r.get('locator')}; {read_words(r, reg)}."
         for r in entry.get("refs", [])
     ]
-    out.append("/// - Status: complete." if reg.complete(name) else "/// - Status: not complete; the source is not yet read (docs/missing-citations.txt).")
+    out.append(
+        "/// - Status: complete."
+        if reg.complete(name)
+        else "/// - Status: not complete; the source is not yet read (docs/missing-citations.txt)."
+    )
     return out
 
 
@@ -258,7 +287,9 @@ def patch_readme(reg: Register, text: str) -> str:
         f"{len(reg.public) - done} are in the gap list. See [the bibliography](docs/pages/bibliography.md).\n{END}"
     )
     if BEGIN in text:
-        return re.sub(re.escape(BEGIN) + r".*?" + re.escape(END), lambda _: line, text, flags=re.DOTALL)
+        return re.sub(
+            re.escape(BEGIN) + r".*?" + re.escape(END), lambda _: line, text, flags=re.DOTALL
+        )
     return text.replace("\n## Limits", f"\n{line}\n\n## Limits", 1)
 
 
@@ -268,7 +299,17 @@ def bib(reg: Register) -> str:
     out = []
     for key, work in sorted(reg.works.items()):
         fields = {"author": " and ".join(work.get("authors", [])), "title": work.get("title")}
-        for field in ("year", "container", "volume", "issue", "pages", "publisher", "edition", "doi", "url"):
+        for field in (
+            "year",
+            "container",
+            "volume",
+            "issue",
+            "pages",
+            "publisher",
+            "edition",
+            "doi",
+            "url",
+        ):
             fields[{"container": "journal"}.get(field, field)] = work.get(field)
         body = ",\n".join(f"  {k} = {{{v}}}" for k, v in fields.items() if v not in (None, ""))
         out.append(f"@{types.get(work.get('kind'), 'misc')}{{{key},\n{body}\n}}\n")
@@ -281,16 +322,26 @@ def page(reg: Register) -> str:
     out = [
         "# Bibliography\n",
         f"{done} of {len(reg.public)} public functions are complete. The rest are listed with a reason at the end.",
-        "A work with the read state \"nobody read it\" is named by the code but was not read: it proves nothing yet.\n",
+        'A work with the read state "nobody read it" is named by the code but was not read: it proves nothing yet.\n',
     ]
     for key, work in sorted(reg.works.items()):
-        uses = [(n, r) for n, e in sorted(reg.funcs.items()) for r in e.get("refs", []) if r.get("work") == key]
+        uses = [
+            (n, r)
+            for n, e in sorted(reg.funcs.items())
+            for r in e.get("refs", [])
+            if r.get("work") == key
+        ]
         out.append(f"## {key}\n")
-        out.append(f"{', '.join(work.get('authors', []))}. {work.get('title')}. {work.get('year', '')}. Checked: {work.get('checked')}.")
+        out.append(
+            f"{', '.join(work.get('authors', []))}. {work.get('title')}. {work.get('year', '')}. Checked: {work.get('checked')}."
+        )
         if work.get("url"):
             out.append(f"URL: <{work['url']}>")
         out.append("\nUsed by:\n")
-        out += [f"- `{n}`: {r.get('role')}, locator {r.get('locator')}; {read_words(r, reg)}." for n, r in uses] or ["- no function"]
+        out += [
+            f"- `{n}`: {r.get('role')}, locator {r.get('locator')}; {read_words(r, reg)}."
+            for n, r in uses
+        ] or ["- no function"]
         out.append("")
     out.append("## Functions that are not complete\n")
     out += [f"- `{n}`: {why}" for n, why in sorted(reg.gaps.items())] or ["- none"]
@@ -300,7 +351,10 @@ def page(reg: Register) -> str:
 def outputs(reg: Register) -> dict[Path, str]:
     """Return the text that each written file must have."""
     root = reg.root
-    files = {root / "docs/bibliography/works.bib": bib(reg), root / "docs/pages/bibliography.md": page(reg)}
+    files = {
+        root / "docs/bibliography/works.bib": bib(reg),
+        root / "docs/pages/bibliography.md": page(reg),
+    }
     for module in sorted(set(reg.public.values())):
         path = root / "src" / f"{module}.rs"
         files[path] = patch_rust(reg, path.read_text())
@@ -323,7 +377,9 @@ def main(argv: list[str]) -> int:
     errors = problems(reg)
     for path, text in outputs(reg).items():
         if not path.exists() or path.read_text() != text:
-            errors.append(f"{path.relative_to(root)}: differs from the output of --write; run python3 -I tools/bibliography.py --write")
+            errors.append(
+                f"{path.relative_to(root)}: differs from the output of --write; run python3 -I tools/bibliography.py --write"
+            )
     for error in errors:
         print(f"ERROR: {error}", file=sys.stderr)
     return 1 if errors else 0
