@@ -5,7 +5,6 @@ Usage: check_language_functions.py [--root DIR] [--only LANG] [--self-test]
 """
 import re
 import shutil
-import subprocess
 import sys
 import tempfile
 from pathlib import Path
@@ -49,7 +48,7 @@ ALIASES = {
     ("ada", "permutation_unrank"): ("unrank", "permutation"),
     ("r", "order"): ("permutation_order", ""),
 }
-BAD_REASONS = re.compile(r"not\s+(written|done|implemented)\s+yet|todo|tbd|^\s*$|later|missing", re.I)
+BAD_REASONS = re.compile(r"not\s+(written|done|implemented)\s+yet|todo|tbd|^\s*$|later|missing", re.IGNORECASE)
 
 
 def norm(name):
@@ -175,11 +174,11 @@ def self_test(root):
         t = Path(tmp)
         shutil.copytree(root / HEADERS, t / HEADERS)
         shutil.copytree(root / "python", t / "python", ignore=shutil.ignore_patterns("target", "__pycache__"))
-        pat = re.compile(r"_?".join(func.split("_")), re.I)
+        pat = re.compile(r"_?".join(func.split("_")), re.IGNORECASE)
         for p in (t / "python").rglob("*"):
             if p.is_file() and p.suffix in (".py", ".pyi", ".toml"):
                 p.write_text(pat.sub("removedname", p.read_text()))
-        lines, errors = run(t, only=lang)
+        _, errors = run(t, only=lang)
     if not any(lang in e and func in e for e in errors):
         print(f"SELF-TEST FAILED: the check did not name {lang} {func}: {errors}")
         return 1
@@ -200,7 +199,7 @@ def self_test(root):
 
 
 def main(argv):
-    root = Path(".")
+    root = Path()
     only = None
     if "--root" in argv:
         root = Path(argv[argv.index("--root") + 1])
