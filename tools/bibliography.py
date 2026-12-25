@@ -337,8 +337,14 @@ def page(reg: Register) -> str:
     done = sum(reg.complete(n) for n in reg.public)
     out = [
         "# Bibliography\n",
-        f"{done} of {len(reg.public)} public functions are complete. The rest are listed with a reason at the end.",
-        'A work with the read state "nobody read it" is named by the code but was not read: it proves nothing yet.\n',
+        (
+            f"{done} of {len(reg.public)} public functions are complete. "
+            "The rest are listed with a reason at the end."
+        ),
+        (
+            'A work with the read state "nobody read it" is named by the code '
+            "but was not read: it proves nothing yet.\n"
+        ),
     ]
     for key, work in sorted(reg.works.items()):
         uses = [
@@ -349,7 +355,8 @@ def page(reg: Register) -> str:
         ]
         out.append(f"## {key}\n")
         out.append(
-            f"{', '.join(work.get('authors', []))}. {work.get('title')}. {work.get('year', '')}. Checked: {work.get('checked')}."
+            f"{', '.join(work.get('authors', []))}. {work.get('title')}. "
+            f"{work.get('year', '')}. Checked: {work.get('checked')}."
         )
         if work.get("url"):
             out.append(f"URL: <{work['url']}>")
@@ -394,7 +401,8 @@ def main(argv: list[str]) -> int:
     for path, text in outputs(reg).items():
         if not path.exists() or path.read_text() != text:
             errors.append(
-                f"{path.relative_to(root)}: differs from the output of --write; run python3 -I tools/bibliography.py --write"
+                f"{path.relative_to(root)}: differs from the output of --write; "
+                "run python3 -I tools/bibliography.py --write"
             )
     for error in errors:
         print(f"ERROR: {error}", file=sys.stderr)
