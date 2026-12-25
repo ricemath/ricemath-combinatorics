@@ -353,23 +353,25 @@ static void check_other_udfs(HMODULE xll)
     }
     {
         /* A round trip through the C library, then the same through the UDFs. */
-        size_t pp[4] = {2, 0, 3, 1};
-        const double pv[4] = {2.0, 0.0, 3.0, 1.0};
-        XLOPER12 cells[MAX_CELLS];
-        rm_combinatorics_u128 r = {0, 0};
-        size_t back[4];
-        XLOPER12 xp = make_row(cells, pv, 4);
-        check(rm_combinatorics_permutation_rank(pp, 4, &r, NULL) == RM_COMBINATORICS_OK, "C permutation_rank");
-        check(rm_combinatorics_permutation_unrank(r, back, 4, NULL) == RM_COMBINATORICS_OK
-                  && memcmp(back, pp, sizeof pp) == 0,
+        size_t pperm[4] = {2, 0, 3, 1};
+        const double pvals[4] = {2.0, 0.0, 3.0, 1.0};
+        XLOPER12 pcells[MAX_CELLS];
+        rm_combinatorics_u128 prank = {0, 0};
+        size_t pback[4];
+        XLOPER12 pxp = make_row(pcells, pvals, 4);
+        check(rm_combinatorics_permutation_rank(pperm, 4, &prank, NULL) == RM_COMBINATORICS_OK,
+              "C permutation_rank");
+        check(rm_combinatorics_permutation_unrank(prank, pback, 4, NULL) == RM_COMBINATORICS_OK
+                  && memcmp(pback, pperm, sizeof pperm) == 0,
               "C permutation_unrank round trip");
-        expect_num(((Udf1)udf_ptr(xll, "xll_permutation_rank"))(&xp), (double)r.lo, "permutation_rank bits");
-        expect_row(((UdfBB)udf_ptr(xll, "xll_permutation_unrank"))((double)r.lo, 4.0), pp, 4,
+        expect_num(((Udf1)udf_ptr(xll, "xll_permutation_rank"))(&pxp), (double)prank.lo,
+                   "permutation_rank bits");
+        expect_row(((UdfBB)udf_ptr(xll, "xll_permutation_unrank"))((double)prank.lo, 4.0), pperm, 4,
                    "permutation_unrank bits");
         {
             const double dup[4] = {0.0, 0.0, 2.0, 3.0};
-            XLOPER12 xd = make_row(cells, dup, 4);
-            check(is_error(((Udf1)udf_ptr(xll, "xll_permutation_rank"))(&xd), xlerrNum),
+            XLOPER12 pxd = make_row(pcells, dup, 4);
+            check(is_error(((Udf1)udf_ptr(xll, "xll_permutation_rank"))(&pxd), xlerrNum),
                   "permutation_rank of a repeated position is #NUM!");
         }
         check(is_error(((UdfBB)udf_ptr(xll, "xll_permutation_unrank"))(-1.0, 4.0), xlerrNum),
