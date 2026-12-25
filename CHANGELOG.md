@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add `cobol/`: copybooks and `CALL` of all 24 C functions for GnuCOBOL 3 or later.
+  Replay the fixtures. Check errors and the complete example. Add the user page.
 - The C release adds archives for Windows ARM64 and for x86-64-v3 and x86-64-v4 (Linux and Windows); the normal archives stay baseline.
 
 - Add `spec/*.yaml`, one spec file for each public function (or group of forms), `tools/check_specs.py`, `examples/validation_report.rs` and `docs/validation-report.json`. The gate checks the specs and makes the validation report again.
