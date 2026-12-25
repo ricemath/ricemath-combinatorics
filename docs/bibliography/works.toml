@@ -1,0 +1,177 @@
+# One table for each work. `checked` says where the data were checked and the date, or "no".
+# Every work below is named by a spec or PROVENANCE.md. Nobody has read any of them yet.
+
+[booth1980]
+kind = "paper"
+authors = ["Booth, K. S."]
+title = "Lexicographically least circular substrings"
+year = 1980
+container = "Information Processing Letters"
+checked = "no"
+
+[fredricksen-kessler-maiorana]
+kind = "paper"
+authors = ["Fredricksen", "Kessler", "Maiorana"]
+title = "unknown; the title is not in the repository"
+year = "unknown"
+checked = "no"
+
+[wp-order-group-theory]
+kind = "web"
+authors = ["Wikipedia contributors"]
+title = "Order (group theory)"
+year = "n.d."
+url = "https://en.wikipedia.org/wiki/Order_(group_theory)"
+checked = "no"
+
+[wp-lcm]
+kind = "web"
+authors = ["Wikipedia contributors"]
+title = "Least common multiple"
+year = "n.d."
+url = "https://en.wikipedia.org/wiki/Least_common_multiple"
+checked = "no"
+
+[wp-permutation]
+kind = "web"
+authors = ["Wikipedia contributors"]
+title = "Permutation"
+year = "n.d."
+url = "https://en.wikipedia.org/wiki/Permutation"
+checked = "no"
+
+[wp-cyclic-permutation]
+kind = "web"
+authors = ["Wikipedia contributors"]
+title = "Cyclic permutation"
+year = "n.d."
+url = "https://en.wikipedia.org/wiki/Cyclic_permutation"
+checked = "no"
+
+[wp-inversion]
+kind = "web"
+authors = ["Wikipedia contributors"]
+title = "Inversion (discrete mathematics)"
+year = "n.d."
+url = "https://en.wikipedia.org/wiki/Inversion_(discrete_mathematics)"
+checked = "no"
+
+[wp-parity-of-a-permutation]
+kind = "web"
+authors = ["Wikipedia contributors"]
+title = "Parity of a permutation"
+year = "n.d."
+url = "https://en.wikipedia.org/wiki/Parity_of_a_permutation"
+checked = "no"
+
+[wp-combinatorial-number-system]
+kind = "web"
+authors = ["Wikipedia contributors"]
+title = "Combinatorial number system"
+year = "n.d."
+url = "https://en.wikipedia.org/wiki/Combinatorial_number_system"
+checked = "no"
+
+[wp-binomial-coefficient]
+kind = "web"
+authors = ["Wikipedia contributors"]
+title = "Binomial coefficient"
+year = "n.d."
+url = "https://en.wikipedia.org/wiki/Binomial_coefficient"
+checked = "no"
+
+[wp-combination]
+kind = "web"
+authors = ["Wikipedia contributors"]
+title = "Combination"
+year = "n.d."
+url = "https://en.wikipedia.org/wiki/Combination"
+checked = "no"
+
+[wp-gray-code]
+kind = "web"
+authors = ["Wikipedia contributors"]
+title = "Gray code"
+year = "n.d."
+url = "https://en.wikipedia.org/wiki/Gray_code"
+checked = "no"
+
+[wp-integer-partition]
+kind = "web"
+authors = ["Wikipedia contributors"]
+title = "Partition (number theory)"
+year = "n.d."
+url = "https://en.wikipedia.org/wiki/Partition_(number_theory)"
+checked = "no"
+
+[wp-min-rotation]
+kind = "web"
+authors = ["Wikipedia contributors"]
+title = "Lexicographically minimal string rotation"
+year = "n.d."
+url = "https://en.wikipedia.org/wiki/Lexicographically_minimal_string_rotation"
+checked = "no"
+
+[wp-necklace]
+kind = "web"
+authors = ["Wikipedia contributors"]
+title = "Necklace (combinatorics)"
+year = "n.d."
+url = "https://en.wikipedia.org/wiki/Necklace_(combinatorics)"
+checked = "no"
+
+[wp-burnside]
+kind = "web"
+authors = ["Wikipedia contributors"]
+title = "Burnside's lemma"
+year = "n.d."
+url = "https://en.wikipedia.org/wiki/Burnside%27s_lemma"
+checked = "no"
+
+[wp-totient]
+kind = "web"
+authors = ["Wikipedia contributors"]
+title = "Euler's totient function"
+year = "n.d."
+url = "https://en.wikipedia.org/wiki/Euler%27s_totient_function"
+checked = "no"
+
+[wp-set-partition]
+kind = "web"
+authors = ["Wikipedia contributors"]
+title = "Partition of a set"
+year = "n.d."
+url = "https://en.wikipedia.org/wiki/Partition_of_a_set"
+checked = "no"
+
+[wp-bell-number]
+kind = "web"
+authors = ["Wikipedia contributors"]
+title = "Bell number"
+year = "n.d."
+url = "https://en.wikipedia.org/wiki/Bell_number"
+checked = "no"
+
+[wp-lehmer-code]
+kind = "web"
+authors = ["Wikipedia contributors"]
+title = "Lehmer code"
+year = "n.d."
+url = "https://en.wikipedia.org/wiki/Lehmer_code"
+checked = "no"
+
+[wp-factorial-number-system]
+kind = "web"
+authors = ["Wikipedia contributors"]
+title = "Factorial number system"
+year = "n.d."
+url = "https://en.wikipedia.org/wiki/Factorial_number_system"
+checked = "no"
+
+[wp-prufer]
+kind = "web"
+authors = ["Wikipedia contributors"]
+title = "Pruefer sequence"
+year = "n.d."
+url = "https://en.wikipedia.org/wiki/Pr%C3%BCfer_sequence"
+checked = "no"
