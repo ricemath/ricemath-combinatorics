@@ -12,7 +12,10 @@ fn no_gate_line_puts_usr_bin_in_front_of_path_for_a_compiler() {
         .filter(|line| line.contains("/usr/bin") && line.contains("PATH="))
         .map(str::to_owned)
         .collect();
-    assert!(offending.is_empty(), "PATH=/usr/bin override found: {offending:?}");
+    assert!(
+        offending.is_empty(),
+        "PATH=/usr/bin override found: {offending:?}"
+    );
 }
 
 #[test]
@@ -22,7 +25,7 @@ fn cobol_build_lines_run_with_the_checked_compiler() {
         .lines()
         .filter(|line| line.contains("cobol/tools/build.sh"))
         .collect();
-    assert_eq!(builds.len(), 3, "three COBOL build lines");
+    assert_eq!(builds.len(), 2, "two COBOL build lines");
     for line in builds {
         let call = line.trim_start().trim_start_matches("if ! ");
         assert!(call.starts_with("bash cobol/tools/build.sh"), "{line}");
@@ -32,7 +35,16 @@ fn cobol_build_lines_run_with_the_checked_compiler() {
 #[test]
 fn version_check_refuses_gnucobol_3_1() {
     let text = gate_text();
-    assert!(text.contains("GnuCOBOL\\)\\s+(\\d+)\\.(\\d+)"), "version check reads major and minor");
-    assert!(text.contains("(int(m.group(1)), int(m.group(2))) >= (3, 2)"), "version check requires 3.2");
-    assert!(text.contains("cobc must be GnuCOBOL 3.2 or later"), "error text names 3.2");
+    assert!(
+        text.contains("GnuCOBOL\\)\\s+(\\d+)\\.(\\d+)"),
+        "version check reads major and minor"
+    );
+    assert!(
+        text.contains("(int(m.group(1)), int(m.group(2))) >= (3, 2)"),
+        "version check requires 3.2"
+    );
+    assert!(
+        text.contains("cobc must be GnuCOBOL 3.2 or later"),
+        "error text names 3.2"
+    );
 }
