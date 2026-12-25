@@ -48,3 +48,16 @@ fn version_check_refuses_gnucobol_3_1() {
         "error text names 3.2"
     );
 }
+
+#[test]
+fn cob_cc_defaults_to_system_gcc_only_for_cobol_steps() {
+    let text = gate_text();
+    assert!(
+        text.contains("if [ -z \"${COB_CC:-}\" ] && [ -x /usr/bin/gcc ]; then export COB_CC=/usr/bin/gcc; cobol_cc_set=1; fi"),
+        "COB_CC default is set only when empty and /usr/bin/gcc exists"
+    );
+    assert!(
+        text.contains("if [ \"$cobol_cc_set\" = 1 ]; then unset COB_CC; fi"),
+        "COB_CC default is removed after the COBOL steps"
+    );
+}

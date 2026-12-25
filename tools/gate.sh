@@ -65,6 +65,9 @@ fpm run --directory fortran --compiler gfortran --flag "$FORTRAN_FLAGS" --exampl
 python3 -I -c 'from pathlib import Path; text = Path("target/release/fortran-example.out").read_text(); assert text.splitlines().count("rank = 4") == 1, text'
 step "COBOL binding: strict compile, fixture replay and documented example"
 command -v cobc >/dev/null 2>&1 || { echo "ERROR: cobc is not installed; COBOL checks are required"; exit 1; }
+# cobc compiles its C with COB_CC. When the caller set none, use the system gcc for the COBOL steps only.
+cobol_cc_set=0
+if [ -z "${COB_CC:-}" ] && [ -x /usr/bin/gcc ]; then export COB_CC=/usr/bin/gcc; cobol_cc_set=1; fi
 # cobc must be GnuCOBOL 3.2 or later: GnuCOBOL 3.1 gives a wrong permutation_rank for 19 digits.
 python3 -I -c 'import re, subprocess, sys; out = subprocess.run(["cobc", "--version"], capture_output=True, text=True, check=True).stdout; m = re.search(r"GnuCOBOL\)\s+(\d+)\.(\d+)", out); ok = m and (int(m.group(1)), int(m.group(2))) >= (3, 2); sys.exit(0 if ok else "ERROR: cobc must be GnuCOBOL 3.2 or later: " + out.splitlines()[0])'
 # The build and the replay use the same cobc that the version check read (no PATH change here).
@@ -76,6 +79,7 @@ fi
 python3 -I -c 'from pathlib import Path; text = Path("target/release/cobol-replay.out").read_text(); assert "fixture rows; all 24 functions and errors passed" in text.splitlines()[-1], text'
 bash cobol/tools/build.sh cobol/example/rank.cob target/release/cobol-example -j > target/release/cobol-example.out
 python3 -I -c 'from pathlib import Path; text = Path("target/release/cobol-example.out").read_text(); assert text.splitlines() == ["rank = 4"], text'
+if [ "$cobol_cc_set" = 1 ]; then unset COB_CC; fi
 step "Java 22 binding: strict compile, fixture replay and API docs"
 for tool in javac java javadoc; do
   command -v "$tool" >/dev/null 2>&1 || { echo "ERROR: $tool is not installed; Java checks are required"; exit 1; }
