@@ -24,6 +24,10 @@ python3 -I tools/check_fixtures.py
 step "spec files match the public functions (standard-library check)"
 python3 -I tools/check_specs.py
 
+step "register of sources and methods (standard-library check and its tests)"
+python3 -I tools/bibliography.py --check
+python3 -I tests/bibliography/test_bibliography.py
+
 step "cargo fmt --check"
 cargo fmt --all --check
 
