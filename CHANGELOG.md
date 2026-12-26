@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Python: `mypy --strict` passes (typed `_SIGNATURES`). Gate: a missing `mypy` fails the gate and names mypy; it no longer skips the step.
+
 - Add `tools/check_language_functions.py` and `docs/language-coverage.md`: the gate fails when a language folder lacks a function of the C header.
 - Gate: when gnatcheck fails, the Ada step prints each finding (file, line, column and rule text) from `gnatcheck.out`, or the gnatcheck output and the path it looked for. The step deletes the old `gnatcheck.out` first.
 - Add the register of sources and methods: `docs/bibliography/`, `docs/methods/`, `tools/bibliography.py` (`--check` in the gate, `--write`), `tests/bibliography/`. All 24 public functions have an entry and a method section; 7 are complete and 17 are in `docs/missing-citations.txt` because nobody read the cited source. Only doc comments change in `src/`. AGENTS.md has the owner decision of 2026-12-25 about sources.

@@ -139,7 +139,8 @@ step "Python package: bundle the C library and test the wheel offline"
 PYTHON_WHEEL=$(python3 -I python/build_backend.py target/python-dist)
 python3 -I python/tests/run.py "target/python-dist/$PYTHON_WHEEL"
 if have ruff; then ruff check --config tools/lint/ruff.toml python; fi
-if have mypy; then mypy --strict python/pyrmathcombinatorics; fi
+have mypy || { echo "gate: mypy is missing; the Python type check cannot be skipped" >&2; exit 1; }
+mypy --strict python/pyrmathcombinatorics
 step "R package: build against the C library and replay the fixtures with testthat"
 if have Rscript && have R && Rscript -e 'quit(status = !requireNamespace("testthat", quietly = TRUE))' >/dev/null 2>&1; then
   mkdir -p target/rlib

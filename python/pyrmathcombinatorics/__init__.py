@@ -10,6 +10,10 @@ import ctypes as c
 import sys
 from collections.abc import Callable, Iterator, Sequence
 from pathlib import Path
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from ctypes import _CData
 
 __all__ = [
     "CombinatoricsError",
@@ -88,7 +92,7 @@ _SP = c.POINTER(_S)
 _UP = c.POINTER(_U)
 _IP = c.POINTER(_I)
 _WP = c.POINTER(_Wide)
-_SIGNATURES = {
+_SIGNATURES: "dict[str, list[type[_CData]]]" = {
     "permutation_rank": [_SP, _S, _WP],
     "permutation_unrank": [_Wide, _SP, _S],
     "next_permutation": [_UP, _S, _IP],
