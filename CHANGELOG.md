@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- `platform-tests.yml`: the Alpine job expands the `.crate` glob (`set +f` before the find, `set -f` only around the EXTRA_ARGS split) and prints the count on failure. The emulated job registers binfmt (`tonistiigi/binfmt --install all`) before the tests, and s390x and powerpc64le check that binfmt is version 8 or later. `tests/platform_tests_workflow.rs` runs the Alpine find with 0, 1 and 2 `.crate` files and checks the step order. The `.github` steps and the unpacked package in `src/` were already right and are unchanged.
 - The gate and `platform-tests.yml` test the unpacked crate package. `Cargo.toml` leaves out the repository tests `c_release_workflow`, `gate_cobol_compiler`, `release_files`, `validation_report_coverage`, `workflow_uses`, `xll_coverage`, `tests/bibliography` and `tests/c-archives`; they still run in `tools/gate.sh` and in the workspace tests of the platforms (not in the unpacked package).
 - Python: `mypy --strict` passes (typed `_SIGNATURES`). Gate: a missing `mypy` fails the gate and names mypy; it no longer skips the step.
 
