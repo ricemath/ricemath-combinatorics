@@ -25,7 +25,7 @@ fn alpine_find_block() -> String {
     lines.join("\n")
 }
 
-/// Runs the workflow block with `set -f` on, as the job has it after it splits EXTRA_ARGS, in a new folder with `files` `.crate` files.
+/// Runs the workflow block with `set -f` on, as the job has it after it splits `EXTRA_ARGS`, in a new folder with `files` `.crate` files.
 fn run_find_block(label: &str, files: usize) -> std::process::ExitStatus {
     let dir: PathBuf =
         std::env::temp_dir().join(format!("platform-tests-{label}-{}", std::process::id()));
