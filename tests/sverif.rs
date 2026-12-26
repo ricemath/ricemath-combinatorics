@@ -325,7 +325,6 @@ fn order_overflow_and_binomial_limits() {
 }
 
 #[test]
-#[ignore = "SVERIF F1: combination_rank gives Overflow for n = 130, k = 65 although C(130, 65) < 2^128"]
 fn combination_rank_near_the_u128_limit() {
     // C(130, 65) = 9.5e37 < 2^128 = 3.4e38 (Python math.comb). The step
     // `result * (base + i)` of the binomial helper overflows before its division.
