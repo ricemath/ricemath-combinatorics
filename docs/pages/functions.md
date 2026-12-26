@@ -551,7 +551,6 @@ A labelled tree on `n` vertices has the vertices `0..n`. The code gives its edge
 
 **How it fits:** It is the inverse of [prufer_encode](#prufer_encode). Use it to build a tree from any list of `m` numbers below `m + 2`.
 
-
 **Sources:** Pruefer sequence (web, n.d.). Method: `docs/methods/tree.md#prufer_decode`. Status: not complete.
 
 ---

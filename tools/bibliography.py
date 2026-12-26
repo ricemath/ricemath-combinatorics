@@ -277,7 +277,9 @@ def patch_rust(reg: Register, text: str) -> str:
 
 def patch_page(reg: Register, text: str) -> str:
     """Put a Sources line at the end of each function section of the functions page."""
-    parts = re.split(r"(?m)^(?=#{2,3} )", text)
+    cut = text.find("\n---\n**[justanyone.com]")
+    footer = text[cut + 1 :] if cut >= 0 else ""
+    parts = re.split(r"(?m)^(?=#{2,3} )", text[: cut + 1] if cut >= 0 else text)
     for i, part in enumerate(parts):
         match = re.match(r"### (\w+)\n", part)
         if not match or match.group(1) not in reg.funcs:
@@ -292,7 +294,7 @@ def patch_page(reg: Register, text: str) -> str:
         status = "complete" if reg.complete(match.group(1)) else "not complete"
         body.append(f"\n**Sources:** {what}.{method} Status: {status}.")
         parts[i] = "\n".join(body) + "\n\n"
-    return "".join(parts).rstrip("\n") + "\n"
+    return "".join(parts).rstrip("\n") + "\n" + (f"\n{footer}" if footer else "")
 
 
 def patch_readme(reg: Register, text: str) -> str:
