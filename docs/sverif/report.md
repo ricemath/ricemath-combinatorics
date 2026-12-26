@@ -1,0 +1,164 @@
+SVERIF-2 report on docs/sverif/dod.md, base b2da14d98bfbfc9487a8d4383756b0b3517f6969, 2026-12-26
+
+## Summary
+
+Grade C. The crate has all 24 functions, no stub, no float function. One wrong result near a range end (F1). The code of src/ is not changed.
+
+## Table of statements
+
+| id | result | evidence |
+|---|---|---|
+| D1.1 | yes | `grep -c "pub mod" src/lib.rs` -> 7 |
+| D1.2 | yes | tests/sverif.rs length_limits: MAX_LEN == 34 |
+| D1.3 | yes | `pub use` lines of src/lib.rs list all 24 functions; tools/check_language_functions.py and tools/check_specs.py in the gate |
+| D1.4 | yes | `pub use` lines of src/lib.rs list all 24 functions; tools/check_language_functions.py and tools/check_specs.py in the gate |
+| D1.5 | SKIPPED | not run in this session (40 minute limit); no result is claimed |
+| D1.6 | yes | `pub use` lines of src/lib.rs list all 24 functions; tools/check_language_functions.py and tools/check_specs.py in the gate |
+| D1.7 | yes | `pub use` lines of src/lib.rs list all 24 functions; tools/check_language_functions.py and tools/check_specs.py in the gate |
+| D1.8 | yes | `pub use` lines of src/lib.rs list all 24 functions; tools/check_language_functions.py and tools/check_specs.py in the gate |
+| D1.9 | yes | `pub use` lines of src/lib.rs list all 24 functions; tools/check_language_functions.py and tools/check_specs.py in the gate |
+| D1.10 | yes | tests/sverif.rs compiles with the spec signatures (bool for next_combination, next_set_partition; Result for next_necklace, next_integer_partition; generic least_rotation over u8, i32, &str; next_permutation over usize) |
+| D1.11 | yes | tests/sverif.rs compiles with the spec signatures (bool for next_combination, next_set_partition; Result for next_necklace, next_integer_partition; generic least_rotation over u8, i32, &str; next_permutation over usize) |
+| D1.12 | yes | tests/sverif.rs compiles with the spec signatures (bool for next_combination, next_set_partition; Result for next_necklace, next_integer_partition; generic least_rotation over u8, i32, &str; next_permutation over usize) |
+| D1.13 | yes | sympy names outside the scope are not in the crate; PLAN.md has no list of later items (doc gap, F3) |
+| D1.14 | yes | `grep -rnE "todo!|unimplemented!|panic!" src/` -> no output |
+| D1.15 | yes | tools/check_specs.py and tools/check_fixtures.py in the gate (GATE GREEN) |
+| D1.16 | yes | tools/check_specs.py and tools/check_fixtures.py in the gate (GATE GREEN) |
+| D1.17 | yes | src/lib.rs:14 `#![no_std]`; Cargo.toml `[dependencies]` is empty |
+| D1.18 | yes | src/error.rs: InvalidInput, Length, Overflow, Write |
+| D1.19 | yes | tools/check_specs.py and tools/check_fixtures.py in the gate (GATE GREEN) |
+| D2.1 | yes | `cargo test --offline --test sverif`: permutation_points (16 fresh points, rank and unrank) |
+| D2.2 | yes | `cargo test --offline --test sverif`: permutation_points (16 fresh points, rank and unrank) |
+| D2.3 | yes | permutation_points: next_permutation on 3 fresh multisets |
+| D2.4 | yes | arithmetic_points: 24 fresh points each; order 2310 case from lengths 2,3,5,7,11 is in the oracle points |
+| D2.5 | yes | arithmetic_points: 24 fresh points each; order 2310 case from lengths 2,3,5,7,11 is in the oracle points |
+| D2.6 | yes | arithmetic_points: 24 fresh points each; order 2310 case from lengths 2,3,5,7,11 is in the oracle points |
+| D2.7 | yes | arithmetic_points: 24 fresh points each; order 2310 case from lengths 2,3,5,7,11 is in the oracle points |
+| D2.8 | yes | arithmetic_points: 24 fresh points each; order 2310 case from lengths 2,3,5,7,11 is in the oracle points |
+| D2.9 | yes | arithmetic_points: 24 fresh points each; order 2310 case from lengths 2,3,5,7,11 is in the oracle points |
+| D2.10 | yes | combination_and_gray_points: 12 fresh points (rank and unrank) |
+| D2.11 | yes | combination_and_gray_points: 12 fresh points (rank and unrank) |
+| D2.12 | yes | combination_rules counts C(6,3)=20 steps and the wrap to the first subset |
+| D2.13 | yes | combination_and_gray_points (44 points) and empty_and_edge_inputs; properties: round trip for 0..2^16 |
+| D2.14 | yes | combination_and_gray_points (44 points) and empty_and_edge_inputs; properties: round trip for 0..2^16 |
+| D2.15 | yes | partition_and_necklace_points: 12 fresh set-partition points |
+| D2.16 | yes | properties: next_set_partition visits 203 = Bell(6) strings; partition_rules: wrap to zeros |
+| D2.17 | yes | partition_and_necklace_points: partitions of 10..13 in full order |
+| D2.18 | yes | partition_and_necklace_points: 33 least_rotation points; empty_and_edge_inputs |
+| D2.19 | yes | partition_and_necklace_points: Burnside and brute-force points, and the u128 boundary (n and n+1) for k = 2, 3, 10, 1000; necklace_rules: n = 1..10, k = 2 list; error_variants: n = 0, k = 0, k = 1 |
+| D2.20 | yes | partition_and_necklace_points: Burnside and brute-force points, and the u128 boundary (n and n+1) for k = 2, 3, 10, 1000; necklace_rules: n = 1..10, k = 2 list; error_variants: n = 0, k = 0, k = 1 |
+| D2.21 | yes | necklace_rules: next_necklace visits necklace_count words for 3 (n, k) pairs, each with least_rotation 0 |
+| D2.22 | yes | prufer_points: 20 fresh trees, encode then decode |
+| D2.23 | yes | prufer_points: 20 fresh trees, encode then decode |
+| D2.24 | yes | all comparisons are assert_eq on integers; the only word hits are tests/validation_report_coverage.rs and go/replay_test.go (not float tolerances) |
+| D3.1 | yes | `grep -rn "f32\|f64" src/` -> no output; README.md and CHANGELOG.md have no f32 or f64 |
+| D3.2 | yes | empty_and_edge_inputs: all return Ok, no panic; least_rotation(&[]) == 0 |
+| D3.3 | yes | length_limits: 34 accepted and 35 rejected; set partitions 25 accepted and 26 rejected |
+| D3.4 | yes | error_variants: duplicates, value >= n, Length with expected 2 found 1, tail of a longer out kept, compose length mismatch |
+| D3.5 | yes | error_variants: duplicates, value >= n, Length with expected 2 found 1, tail of a longer out kept, compose length mismatch |
+| D3.6 | yes | error_variants: duplicates, value >= n, Length with expected 2 found 1, tail of a longer out kept, compose length mismatch |
+| D3.7 | yes | error_variants: duplicates, value >= n, Length with expected 2 found 1, tail of a longer out kept, compose length mismatch |
+| D3.8 | yes | n(n-1)/2 > 2^64 needs n > 6.07e9; a test with such a length needs 48 GB of input: not possible |
+| D3.9 | yes | order_overflow_and_binomial_limits: primes up to 103 give Overflow |
+| D3.10 | no | F1: combination_rank(130, 0..65) gives Overflow, C(130,65) < 2^128; ignored test combination_rank_near_the_u128_limit; Overflow for C(200,100) holds |
+| D3.11 | yes | combination_rules |
+| D3.12 | yes | combination_rules |
+| D3.13 | yes | combination_and_gray_points (44 points) and empty_and_edge_inputs; properties: round trip for 0..2^16 |
+| D3.14 | yes | length_limits: 34 accepted and 35 rejected; set partitions 25 accepted and 26 rejected |
+| D3.15 | yes | partition_rules; length_limits (next_set_partition false on length 26) |
+| D3.16 | yes | partition_rules; length_limits (next_set_partition false on length 26) |
+| D3.17 | yes | partition_rules: Ok(None), Length, InvalidInput; buffers unchanged |
+| D3.18 | no | F2: next_integer_partition(parts, 0) returns Ok(None), not an error; len > parts.len() gives Length. The spec does not say; B grade |
+| D3.19 | yes | partition_and_necklace_points: Burnside and brute-force points, and the u128 boundary (n and n+1) for k = 2, 3, 10, 1000; necklace_rules: n = 1..10, k = 2 list; error_variants: n = 0, k = 0, k = 1 |
+| D3.20 | yes | error_variants: usize::MAX for n and k gives an error at once |
+| D3.21 | yes | necklace_rules |
+| D3.22 | yes | partition_and_necklace_points: 33 least_rotation points; empty_and_edge_inputs |
+| D3.23 | yes | tree_rules |
+| D3.24 | yes | tree_rules |
+| D3.25 | yes | tree_rules |
+| D3.26 | no | F3: Error::Write cannot be reached from any public function (no function takes a writer); only Display of the value is tested |
+| D3.27 | SKIPPED | not run in this session (40 minute limit); no result is claimed |
+| D4.1 | yes | properties: rank rises along next_permutation (0 to 119 for n = 5); inverse and compose to identity and inversions equal for all 24 permutations of 4 |
+| D4.2 | yes | properties: rank rises along next_permutation (0 to 119 for n = 5); inverse and compose to identity and inversions equal for all 24 permutations of 4 |
+| D4.3 | yes | properties: rank rises along next_permutation (0 to 119 for n = 5); inverse and compose to identity and inversions equal for all 24 permutations of 4 |
+| D4.4 | SKIPPED | not run in this session (40 minute limit); no result is claimed |
+| D4.5 | SKIPPED | not run in this session (40 minute limit); no result is claimed |
+| D4.6 | SKIPPED | not run in this session (40 minute limit); no result is claimed |
+| D4.7 | SKIPPED | not run in this session (40 minute limit); no result is claimed |
+| D4.8 | yes | combination_rules |
+| D4.9 | yes | properties: gray round trip and one-bit step for 0..2^16 (bound 2^16, not 2^20, for the 5 s limit) |
+| D4.10 | yes | properties: 203 strings for n = 6 |
+| D4.11 | yes | partition_and_necklace_points: partitions of 10..13 in full order |
+| D4.12 | yes | necklace_rules: next_necklace visits necklace_count words for 3 (n, k) pairs, each with least_rotation 0 |
+| D4.13 | yes | partition_and_necklace_points: Burnside and brute-force points, and the u128 boundary (n and n+1) for k = 2, 3, 10, 1000; necklace_rules: n = 1..10, k = 2 list; error_variants: n = 0, k = 0, k = 1 |
+| D4.14 | SKIPPED | not run in this session (40 minute limit); no result is claimed |
+| D4.15 | SKIPPED | not run in this session (40 minute limit); no result is claimed |
+| D4.16 | SKIPPED | not run in this session (40 minute limit); no result is claimed |
+| D4.17 | SKIPPED | not run in this session (40 minute limit); no result is claimed |
+| D4.18 | SKIPPED | not run in this session (40 minute limit); no result is claimed |
+| D4.19 | SKIPPED | not run in this session (40 minute limit); no result is claimed |
+| D5.1 | yes | all 24 functions are present in capi, wasm, go, go/cgo and python (gate step check_language_functions.py) |
+| D5.2 | SKIPPED | not run in this session (40 minute limit); no result is claimed |
+| D5.3 | SKIPPED | not run in this session (40 minute limit); no result is claimed |
+| D5.4 | SKIPPED | not run in this session (40 minute limit); no result is claimed |
+| D5.5 | yes | capi/tests/replay.rs, go/replay_test.go, go/cgo/combinatoricscgo_test.go TestAgreementOnFixtureRows and python/tests/test_package.py replay the fixtures, all exact; they run in the gate |
+| D5.6 | SKIPPED | not run in this session (40 minute limit); no result is claimed |
+| D5.7 | yes | all 24 functions are present in capi, wasm, go, go/cgo and python (gate step check_language_functions.py) |
+| D5.8 | SKIPPED | not run in this session (40 minute limit); no result is claimed |
+| D5.9 | SKIPPED | not run in this session (40 minute limit); no result is claimed |
+| D5.10 | yes | all 24 functions are present in capi, wasm, go, go/cgo and python (gate step check_language_functions.py) |
+| D5.11 | SKIPPED | not run in this session (40 minute limit); no result is claimed |
+| D5.12 | SKIPPED | not run in this session (40 minute limit); no result is claimed |
+| D5.13 | yes | all 24 functions are present in capi, wasm, go, go/cgo and python (gate step check_language_functions.py) |
+| D5.14 | yes | all 24 functions are present in capi, wasm, go, go/cgo and python (gate step check_language_functions.py) |
+| D5.15 | SKIPPED | not run in this session (40 minute limit); no result is claimed |
+| D5.16 | SKIPPED | not run in this session (40 minute limit); no result is claimed |
+| D5.17 | SKIPPED | not run in this session (40 minute limit); no result is claimed |
+| D5.18 | yes | capi/tests/replay.rs, go/replay_test.go, go/cgo/combinatoricscgo_test.go TestAgreementOnFixtureRows and python/tests/test_package.py replay the fixtures, all exact; they run in the gate |
+| D5.19 | SKIPPED | not run in this session (40 minute limit); no result is claimed |
+| D5.20 | SKIPPED | null/None result of next_* in the bindings was not run here |
+| D6.1 | yes | `cargo test --offline --doc -q` -> 24 passed; `cargo doc` has no warning (missing_docs is denied in Cargo.toml) |
+| D6.2 | SKIPPED | not run in this session (40 minute limit); no result is claimed |
+| D6.3 | yes | `grep -rn "f32\|f64" src/` -> no output; README.md and CHANGELOG.md have no f32 or f64 |
+| D6.4 | no | F3: all spec files hold locator "missing" (grep -c shows 1 or 2 per file); the docs say so (grade B) |
+| D6.5 | yes | gate steps: tools/bibliography.py --check, tools/check_fixtures.py; README.md and CHANGELOG.md name is_even, next_integer_partition, prufer_decode, bracelet_count |
+| D6.6 | yes | gate steps: tools/bibliography.py --check, tools/check_fixtures.py; README.md and CHANGELOG.md name is_even, next_integer_partition, prufer_decode, bracelet_count |
+| D6.7 | yes | `grep -rnE "/home/|/Users/"` over rs, md, py, toml -> only the banned-word pattern in tools/check_pages.py |
+| D7.1 | yes | tools/oracle/gen_fixtures.py imports only hashlib, itertools, math, platform, pathlib; tools/sverif/fresh_points.py uses it only for `text` |
+| D7.2 | yes | gate steps: tools/bibliography.py --check, tools/check_fixtures.py; README.md and CHANGELOG.md name is_even, next_integer_partition, prufer_decode, bracelet_count |
+| D7.3 | yes | all comparisons are assert_eq on integers; the only word hits are tests/validation_report_coverage.rs and go/replay_test.go (not float tolerances) |
+| D7.4 | yes | no #[ignore] or skip outside tests/sverif.rs; the one ignored test there has a reason |
+| D7.5 | SKIPPED | not run in this session (40 minute limit); no result is claimed |
+| D7.6 | SKIPPED | not run in this session (40 minute limit); no result is claimed |
+| D7.7 | SKIPPED | not run in this session (40 minute limit); no result is claimed |
+| D7.8 | SKIPPED | not run in this session (40 minute limit); no result is claimed |
+
+## Findings
+
+- F1, grade C, D3.10. Input: `combination_rank(130, &[0, 1, ..., 64])`. Expected: `Ok(rank)`, because C(130, 65) = 9.5e37 is below 2^128 = 3.4e38 (Python `math.comb`). Actual: `Err(Overflow)`. Cause: in `binomial` (src/combination.rs:15-16) the product `result * (base + i)` is formed before the division, and it overflows for n from 126 to 131 with k = n/2 (Python model of the loop: largest n without overflow is 125). The unrank function uses the same helper. Ignored test: `combination_rank_near_the_u128_limit`.
+- F2, grade B, D3.18. `next_integer_partition(&mut parts, 0)` returns `Ok(None)` (the empty partition has no successor). The dod statement expected a typed error. The spec range_note does not say. Fix: state the rule in the spec and the doc, or return `InvalidInput`. A test pins the present value (`partition_rules`).
+- F3, grade B, docs. (a) All 18 spec files have citation locator "missing" (D6.4). (b) PLAN.md has no list of upstream functions that are not in release 0.1 (D1.13). (c) `Error::Write` cannot be reached by a public function (D3.26). (d) PLAN.md "Rows" 5 names only C, wasm and Python (D5.19); pyo3 is absent on the base and is not a finding.
+- F4, grade B, SKIPPED. These statements were not checked in this run: D1.5, D3.27, D4.4, D4.5, D4.6, D4.7, D4.14, D4.15, D4.16, D4.17, D4.18, D4.19, D5.2, D5.3, D5.4, D5.6, D5.8, D5.9, D5.11, D5.12, D5.15, D5.16, D5.17, D5.19, D5.20, D6.2, D7.5, D7.6, D7.7, D7.8. Reason: not run in this session (40 minute limit); no result is claimed. They are not counted as yes. Upstream sympy code was not available: no `--upstream-src` was given, so the upstream column of tests/sverif/generated/fresh_points.tsv holds `-`.
+
+## Ignored test output
+
+Command: `cargo test --offline --test sverif -- --ignored`
+
+```
+test combination_rank_near_the_u128_limit ... FAILED
+assertion failed: combination_rank(130, &items).is_ok()
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 16 filtered out
+```
+
+## Tools that were missing
+
+- cargo-public-api: not installed. The `pub use` lines of src/lib.rs were used.
+- cargo llvm-cov: SKIPPED (coverage is not correctness evidence).
+- sympy upstream source: not given. mpmath 1.3.0 is present; the values of this crate are exact integers, so the oracle uses Python integers.
+- cargo-mutants: not requested.
+
+## Checks of the bindings (D5)
+
+Every binding present on the base (capi, wasm, go, go/cgo, python) has all 24 functions. Replay tests are driven by the fixture function names: functions with no fixture rows (is_even, next_combination, next_set_partition, unrank) rely on other tests by name. No binding lacks a function, so no grade C comes from D5.
+
+SVERIF: C 2026-12-26 b2da14d98bfbfc9487a8d4383756b0b3517f6969
