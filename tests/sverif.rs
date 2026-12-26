@@ -326,10 +326,10 @@ fn order_overflow_and_binomial_limits() {
 
 #[test]
 fn combination_rank_near_the_u128_limit() {
-    // C(130, 65) = 9.5e37 < 2^128 = 3.4e38 (Python math.comb). The step
-    // `result * (base + i)` of the binomial helper overflows before its division.
+    // The first subset has rank zero even when the unreduced product
+    // in the binomial recurrence does not fit in u128.
     let items: Vec<usize> = (0..65).collect();
-    assert!(combination_rank(130, &items).is_ok());
+    assert_eq!(combination_rank(130, &items), Ok(0));
 }
 
 #[test]
