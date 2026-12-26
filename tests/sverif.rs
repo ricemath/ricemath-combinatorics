@@ -280,6 +280,10 @@ fn error_variants() {
         necklace_count(200, 100),
         Err(Error::Overflow { .. })
     ));
+}
+
+#[test]
+fn count_error_variants() {
     assert!(matches!(
         combination_rank(200, &(100..200).collect::<Vec<_>>()),
         Err(Error::Overflow { .. })
@@ -299,8 +303,7 @@ fn error_variants() {
     assert!(necklace_count(3, usize::MAX).is_err());
     assert!(bracelet_count(usize::MAX, 2).is_err());
     assert!(bracelet_count(3, usize::MAX).is_err());
-    let shown = format!("{}", Error::Write);
-    assert!(!shown.is_empty());
+    assert_ne!(format!("{}", Error::Write), "");
 }
 
 #[test]
