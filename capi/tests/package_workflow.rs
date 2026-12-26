@@ -1,6 +1,7 @@
 //! `platform-tests.yml` tests the unpacked crate package in each of its three jobs.
 use std::fs;
 
+#[cfg(test)]
 fn text() -> String {
     fs::read_to_string(concat!(
         env!("CARGO_MANIFEST_DIR"),
@@ -9,6 +10,7 @@ fn text() -> String {
     .expect("platform-tests.yml")
 }
 
+#[cfg(test)]
 fn job(name: &str) -> String {
     let text = text();
     let start = text.find(&format!("\n  {name}:\n")).expect("job");
