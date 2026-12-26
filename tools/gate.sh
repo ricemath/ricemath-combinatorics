@@ -478,4 +478,7 @@ else
 fi
 echo "MATLAB steps took $((SECONDS - MATLAB_T0)) seconds"
 
+step "User pages: form of each page"
+python3 -I tools/check_pages.py
+
 printf '\nGATE GREEN\n'
