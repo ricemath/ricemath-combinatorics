@@ -2,7 +2,7 @@ SVERIF-2 report on docs/sverif/dod.md, base b2da14d98bfbfc9487a8d4383756b0b3517f
 
 ## Summary
 
-Grade C. The crate has all 24 functions, no stub, no float function. One wrong result near a range end (F1). The code of src/ is not changed.
+Grade C. The gate ends with GATE GREEN (run with the default temporary folder: a TMPDIR inside the repository breaks the package test step). The crate has all 24 functions, no stub, no float function. One wrong result near a range end (F1). The code of src/ is not changed.
 
 ## Table of statements
 
