@@ -132,7 +132,8 @@ jobs:
               pkg_base="${CARGO_TARGET_DIR:-target}/package"
               set +f
               set -- "$pkg_base"/"$CRATE_NAME"-*.crate
-              if [ "$#" -ne 1 ] || [ ! -f "$1" ]; then echo "expected exactly one .crate file, found $# match(es) in $pkg_base"; exit 1; fi
+              if [ ! -f "$1" ]; then echo "no .crate file for $CRATE_NAME in $pkg_base"; exit 1; fi
+              if [ "$#" -ne 1 ]; then echo "expected exactly one .crate file, found $# in $pkg_base"; exit 1; fi
               mkdir -p /tmp/unpacked
               tar -xzf "$1" -C /tmp/unpacked
               set +f
