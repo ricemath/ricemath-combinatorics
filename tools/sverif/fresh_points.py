@@ -174,6 +174,13 @@ def make_points(upstream):
     for n, k in ((16, 3), (24, 5), (30, 2), (37, 7)):
         add("necklace_count", [n, k], burnside(n, k, False))
         add("bracelet_count", [n, k], burnside(n, k, True))
+    for k in (2, 3, 10, 1000):
+        for flip, name in ((False, "necklace_count"), (True, "bracelet_count")):
+            n = 1
+            while burnside(n + 1, k, flip) < 2**128:
+                n += 1
+            add(name, [n, k], burnside(n, k, flip))
+            add(name, [n + 1, k], "OVERFLOW" if burnside(n + 1, k, flip) >= 2**128 else "?")
     for _ in range(30):
         n = RNG.randint(4, 9)
         word = [RNG.randrange(RNG.randint(1, 4)) for _ in range(n)]

@@ -160,11 +160,33 @@ fn partition_and_necklace_points() {
     }
     for pt in points("necklace_count") {
         let (n, k) = (pt.args[0].parse().unwrap(), pt.args[1].parse().unwrap());
-        assert_eq!(necklace_count(n, k), Ok(pt.value.parse().unwrap()));
+        if pt.value == "OVERFLOW" {
+            assert!(
+                matches!(necklace_count(n, k), Err(Error::Overflow { .. })),
+                "{n} {k}"
+            );
+        } else {
+            assert_eq!(
+                necklace_count(n, k),
+                Ok(pt.value.parse().unwrap()),
+                "{n} {k}"
+            );
+        }
     }
     for pt in points("bracelet_count") {
         let (n, k) = (pt.args[0].parse().unwrap(), pt.args[1].parse().unwrap());
-        assert_eq!(bracelet_count(n, k), Ok(pt.value.parse().unwrap()));
+        if pt.value == "OVERFLOW" {
+            assert!(
+                matches!(bracelet_count(n, k), Err(Error::Overflow { .. })),
+                "{n} {k}"
+            );
+        } else {
+            assert_eq!(
+                bracelet_count(n, k),
+                Ok(pt.value.parse().unwrap()),
+                "{n} {k}"
+            );
+        }
     }
     for pt in points("least_rotation") {
         assert_eq!(least_rotation(&nums(pt.args[0])), pt.value.parse().unwrap());
