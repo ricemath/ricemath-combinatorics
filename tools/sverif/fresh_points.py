@@ -26,6 +26,8 @@ def load_oracle():
     """Import the oracle generator without running it."""
     path = ROOT / "tools" / "oracle" / "gen_fixtures.py"
     spec = importlib.util.spec_from_file_location("gen_fixtures", path)
+    if spec is None or spec.loader is None:
+        raise ImportError(path)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
@@ -125,8 +127,8 @@ def burnside(n, k, flip):
     return (total + extra) // (2 * n)
 
 
-def make_points(upstream):
-    """Draw the points of every function."""
+def points_perm():
+    """Permutation points."""
     for n in (6, 7, 8, 9):
         for _ in range(4):
             p = random_perm(n)
@@ -144,6 +146,11 @@ def make_points(upstream):
             add("order", [p], math.lcm(*lengths))
             q = random_perm(n)
             add("compose", [p, q], [p[i] for i in q])
+    points_order_shape()
+
+
+def points_order_shape():
+    """An order point with cycles of coprime lengths."""
     shape = [2, 3, 5, 7, 11]
     items = list(range(sum(shape)))
     perm, at = [0] * len(items), 0
@@ -152,6 +159,10 @@ def make_points(upstream):
             perm[at + i] = at + (i + 1) % size
         at += size
     add("order", [perm], math.lcm(*shape))
+
+
+def points_combination_gray(upstream):
+    """Combination and Gray code points."""
     for n in (8, 12, 16, 20):
         for _ in range(3):
             k = RNG.randint(1, min(n, 8))
@@ -162,6 +173,10 @@ def make_points(upstream):
         add("gray_encode", [v], v ^ (v >> 1), upstream_gray(upstream, v))
     for v in (2**63 + 1, 2**64 - 2, 2**32, 2**32 - 1):
         add("gray_encode", [v], v ^ (v >> 1), upstream_gray(upstream, v))
+
+
+def points_partitions():
+    """Set and integer partition points."""
     for n in (7, 8, 9):
         rows = list(growth_strings(n))
         for place in RNG.sample(range(len(rows)), 4):
@@ -169,6 +184,10 @@ def make_points(upstream):
     for n in (10, 11, 12, 13):
         found = list(int_partitions(n))
         add("integer_partitions", [n], "|".join(text(p) for p in found))
+
+
+def points_necklace():
+    """Necklace and bracelet points."""
     for n, k in ((8, 2), (9, 2), (8, 3), (10, 2), (7, 4), (9, 3)):
         add("necklace_count", [n, k], necklace_orbit_count(n, k, False))
         add("bracelet_count", [n, k], necklace_orbit_count(n, k, True))
@@ -182,6 +201,10 @@ def make_points(upstream):
                 n += 1
             add(name, [n, k], burnside(n, k, flip))
             add(name, [n + 1, k], "OVERFLOW" if burnside(n + 1, k, flip) >= 2**128 else "?")
+
+
+def points_words_trees(upstream):
+    """Least rotation and Pruefer points."""
     for _ in range(30):
         n = RNG.randint(4, 9)
         word = [RNG.randrange(RNG.randint(1, 4)) for _ in range(n)]
@@ -194,8 +217,17 @@ def make_points(upstream):
             edges = [(RNG.randrange(v), v) for v in range(1, n)]
             perm = random_perm(n)
             edges = [(perm[a], perm[b]) for a, b in edges]
-            flat = [v for e in edges for v in e]
+            flat = list(itertools.chain.from_iterable(edges))
             add("prufer_encode", [n, flat], prufer(n, edges), upstream_prufer(upstream, n, edges))
+
+
+def make_points(upstream):
+    """Draw the points of every function."""
+    points_perm()
+    points_combination_gray(upstream)
+    points_partitions()
+    points_necklace()
+    points_words_trees(upstream)
 
 
 def prufer(n, edges):
@@ -215,7 +247,7 @@ def upstream_gray(upstream, v):
         return "-"
     try:
         return str(int(upstream["graycode"].bin_to_gray(format(v, "064b")), 2))
-    except Exception:
+    except (KeyError, ValueError, TypeError, AttributeError, IndexError):
         return "-"
 
 
@@ -226,7 +258,7 @@ def upstream_prufer(upstream, n, edges):
     try:
         code = upstream["prufer"].Prufer(*[list(e) for e in edges]).prufer_repr
         return text(list(code))
-    except Exception:
+    except (KeyError, ValueError, TypeError, AttributeError, IndexError):
         return "-"
 
 
@@ -236,9 +268,9 @@ def load_upstream(path):
         return None, "none"
     sys.path.insert(0, str(path))
     try:
-        import sympy
-        from sympy.combinatorics import graycode, prufer
-    except Exception as exc:
+        import sympy  # type: ignore[import-not-found]  # pyright: ignore[reportMissingImports]
+        from sympy.combinatorics import graycode, prufer  # type: ignore[import-not-found]  # pyright: ignore[reportMissingImports]
+    except ImportError as exc:
         print(f"SKIPPED: upstream code not importable: {exc}", file=sys.stderr)
         return None, "none"
     return {"graycode": graycode, "prufer": prufer}, f"sympy {sympy.__version__}"
