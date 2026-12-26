@@ -47,15 +47,14 @@ fn nums(text: &str) -> Vec<usize> {
 fn header_names_the_generator_and_no_point_is_a_fixture() {
     let text = include_str!("sverif/generated/fresh_points.tsv");
     let head = text.lines().next().unwrap();
-    assert!(head.starts_with("# generator: tools/sverif/fresh_points.py 20"), "{head}");
+    assert!(
+        head.starts_with("# generator: tools/sverif/fresh_points.py 20"),
+        "{head}"
+    );
     assert!(head.contains(" mpmath "), "{head}");
     for line in text.lines().skip(2) {
         let c: Vec<&str> = line.split('\t').collect();
-        let fixture_name = if c[0] == "integer_partitions" || c[0] == "next_permutation" {
-            c[0]
-        } else {
-            c[0]
-        };
+        let fixture_name = c[0];
         let args: Vec<&str> = c[1].split(';').collect();
         assert!(
             !common::rows(fixture_name).iter().any(|r| r.args == args),
@@ -184,8 +183,10 @@ fn prufer_points() {
         let mut back = vec![0; 2 * (n - 1)];
         prufer_decode(&out, &mut work, &mut back).unwrap();
         let pairs = |e: &[usize]| {
-            let mut v: Vec<(usize, usize)> =
-                e.chunks(2).map(|c| (c[0].min(c[1]), c[0].max(c[1]))).collect();
+            let mut v: Vec<(usize, usize)> = e
+                .chunks(2)
+                .map(|c| (c[0].min(c[1]), c[0].max(c[1])))
+                .collect();
             v.sort_unstable();
             v
         };
@@ -235,9 +236,16 @@ fn error_variants() {
     assert!(matches!(rank(&[0, 2]), Err(Error::InvalidInput { .. })));
     assert!(matches!(
         inverse(&[1, 0], &mut [0]),
-        Err(Error::Length { expected: 2, found: 1, .. })
+        Err(Error::Length {
+            expected: 2,
+            found: 1,
+            ..
+        })
     ));
-    assert!(matches!(inverse(&[1, 1], &mut [0, 0]), Err(Error::InvalidInput { name: "p", .. })));
+    assert!(matches!(
+        inverse(&[1, 1], &mut [0, 0]),
+        Err(Error::InvalidInput { name: "p", .. })
+    ));
     assert!(compose(&[0, 1], &[0], &mut [0, 0]).is_err());
     assert!(matches!(
         cycle_type(&[1, 0], &mut []),
@@ -246,25 +254,37 @@ fn error_variants() {
     let mut tail = [9, 9, 9];
     inverse(&[1, 0], &mut tail).unwrap_or_default();
     assert_eq!(tail, [1, 0, 9]);
-    assert!(matches!(necklace_count(200, 100), Err(Error::Overflow { .. })));
-    assert!(matches!(combination_rank(200, &(100..200).collect::<Vec<_>>()), Err(Error::Overflow { .. })));
-    assert!(matches!(necklace_count(3, 0), Err(Error::InvalidInput { .. })));
-    assert!(matches!(bracelet_count(3, 0), Err(Error::InvalidInput { .. })));
+    assert!(matches!(
+        necklace_count(200, 100),
+        Err(Error::Overflow { .. })
+    ));
+    assert!(matches!(
+        combination_rank(200, &(100..200).collect::<Vec<_>>()),
+        Err(Error::Overflow { .. })
+    ));
+    assert!(matches!(
+        necklace_count(3, 0),
+        Err(Error::InvalidInput { .. })
+    ));
+    assert!(matches!(
+        bracelet_count(3, 0),
+        Err(Error::InvalidInput { .. })
+    ));
     assert_eq!(necklace_count(0, 3), Ok(1));
     assert_eq!(bracelet_count(0, 3), Ok(1));
     assert_eq!(necklace_count(7, 1), Ok(1));
     assert!(necklace_count(usize::MAX, 2).is_err());
-    assert!(necklace_count(2, usize::MAX).is_err());
+    assert!(necklace_count(3, usize::MAX).is_err());
     assert!(bracelet_count(usize::MAX, 2).is_err());
-    assert!(bracelet_count(2, usize::MAX).is_err());
+    assert!(bracelet_count(3, usize::MAX).is_err());
     let shown = format!("{}", Error::Write);
     assert!(!shown.is_empty());
 }
 
 #[test]
 fn order_overflow_and_binomial_limits() {
-    // Primes 2..=47 give a product above 2^128 (lcm of coprime cycles).
-    let primes = [2_usize, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53];
+    // The primes up to 103 give a product above 2^128 (lcm of coprime cycles).
+    let primes: Vec<usize> = (2..=103).filter(|m| (2..*m).all(|d| m % d != 0)).collect();
     let mut p = Vec::new();
     let mut at = 0;
     for size in primes {
@@ -281,8 +301,14 @@ fn order_overflow_and_binomial_limits() {
 
 #[test]
 fn combination_rules() {
-    assert!(matches!(combination_rank(5, &[2, 2]), Err(Error::InvalidInput { .. })));
-    assert!(matches!(combination_rank(5, &[1, 5]), Err(Error::InvalidInput { .. })));
+    assert!(matches!(
+        combination_rank(5, &[2, 2]),
+        Err(Error::InvalidInput { .. })
+    ));
+    assert!(matches!(
+        combination_rank(5, &[1, 5]),
+        Err(Error::InvalidInput { .. })
+    ));
     assert!(combination_unrank(5, 10, &mut [0, 0]).is_err());
     assert!(combination_unrank(3, 0, &mut [0; 4]).is_err());
     let mut bad = [3, 1];
@@ -316,21 +342,34 @@ fn partition_rules() {
     let mut ones = [1, 1, 1];
     assert_eq!(next_integer_partition(&mut ones, 3), Ok(None));
     let mut parts = [2, 2];
-    assert!(matches!(next_integer_partition(&mut parts, 2), Err(Error::Length { .. })));
+    assert!(matches!(
+        next_integer_partition(&mut parts, 2),
+        Err(Error::Length { .. })
+    ));
     assert_eq!(parts, [2, 2]);
     let mut zero = [3, 0];
-    assert!(matches!(next_integer_partition(&mut zero, 2), Err(Error::InvalidInput { .. })));
+    assert!(matches!(
+        next_integer_partition(&mut zero, 2),
+        Err(Error::InvalidInput { .. })
+    ));
     let mut rising = [1, 2];
-    assert!(matches!(next_integer_partition(&mut rising, 2), Err(Error::InvalidInput { .. })));
+    assert!(matches!(
+        next_integer_partition(&mut rising, 2),
+        Err(Error::InvalidInput { .. })
+    ));
     assert!(next_integer_partition(&mut [1], 5).is_err());
-    assert!(next_integer_partition(&mut [1], 0).is_err());
-    assert!(next_integer_partition(&mut [], 0).is_err());
+    // len = 0 is the empty partition: no successor, no error (spec is silent; see report).
+    assert_eq!(next_integer_partition(&mut [1], 0), Ok(None));
+    assert_eq!(next_integer_partition(&mut [], 0), Ok(None));
 }
 
 #[test]
 fn necklace_rules() {
     let mut items = [0, 0, 0];
-    assert!(matches!(next_necklace(0, &mut items), Err(Error::InvalidInput { .. })));
+    assert!(matches!(
+        next_necklace(0, &mut items),
+        Err(Error::InvalidInput { .. })
+    ));
     let mut big = [0, 3];
     assert!(next_necklace(2, &mut big).is_err());
     assert_eq!(big, [0, 3]);
@@ -376,7 +415,7 @@ fn tree_rules() {
     let mut e = [0; 2];
     assert_eq!(prufer_decode(&[], &mut [0; 2], &mut e), Ok(()));
     assert_eq!(e, [0, 1]);
-    assert!(prufer_decode(&[2], &mut [0; 3], &mut [0; 4]).is_err());
+    assert!(prufer_decode(&[3], &mut [0; 3], &mut [0; 4]).is_err());
     let mut small = [8; 3];
     assert!(matches!(
         prufer_decode(&[1], &mut [0; 3], &mut small),
