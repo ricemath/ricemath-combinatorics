@@ -1,6 +1,6 @@
 # Ada library
 
-**Languages:** [Rust](../README.md) · [C](c-api.md) · [Go](go.md) · [Python](../python/README.md) · [JavaScript and TypeScript](../wasm/js/README.md) · [Java](../java/README.md) · [Perl](perl.md) · [Ada](ada.md)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-combinatorics/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-combinatorics/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-combinatorics/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-combinatorics/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-combinatorics/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-combinatorics/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-combinatorics/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-combinatorics/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-combinatorics/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-combinatorics/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-combinatorics/blob/main/fortran/README.md) | [COBOL](https://github.com/ricemath/ricemath-combinatorics/blob/main/cobol/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-combinatorics/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-combinatorics/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-combinatorics/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-combinatorics/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-combinatorics/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-combinatorics/blob/main/docs/pages/under-construction.md#vb)
 
 The Ada crate `ricemath_combinatorics` numbers, lists and counts small collections of objects, such as orderings, subsets, ways to split a set, rings of beads and trees. It has the same 24 functions as the Rust library. It uses exact whole numbers and never allocates memory. Each function returns a value: it does not raise an exception. See [the function guide](pages/functions.md) for plain words on each function.
 
@@ -1059,6 +1059,9 @@ All results are exact whole numbers. The library uses no floating-point numbers 
 - The test `Docs_Test` checks that each public function of the 7 packages has a section on this page with all the parts. The test `Example_Test` checks the example. A changed output line fails the test, and the message names the line.
 - The test `Alire_Test` reads `ada/alire.toml`. The description has at most 72 characters and each tag has at most 15.
 
-[https://justanyone.com](https://justanyone.com)
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-combinatorics/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-combinatorics/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->

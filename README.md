@@ -1,6 +1,6 @@
 # ricemath-combinatorics
 
-Languages: [Rust](README.md) · [C](docs/c-api.md) · [Python](python/README.md) · [JavaScript and TypeScript](wasm/js/README.md) · [Java](java/README.md) · [C# and .NET](csharp/README.md) · [COBOL](cobol/README.md)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-combinatorics/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-combinatorics/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-combinatorics/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-combinatorics/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-combinatorics/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-combinatorics/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-combinatorics/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-combinatorics/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-combinatorics/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-combinatorics/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-combinatorics/blob/main/fortran/README.md) | [COBOL](https://github.com/ricemath/ricemath-combinatorics/blob/main/cobol/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-combinatorics/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-combinatorics/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-combinatorics/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-combinatorics/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-combinatorics/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-combinatorics/blob/main/docs/pages/under-construction.md#vb)
 
 This library numbers, lists and counts small collections of objects, such as orderings, subsets, ways to split a set, rings of beads and trees. It uses exact whole numbers and never allocates memory, so it also runs in tiny programs (`no_std`).
 
@@ -17,34 +17,35 @@ This library numbers, lists and counts small collections of objects, such as ord
 
 See [the function guide](docs/pages/functions.md) for each function, with plain words, inputs, results, errors and drawings.
 
-## Status
+## Install
 
-Started. Nothing is published. `PLAN.md` lists the functions that follow.
+```text
+cargo add ricemath-combinatorics
+```
 
-## Example
+## Quick start
 
 ```rust
 use ricemath_combinatorics::permutation::{next_permutation, rank};
-assert_eq!(rank(&[2, 0, 1]), Ok(4));
-let mut items = [1, 1, 2];
-assert!(next_permutation(&mut items));
-assert_eq!(items, [1, 2, 1]);
+
+fn main() {
+    println!("{:?}", rank(&[2, 0, 1]));
+    let mut items = [1, 1, 2];
+    next_permutation(&mut items);
+    println!("{items:?}");
+}
+```
+
+It prints:
+
+```text
+Ok(4)
+[1, 2, 1]
 ```
 
 ## Functions
 
-- `permutation::{rank, unrank, next_permutation}`
-- `arithmetic::{inverse, compose, inversions, is_even, cycle_type, order}`
-- `combination::{combination_rank, combination_unrank, next_combination}`
-- `gray::{gray_encode, gray_decode}`
-- `partition::{set_partition_rank, set_partition_unrank, next_set_partition, next_integer_partition}`
-
-- `necklace::{least_rotation, next_necklace, necklace_count, bracelet_count}`
-- `tree::{prufer_encode, prufer_decode}`
-
-## Specs and validation report
-
-Each public function has a spec in `spec/`; `python3 -I tools/check_specs.py` checks them. `cargo run --example validation_report -- <path>` replays the fixtures and writes the report; the gate compares it with `docs/validation-report.json`.
+The [function guide](https://github.com/ricemath/ricemath-combinatorics/blob/main/docs/pages/functions.md) lists each function with plain words, inputs, results, errors and drawings.
 
 ## C library
 
@@ -62,7 +63,7 @@ The Perl binding `perl/` (`Math::RiceMath::Combinatorics`) wraps the C library w
 ## JavaScript and TypeScript
 
 `wasm/` builds all 24 functions to WebAssembly, without `wasm-bindgen`. The package `@ricemath/combinatorics`
-in `wasm/js/` has an ES module and types. See [its guide](wasm/js/README.md). It is not published.
+in `wasm/js/` has an ES module and types. See [its guide](wasm/js/README.md). 
 
 - [Excel add-in](docs/excel.md)
 - MATLAB and Octave functions: see [docs/matlab.md](docs/matlab.md).
@@ -77,8 +78,6 @@ See [the Python guide](python/README.md).
 
 `java/` calls all 24 C functions with the Java 22 Foreign Function and Memory API.
 See [the Java guide](java/README.md) for build steps, errors and examples.
-The gate needs a JDK with `javac`, `java` and `javadoc`.
-
 <!-- bibliography:start -->
 Sources: 7 of 24 public functions have a complete source and method; 17 are in the gap list. See [the bibliography](docs/pages/bibliography.md).
 <!-- bibliography:end -->
@@ -89,6 +88,16 @@ Counting numbers (Bell, Stirling, Catalan, binomial tables) are in `ricemath-seq
 
 ## Licence
 
-MIT OR Apache-2.0. See `PROVENANCE.md` for the sources.
+
+This version has all 24 functions of the library. See the [change log](https://github.com/ricemath/ricemath-combinatorics/blob/main/CHANGELOG.md) for each change.
+
+## Release notes
+
+Version 0.1.0 has all 24 functions in Rust, with a C library and ports for Go, Python, JavaScript and TypeScript, Java, C# and .NET, COBOL, Fortran, R, Perl, Ada, MATLAB and Octave, and Excel. The [change log](https://github.com/ricemath/ricemath-combinatorics/blob/main/CHANGELOG.md) lists each change.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-combinatorics/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-combinatorics/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
