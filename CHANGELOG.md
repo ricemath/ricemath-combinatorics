@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The gate and `platform-tests.yml` test the unpacked crate package. `Cargo.toml` leaves out the repository tests `c_release_workflow`, `gate_cobol_compiler`, `release_files`, `validation_report_coverage`, `workflow_uses`, `xll_coverage`, `tests/bibliography` and `tests/c-archives`; they still run in `tools/gate.sh` and in the workspace tests of the platforms (not in the unpacked package).
 - Python: `mypy --strict` passes (typed `_SIGNATURES`). Gate: a missing `mypy` fails the gate and names mypy; it no longer skips the step.
 
 - Add `tools/check_language_functions.py` and `docs/language-coverage.md`: the gate fails when a language folder lacks a function of the C header.

@@ -155,6 +155,40 @@ for f in $(find tools -name '*.sh' | sort); do bash -n "$f"; done
 step "cargo test"
 cargo test --offline --locked $J --workspace
 
+step "package files: the crate package lists only function tests and their data"
+cargo package --no-verify --allow-dirty --offline --list >target/package-files.txt
+
+step "package test: unpack the crate package and test it with no python3, node or git"
+PKG_ROOT=$(pwd)
+PKG_TMP=$(mktemp -d)
+trap 'rm -rf "$PKG_TMP"' EXIT
+cargo package --no-verify --allow-dirty --offline
+shopt -s nullglob
+pkg_crates=("$PKG_ROOT"/target/package/ricemath-combinatorics-*.crate)
+if [ "${#pkg_crates[@]}" -ne 1 ]; then echo "GATE FAILED: expected exactly one .crate file" >&2; exit 1; fi
+mkdir -p "$PKG_TMP/unpacked" "$PKG_TMP/bin"
+tar -xzf "${pkg_crates[0]}" -C "$PKG_TMP/unpacked"
+for tool in cargo rustc cc gcc ld as ar; do
+  tool_path=$(command -v "$tool" || true)
+  if [ -n "$tool_path" ]; then ln -s "$tool_path" "$PKG_TMP/bin/$tool"; fi
+done
+for tool in python3 node git; do
+  printf '#!/bin/sh\necho "%s is not available in the package test" >&2\nexit 127\n' "$tool" >"$PKG_TMP/bin/$tool"
+  chmod +x "$PKG_TMP/bin/$tool"
+done
+pkg_dirs=("$PKG_TMP"/unpacked/ricemath-combinatorics-*)
+mkdir -p "$PKG_ROOT/target/package-test"
+if ! (cd "${pkg_dirs[0]}" && env PATH="$PKG_TMP/bin" HOME="$HOME" CARGO_HOME="${CARGO_HOME:-$HOME/.cargo}" RUSTUP_HOME="${RUSTUP_HOME:-$HOME/.rustup}" CARGO_TARGET_DIR="$PKG_ROOT/target/package-test" cargo test --offline >"$PKG_TMP/out.txt" 2>&1); then
+  cat "$PKG_TMP/out.txt"
+  echo "GATE FAILED: package test failed" >&2
+  exit 1
+fi
+pkg_total=$(python3 -I -c 'import re,sys; print(sum(int(n) for n in re.findall(r"test result: ok\. (\d+) passed", open(sys.argv[1]).read())))' "$PKG_TMP/out.txt")
+echo "package tests passed: $pkg_total"
+if [ "$pkg_total" -eq 0 ]; then echo "GATE FAILED: the package test ran 0 tests" >&2; exit 1; fi
+rm -rf "$PKG_TMP"
+trap - EXIT
+
 step "validation report is made again and matches docs/validation-report.json"
 cargo run --offline --locked $J --quiet --example validation_report -- target/validation-report.json
 cmp docs/validation-report.json target/validation-report.json

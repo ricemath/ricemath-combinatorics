@@ -9,7 +9,7 @@ readme = "README.md"
 keywords = ["combinatorics", "permutation", "gray-code", "ranking", "no-std"]
 categories = ["mathematics", "algorithms", "no-std"]
 repository = "https://github.com/ricemath/ricemath-combinatorics"
-include = ["/src/**", "/tests/**", "/examples/**", "/README.md", "/LICENSE-MIT", "/LICENSE-APACHE", "/NOTICE", "/PROVENANCE.md", "/CHANGELOG.md", "/CITATION.cff", "/Cargo.toml"]
+include = ["/src/**", "/tests/**", "!/tests/c_release_workflow.rs", "!/tests/gate_cobol_compiler.rs", "!/tests/release_files.rs", "!/tests/validation_report_coverage.rs", "!/tests/workflow_uses.rs", "!/tests/xll_coverage.rs", "!/tests/bibliography/**", "!/tests/c-archives/**", "/examples/**", "/README.md", "/LICENSE-MIT", "/LICENSE-APACHE", "/NOTICE", "/PROVENANCE.md", "/CHANGELOG.md", "/CITATION.cff", "/Cargo.toml"]
 
 [lib]
 name = "ricemath_combinatorics"
