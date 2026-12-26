@@ -35,8 +35,7 @@ ORACLE = load_oracle()
 text = ORACLE.text
 RNG = random.Random(20261226)
 KNOWN = {
-    tuple(line.split("\t")[:2])
-    for line in FIXTURES.read_text(encoding="utf-8").splitlines()[2:]
+    tuple(line.split("\t")[:2]) for line in FIXTURES.read_text(encoding="utf-8").splitlines()[2:]
 }
 ROWS = []
 
@@ -80,12 +79,14 @@ def cycle_lengths(p):
 
 def growth_strings(n):
     """All restricted growth strings of length n in lexicographic order."""
+
     def go(prefix, top):
         if len(prefix) == n:
             yield tuple(prefix)
             return
         for v in range(top + 2):
             yield from go(prefix + [v], max(top, v))
+
     yield from go([], -1)
 
 
@@ -214,7 +215,7 @@ def upstream_gray(upstream, v):
         return "-"
     try:
         return str(int(upstream["graycode"].bin_to_gray(format(v, "064b")), 2))
-    except Exception:  # noqa: BLE001 - any upstream failure means no upstream value
+    except Exception:
         return "-"
 
 
@@ -225,7 +226,7 @@ def upstream_prufer(upstream, n, edges):
     try:
         code = upstream["prufer"].Prufer(*[list(e) for e in edges]).prufer_repr
         return text(list(code))
-    except Exception:  # noqa: BLE001 - any upstream failure means no upstream value
+    except Exception:
         return "-"
 
 
@@ -235,9 +236,9 @@ def load_upstream(path):
         return None, "none"
     sys.path.insert(0, str(path))
     try:
-        import sympy  # noqa: PLC0415
-        from sympy.combinatorics import graycode, prufer  # noqa: PLC0415
-    except Exception as exc:  # noqa: BLE001
+        import sympy
+        from sympy.combinatorics import graycode, prufer
+    except Exception as exc:
         print(f"SKIPPED: upstream code not importable: {exc}", file=sys.stderr)
         return None, "none"
     return {"graycode": graycode, "prufer": prufer}, f"sympy {sympy.__version__}"
@@ -249,7 +250,7 @@ def main():
     parser.add_argument("--upstream-src")
     parser.add_argument("--date", default=date.today().isoformat())
     args = parser.parse_args()
-    import mpmath  # noqa: PLC0415
+    import mpmath
 
     upstream, version = load_upstream(args.upstream_src)
     make_points(upstream)
