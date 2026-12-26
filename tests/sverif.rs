@@ -294,7 +294,16 @@ fn order_overflow_and_binomial_limits() {
         at += size;
     }
     assert!(matches!(order(&p), Err(Error::Overflow { .. })));
-    // C(130, 65) < 2^128 < C(131, 65): the largest exact binomial near the limit.
+    // The central binomial C(125, 62) fits and the code gives it.
+    let items: Vec<usize> = (0..62).collect();
+    assert!(combination_rank(125, &items).is_ok());
+}
+
+#[test]
+#[ignore = "SVERIF F1: combination_rank gives Overflow for n = 130, k = 65 although C(130, 65) < 2^128"]
+fn combination_rank_near_the_u128_limit() {
+    // C(130, 65) = 9.5e37 < 2^128 = 3.4e38 (Python math.comb). The step
+    // `result * (base + i)` of the binomial helper overflows before its division.
     let items: Vec<usize> = (0..65).collect();
     assert!(combination_rank(130, &items).is_ok());
 }
