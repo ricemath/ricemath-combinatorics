@@ -140,6 +140,18 @@ Grade C. The gate ends with GATE GREEN (run with the default temporary folder: a
 - F3, grade B, docs. (a) All 18 spec files have citation locator "missing" (D6.4). (b) PLAN.md has no list of upstream functions that are not in release 0.1 (D1.13). (c) `Error::Write` cannot be reached by a public function (D3.26). (d) PLAN.md "Rows" 5 names only C, wasm and Python (D5.19); pyo3 is absent on the base and is not a finding.
 - F4, grade B, SKIPPED. These statements were not checked in this run: D1.5, D3.27, D4.4, D4.5, D4.6, D4.7, D4.14, D4.15, D4.16, D4.17, D4.18, D4.19, D5.2, D5.3, D5.4, D5.6, D5.8, D5.9, D5.11, D5.12, D5.15, D5.16, D5.17, D5.19, D5.20, D6.2, D7.5, D7.6, D7.7, D7.8. Reason: not run in this session (40 minute limit); no result is claimed. They are not counted as yes. Upstream sympy code was not available: no `--upstream-src` was given, so the upstream column of tests/sverif/generated/fresh_points.tsv holds `-`.
 
+## Documentation follow-up for F2 and F3(b)
+
+The `range_note` in `spec/integer_partitions.yaml` and the doc comment of
+`next_integer_partition` now state the empty-prefix rule. With `len = 0`, the
+function returns `Ok(None)` and leaves the buffer unchanged. The `partition_rules`
+test in `tests/sverif.rs` checks both an empty buffer and a nonempty buffer.
+
+[Release 0.1 scope](../release-scope.md) lists the upstream names excluded from
+this release. It uses the inventory in D1.13 and keeps its source limits.
+The missing citation locators remain open. No unread source has a new locator.
+The findings above record the original verification run.
+
 ## Ignored test output
 
 Command: `cargo test --offline --test sverif -- --ignored`

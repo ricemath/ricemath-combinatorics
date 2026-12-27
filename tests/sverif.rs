@@ -391,8 +391,11 @@ fn partition_rules() {
         Err(Error::InvalidInput { .. })
     ));
     assert!(next_integer_partition(&mut [1], 5).is_err());
-    // len = 0 is the empty partition: no successor, no error (spec is silent; see report).
-    assert_eq!(next_integer_partition(&mut [1], 0), Ok(None));
+    // len = 0 is the empty partition: no successor, no error, no buffer change.
+    let mut inactive = [0, 2, 1];
+    let before = inactive;
+    assert_eq!(next_integer_partition(&mut inactive, 0), Ok(None));
+    assert_eq!(inactive, before);
     assert_eq!(next_integer_partition(&mut [], 0), Ok(None));
 }
 

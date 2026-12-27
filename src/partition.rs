@@ -213,6 +213,7 @@ pub fn next_set_partition(growth: &mut [usize]) -> bool {
 /// The active prefix `parts[..len]` must contain positive, nonincreasing parts.
 /// Start with `[n]` in a buffer of length `n` to visit all partitions of `n`.
 /// Returns the new active length, or `None` for all ones or an empty prefix.
+/// With `len = 0`, returns `Ok(None)` and leaves `parts` unchanged, even if the buffer is not empty.
 /// Items after the new active prefix are unchanged. `None` leaves `parts` unchanged.
 ///
 /// # Errors
