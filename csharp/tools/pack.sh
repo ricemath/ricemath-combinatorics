@@ -23,13 +23,13 @@ PACKAGE=target/nupkg/RiceMath.Combinatorics.$VERSION.nupkg
 test -s "$PACKAGE" || { echo "ERROR: $PACKAGE is missing: the package version is not the version of Cargo.toml"; exit 1; }
 LISTING=$(python3 -I -m zipfile -l "$PACKAGE")
 for need in "runtimes/$RID/native/" README.md; do
-  echo "$LISTING" | grep -q "$need" || { echo "ERROR: package has no $need"; exit 1; }
+  grep -q -- "$need" <<<"$LISTING" || { echo "ERROR: package has no $need"; exit 1; }
 done
 NUSPEC=$(python3 -I -c 'import sys, zipfile; z = zipfile.ZipFile(sys.argv[1]); print(z.read([n for n in z.namelist() if n.endswith(".nuspec")][0]).decode())' "$PACKAGE")
 for need in "<version>$VERSION</version>" '<license type="expression">MIT OR Apache-2.0</license>' '<readme>README.md</readme>' '<repository type="git" url="https://github.com/ricemath/ricemath-combinatorics"'; do
-  echo "$NUSPEC" | grep -qF "$need" || { echo "ERROR: package metadata lacks $need"; exit 1; }
+  grep -qF -- "$need" <<<"$NUSPEC" || { echo "ERROR: package metadata lacks $need"; exit 1; }
 done
-if echo "$NUSPEC" | grep -q '<dependency '; then echo "ERROR: package has a dependency"; exit 1; fi
+if grep -q '<dependency ' <<<"$NUSPEC"; then echo "ERROR: package has a dependency"; exit 1; fi
 REPLAY=csharp/replay/RiceMath.Combinatorics.Replay.csproj
 dotnet restore "$REPLAY" --source "$PWD/target/nupkg" --verbosity quiet
 dotnet build "$REPLAY" --no-restore --verbosity quiet -warnaserror
