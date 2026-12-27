@@ -221,6 +221,16 @@ def points_words_trees(upstream):
             add("prufer_encode", [n, flat], prufer(n, edges), upstream_prufer(upstream, n, edges))
 
 
+def points_orders():
+    """Orders of next_combination and next_set_partition (no random draw)."""
+    for n, k in ((5, 2), (6, 3), (7, 4), (8, 1)):
+        found = list(itertools.combinations(range(n), k))
+        add("next_combination", [n, list(found[0])], "|".join(text(c) for c in found))
+    for n in (4, 5, 6):
+        found = list(growth_strings(n))
+        add("next_set_partition", [list(found[0])], "|".join(text(g) for g in found))
+
+
 def make_points(upstream):
     """Draw the points of every function."""
     points_perm()
@@ -228,6 +238,7 @@ def make_points(upstream):
     points_partitions()
     points_necklace()
     points_words_trees(upstream)
+    points_orders()
 
 
 def prufer(n, edges):
