@@ -1,2 +1,3 @@
 - Plan: fix python/README.md install section (pip install block first, drop not-published lines), make source build steps work in fresh clone (build_backend copies or README copies LICENSE/NOTICE), add test reading page.
 - Tests: Rust or script under tests/ (project has no pytest).
+- Done: README install section + tests/python_readme.rs (3 pass, clippy/fmt clean). Next: verify build steps, run gate.
