@@ -13,10 +13,10 @@ formula: "Count table from the recurrence behind the Bell numbers; rank sums the
 range_note: "Length at most 25; the first item is 0 and each later item is at most one above the previous maximum."
 citations:
   - source: "Bell number (https://en.wikipedia.org/wiki/Bell_number)"
-    locator: "missing"
+    locator: "section Summation formulas"
     read: none
   - source: "Partition of a set (https://en.wikipedia.org/wiki/Partition_of_a_set)"
-    locator: "missing"
+    locator: "section Definition and notation"
     read: none
 validation:
   - route: O

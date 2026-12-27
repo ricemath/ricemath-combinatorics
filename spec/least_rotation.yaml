@@ -11,11 +11,11 @@ formula: "Linear time, constant space search for the smallest start of the least
 range_note: "Any ordered slice; the empty slice gives 0; the smallest start is returned for periodic input."
 citations:
   - source: "Lexicographically minimal string rotation (https://en.wikipedia.org/wiki/Lexicographically_minimal_string_rotation)"
-    locator: "missing"
+    locator: "section Booth's algorithm"
     read: none
   - source: "Booth 1980"
     work: booth1980
-    locator: "missing"
+    locator: "section Algorithm"
     read: none
 validation:
   - route: O
