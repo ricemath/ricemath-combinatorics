@@ -58,7 +58,7 @@ def build_wheel(
         f"Metadata-Version: 2.4\nName: pyrmathcombinatorics\nVersion: {number}\n"
         "Summary: Exact combinatorial functions over the ricemath C library.\n"
         "Requires-Python: >=3.10\nLicense-Expression: MIT OR Apache-2.0\n"
-        "License-File: LICENSE-MIT\nLicense-File: LICENSE-APACHE\n"
+        "License-File: LICENSE-MIT\nLicense-File: LICENSE-APACHE\nLicense-File: NOTICE\n"
         "Description-Content-Type: text/markdown\n\n"
     )
     readme = (HERE / "README.md").read_text(encoding="utf-8")
@@ -66,7 +66,7 @@ def build_wheel(
     files[f"{dist}/WHEEL"] = (
         f"Wheel-Version: 1.0\nGenerator: pyrmathcombinatorics\nRoot-Is-Purelib: false\nTag: {tag}\n"
     ).encode()
-    for license_file in ("LICENSE-MIT", "LICENSE-APACHE"):
+    for license_file in ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE"):
         files[f"{dist}/licenses/{license_file}"] = (HERE / license_file).read_bytes()
     record = io.StringIO(newline="")
     writer = csv.writer(record, lineterminator="\n")

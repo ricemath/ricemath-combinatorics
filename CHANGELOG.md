@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Packages carry the licence texts: NOTICE lists the crates that compiled packages contain. The wheel, the npm package and the C archive ship NOTICE with the licence files.
 - Fix early overflow in combination rank and unrank. Cancel factors before the binomial multiply so all counts that fit in `u128` can be used.
 
 - User pages: each page has the language line, a `## Release notes` section and the footer with the licence links. Add `docs/pages/under-construction.md` and `go/README.md`. The README has Install, Quick start, Functions and Release notes. `tools/check_pages.py` checks the form of each page, and the gate runs it.

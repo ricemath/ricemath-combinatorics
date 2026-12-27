@@ -22,7 +22,7 @@ def main() -> None:
         assert "Requires-Dist:" not in metadata
         assert "Root-Is-Purelib: false" in archive.read(f"{dist}/WHEEL").decode()
         root = Path(__file__).resolve().parents[2]
-        for name in ("LICENSE-MIT", "LICENSE-APACHE"):
+        for name in ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE"):
             assert archive.read(f"{dist}/licenses/{name}") == (root / name).read_bytes()
         assert "pyrmathcombinatorics/py.typed" in names
         record = csv.reader(io.StringIO(archive.read(f"{dist}/RECORD").decode()))
