@@ -128,7 +128,7 @@ Grade C. The gate ends with GATE GREEN (run with the default temporary folder: a
 | D7.2 | yes | gate steps: tools/bibliography.py --check, tools/check_fixtures.py; README.md and CHANGELOG.md name is_even, next_integer_partition, prufer_decode, bracelet_count |
 | D7.3 | yes | all comparisons are assert_eq on integers; the only word hits are tests/validation_report_coverage.rs and go/replay_test.go (not float tolerances) |
 | D7.4 | yes | no #[ignore] or skip outside tests/sverif.rs; the one ignored test there has a reason |
-| D7.5 | no | F7: spec/prufer_encode.yaml names codes_and_edge_sets_round_trip_beyond_fixture_sizes; tests/tree.rs:34 is codes_and_edge_sets_round_trip_beyond_fixtures. spec/inverse.yaml and spec/prufer_encode.yaml also hold two names in one `what`; each name exists. 28 other names exist |
+| D7.5 | no | F7 (fixed): spec/prufer_encode.yaml now names codes_and_edge_sets_round_trip_beyond_fixtures, the test at tests/tree.rs:34. spec/inverse.yaml and spec/prufer_encode.yaml also hold two names in one `what`; each name exists. 28 other names exist |
 | D7.6 | SKIPPED | cargo-mutants is installed but a mutation run over src/ does not fit this session; it needs a tool request (NEEDS_INPUT, tool cargo-mutants). No result is claimed |
 | D7.7 | yes | tools/sverif/fresh_points.py points_orders adds 4 next_combination and 3 next_set_partition orders from itertools; tests/sverif.rs d7_7_next_orders_equal_oracle_orders -> ok (22 passed) |
 | D7.8 | yes | `bash tools/gate.sh | tail -1` -> GATE GREEN; the new tests of tests/sverif.rs run in under 1 s (20 tests in 0.75 s) |
