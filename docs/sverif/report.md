@@ -104,8 +104,8 @@ Grade C. The gate ends with GATE GREEN (run with the default temporary folder: a
 | D5.5 | yes | capi/tests/replay.rs, go/replay_test.go, go/cgo/combinatoricscgo_test.go TestAgreementOnFixtureRows and python/tests/test_package.py replay the fixtures, all exact; they run in the gate |
 | D5.6 | no | F5: `grep -rn 'unsafe' wasm/src` -> `#[unsafe(no_mangle)]` on the 5 exports (wasm/src/lib.rs:356, 365); no wasm_bindgen; the exports need it, the module doc says no unsafe function |
 | D5.7 | yes | all 24 functions are present in capi, wasm, go, go/cgo and python (gate step check_language_functions.py) |
-| D5.8 | SKIPPED | the rust target wasm32-unknown-unknown is not installed on this host (`rustup target list --installed`), so the wasm module cannot be built or run under node; the Go half is yes: go/combinatorics_test.go:26 checks the 4 sentinels with errors.Is |
-| D5.9 | SKIPPED | the rust target wasm32-unknown-unknown is not installed on this host (`rustup target list --installed`), so the wasm module cannot be built or run under node |
+| D5.8 | yes | wasm built for wasm32-unknown-unknown; `node wasm/tests/replay.mjs` -> wasm replay ok: 2181 fixture checks; wasm calls `permutationRank([0,0])` and `permutationUnrank(100n,3)` throw CombinatoricsError kind invalid_input; Go half: go/combinatorics_test.go:26 |
+| D5.9 | yes | `node wasm/tests/replay.mjs` -> ok; `permutationRank` of the reversed 34 items -> bigint 295232799039604140847618609643519999999n = 34! - 1 (exact above 2^53) |
 | D5.10 | yes | all 24 functions are present in capi, wasm, go, go/cgo and python (gate step check_language_functions.py) |
 | D5.11 | yes | `cd go && CGO_ENABLED=0 go test -count=1 ./...` -> ok; go/combinatorics_test.go:26-40 checks ErrInvalidInput, ErrLength, ErrOverflow, ErrWrite with errors.Is |
 | D5.12 | yes | `cd go && CGO_ENABLED=1 go test -count=1 ./cgo/` -> ok (TestAgreementOnFixtureRows, TestAgreementOnDerivedInputs compare *big.Int results with the fixtures) |
@@ -113,14 +113,14 @@ Grade C. The gate ends with GATE GREEN (run with the default temporary folder: a
 | D5.14 | yes | all 24 functions are present in capi, wasm, go, go/cgo and python (gate step check_language_functions.py) |
 | D5.15 | yes | `python3 -I python/tests/run.py <wheel>` -> Ran 8 tests, OK; test_errors (python/tests/test_package.py:119-146) checks ValueError and OverflowError kinds; rank above 2^64 is exact |
 | D5.16 | no | F6: python/pyrmathcombinatorics/__init__.py exports `rank` and the alias `permutation_rank` (line 188); the module docstring does not state the name asymmetry (python/README.md line 65 does) |
-| D5.17 | SKIPPED | the rust target wasm32-unknown-unknown is not installed on this host (`rustup target list --installed`), so the wasm module cannot be built or run under node; Python replayed 181 of 181 fresh points (rank, inverse, inversions, order, cycle_type, compose, gray_encode) with 0 differences; the Go and C halves run by the fixtures only |
+| D5.17 | yes | `node wasm/tests/replay.mjs` -> wasm replay ok: 2181 fixture checks (rank, inverse, inversions, order, cycle_type, compose, gray_encode rows); Python replayed 181 of 181 fresh points with 0 differences |
 | D5.18 | yes | capi/tests/replay.rs, go/replay_test.go, go/cgo/combinatoricscgo_test.go TestAgreementOnFixtureRows and python/tests/test_package.py replay the fixtures, all exact; they run in the gate |
 | D5.19 | yes | `grep -rn pyo3 --include=*.toml .` -> no output: pyo3 is not present, not a finding; PLAN.md Rows 5 names C library, wasm, Python |
-| D5.20 | SKIPPED | the rust target wasm32-unknown-unknown is not installed on this host (`rustup target list --installed`), so the wasm module cannot be built or run under node; Python `next_permutation([2,1,0])` -> None at the end, `[0,1,2]` -> [0, 2, 1] |
+| D5.20 | yes | `node wasm/tests/replay.mjs` -> ok; it replays every next_permutation row to the end (None after the last); Python `next_permutation([2,1,0])` -> None, `[0,1,2]` -> [0, 2, 1] |
 | D6.1 | yes | `cargo test --offline --doc -q` -> 24 passed; `cargo doc` has no warning (missing_docs is denied in Cargo.toml) |
 | D6.2 | yes | `grep -n unchanged src/*.rs` -> each function with an out or items argument says so (arithmetic, combination, necklace, partition, permutation, tree) |
 | D6.3 | yes | `grep -rn "f32\|f64" src/` -> no output; README.md and CHANGELOG.md have no f32 or f64 |
-| D6.4 | no | F3: all spec files hold locator "missing" (grep -c shows 1 or 2 per file); the docs say so (grade B) |
+| D6.4 | yes | recheck 3: `grep -rn 'locator: "missing"' spec` -> no output; the spec files hold real locators (for example spec/compose.yaml:14 "section Product and inverse") |
 | D6.5 | yes | gate steps: tools/bibliography.py --check, tools/check_fixtures.py; README.md and CHANGELOG.md name is_even, next_integer_partition, prufer_decode, bracelet_count |
 | D6.6 | yes | gate steps: tools/bibliography.py --check, tools/check_fixtures.py; README.md and CHANGELOG.md name is_even, next_integer_partition, prufer_decode, bracelet_count |
 | D6.7 | yes | `grep -rnE "/home/|/Users/"` over rs, md, py, toml -> only the banned-word pattern in tools/check_pages.py |
@@ -173,6 +173,10 @@ test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 16 filtered out
 
 Every binding present on the base (capi, wasm, go, go/cgo, python) has all 24 functions. Replay tests are driven by the fixture function names: functions with no fixture rows (is_even, next_combination, next_set_partition, unrank) rely on other tests by name. No binding lacks a function, so no grade C comes from D5.
 
+## Recheck 3
+
+Commands: `cargo test --offline --test sverif` -> 22 passed, 0 failed, 0 ignored; `cargo build --offline --locked --release --target wasm32-unknown-unknown -p ricemath-combinatorics-wasm` then `node wasm/tests/replay.mjs` -> wasm replay ok: 2181 fixture checks. The wasm target is now installed, so D5.8, D5.9, D5.17 and D5.20 are yes. F3(a) is CLOSED: no spec file holds locator "missing" (D6.4 yes). Still open: F5 (D5.6), F6 (D5.16), F7 (D7.5: spec/prufer_encode.yaml still names codes_and_edge_sets_round_trip_beyond_fixture_sizes, the test is codes_and_edge_sets_round_trip_beyond_fixtures) and D7.6 (SKIPPED: cargo-mutants run needs a tool request). No test is ignored, since no failing check exists. The code was not found wrong. No line of src/ is changed. Grade B.
+
 ## Recheck 1
 
 Command: `cargo test --offline --test sverif` -> 17 passed, 0 failed, 0 ignored. No test is ignored, so no ignored test names an open finding. Open: F3 (a), (c) and F4. Grade is the lowest open grade: B. No line of src/ is changed.
@@ -181,7 +185,6 @@ Command: `cargo test --offline --test sverif` -> 17 passed, 0 failed, 0 ignored.
 
 Command: `cargo test --offline --test sverif` -> 20 passed, 0 failed, 0 ignored. No test is ignored. Open: F3 (a), (c), F4 (rest), F5, F6, F7. Grade B. No line of src/ is changed.
 
-SVERIF: B 2026-12-26 43b3d69e5a59b1258913602c34f4286b93dc2bec
 
 ## F3(c): Error::Write has no public return path
 
@@ -199,3 +202,5 @@ Thus D3.26 is false as written. F3(c) is closed as a documentation finding.
 F3(a) stays open until permitted sources are read and their locators are checked.
 
 Check: `cargo test --offline --test sverif` passes all 17 tests, with 0 ignored.
+
+SVERIF: B 2026-12-26 dd0f0d00b314a246ad9ad92310849ddd98b85ad3
