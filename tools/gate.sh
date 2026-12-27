@@ -134,6 +134,7 @@ if rustup target list --installed 2>/dev/null | grep -qx wasm32-unknown-unknown;
   cp NOTICE wasm/js/NOTICE
   if have tsc; then tsc -p tools/lint/tsconfig.lint.json; fi
   if have node; then node wasm/tests/replay.mjs; fi
+  if have node; then node wasm/tests/examples.mjs; fi
 else
   echo "SKIPPED: rust target wasm32-unknown-unknown is not installed on this host"
 fi
