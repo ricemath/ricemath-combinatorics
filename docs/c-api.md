@@ -12,6 +12,7 @@ target/release/c-example
 ```
 
 The crate also builds a shared library and an rlib.
+The shared library has the short name `lib<name>.so` on Linux and `@rpath/lib<name>.dylib` on macOS, so a program finds it in a standard folder or through an rpath, not in the build folder.
 Include `ricemath_combinatorics.h`. Generate the header with
 `python3 -I tools/gen_capi.py`.
 
