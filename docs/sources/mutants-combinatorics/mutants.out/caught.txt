@@ -1,6 +1,6 @@
 src/arithmetic.rs:6:5: replace validate -> Result<(), Error> with Ok(())
-src/arithmetic.rs:7:29: replace || with && in validate
 src/arithmetic.rs:7:18: replace >= with < in validate
+src/arithmetic.rs:7:29: replace || with && in validate
 src/arithmetic.rs:7:72: replace == with != in validate
 src/arithmetic.rs:18:5: replace capacity -> Result<(), Error> with Ok(())
 src/arithmetic.rs:18:18: replace < with == in capacity
@@ -28,8 +28,8 @@ src/arithmetic.rs:203:39: replace % with + in is_even
 src/arithmetic.rs:203:17: replace - with / in is_even
 src/arithmetic.rs:238:5: replace cycle_type -> Result<usize, Error> with Ok(0)
 src/arithmetic.rs:238:5: replace cycle_type -> Result<usize, Error> with Ok(1)
-src/arithmetic.rs:279:5: replace order -> Result<u128, Error> with Ok(1)
 src/arithmetic.rs:279:5: replace order -> Result<u128, Error> with Ok(0)
+src/arithmetic.rs:279:5: replace order -> Result<u128, Error> with Ok(1)
 src/arithmetic.rs:284:17: replace != with == in order
 src/arithmetic.rs:285:28: replace % with + in order
 src/arithmetic.rs:287:26: replace / with % in order
@@ -84,23 +84,23 @@ src/combination.rs:120:13: replace >= with < in combination_unrank
 src/combination.rs:130:40: replace - with + in combination_unrank
 src/combination.rs:130:40: replace - with / in combination_unrank
 src/combination.rs:130:36: replace - with + in combination_unrank
-src/combination.rs:130:55: replace - with + in combination_unrank
 src/combination.rs:130:36: replace - with / in combination_unrank
+src/combination.rs:130:55: replace - with + in combination_unrank
 src/combination.rs:130:55: replace - with / in combination_unrank
 src/combination.rs:130:51: replace - with + in combination_unrank
 src/combination.rs:130:51: replace - with / in combination_unrank
 src/combination.rs:131:21: replace < with == in combination_unrank
 src/combination.rs:131:21: replace < with > in combination_unrank
-src/combination.rs:134:18: replace -= with += in combination_unrank
 src/combination.rs:131:21: replace < with <= in combination_unrank
+src/combination.rs:134:18: replace -= with += in combination_unrank
 src/combination.rs:134:18: replace -= with /= in combination_unrank
 src/combination.rs:135:19: replace += with -= in combination_unrank
 src/combination.rs:135:19: replace += with *= in combination_unrank
 src/combination.rs:138:15: replace += with -= in combination_unrank
 src/combination.rs:138:15: replace += with *= in combination_unrank
 src/combination.rs:168:5: replace next_combination -> bool with true
-src/combination.rs:168:5: replace next_combination -> bool with false
 src/combination.rs:168:8: delete ! in next_combination
+src/combination.rs:168:5: replace next_combination -> bool with false
 src/combination.rs:172:63: replace < with == in next_combination
 src/combination.rs:172:63: replace < with > in next_combination
 src/combination.rs:172:63: replace < with <= in next_combination
@@ -146,8 +146,3 @@ src/necklace.rs:42:36: replace < with == in least_rotation
 src/necklace.rs:42:36: replace < with > in least_rotation
 src/necklace.rs:48:50: replace += with -= in least_rotation
 src/necklace.rs:51:22: replace <= with > in least_rotation
-src/necklace.rs:100:5: replace next_necklace -> Result<bool, Error> with Ok(false)
-src/necklace.rs:101:38: replace || with && in next_necklace
-src/necklace.rs:101:32: replace >= with < in next_necklace
-src/necklace.rs:101:63: replace != with == in next_necklace
-src/necklace.rs:108:57: replace < with == in next_necklace
