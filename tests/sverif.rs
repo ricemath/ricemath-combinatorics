@@ -55,6 +55,10 @@ fn header_names_the_generator_and_no_point_is_a_fixture() {
     for line in text.lines().skip(2) {
         let c: Vec<&str> = line.split('\t').collect();
         let fixture_name = c[0];
+        // These two functions have `fixture: none`, so no fixture row can repeat.
+        if matches!(fixture_name, "next_combination" | "next_set_partition") {
+            continue;
+        }
         let args: Vec<&str> = c[1].split(';').collect();
         assert!(
             !common::rows(fixture_name).iter().any(|r| r.args == args),
@@ -493,5 +497,200 @@ fn properties() {
         compose(&q, &inv, &mut id).unwrap();
         assert_eq!(id, [0, 1, 2, 3]);
         assert_eq!(inversions(&q), inversions(&inv));
+    }
+}
+
+/// All permutations of `n` by `unrank`.
+fn all_perms(n: usize) -> Vec<Vec<usize>> {
+    let total: u128 = (1..=n as u128).product();
+    (0..total)
+        .map(|r| {
+            let mut p = vec![0; n];
+            unrank(r, &mut p).unwrap();
+            p
+        })
+        .collect()
+}
+
+/// `base` to the power `exp`, without a cast.
+fn pw(base: usize, exp: usize) -> usize {
+    (0..exp).fold(1, |a, _| a * base)
+}
+
+/// D4.4 to D4.7: parity of compose, cycle type, order, combination rank closure.
+#[test]
+fn d4_4_to_d4_7_permutation_and_combination_properties() {
+    for n in 1..=5 {
+        let perms = all_perms(n);
+        let fact = perms.len() as u128;
+        for p in &perms {
+            let mut cyc = vec![0; n];
+            let c = cycle_type(p, &mut cyc).unwrap();
+            let lens = &cyc[..c];
+            assert_eq!(lens.iter().sum::<usize>(), n);
+            assert!(lens.windows(2).all(|w| w[0] >= w[1]));
+            assert_eq!((n - c) % 2 == 0, is_even(p).unwrap());
+            assert_eq!(is_even(p).unwrap(), inversions(p).unwrap() % 2 == 0);
+            let o = order(p).unwrap();
+            assert_eq!(fact % o, 0);
+            let mut inv = vec![0; n];
+            inverse(p, &mut inv).unwrap();
+            assert_eq!(o, order(&inv).unwrap());
+            let mut pow = (0..n).collect::<Vec<_>>();
+            for _ in 0..o {
+                let mut t = vec![0; n];
+                compose(&pow, p, &mut t).unwrap();
+                pow = t;
+            }
+            assert_eq!(pow, (0..n).collect::<Vec<_>>());
+            for q in &perms {
+                let mut pq = vec![0; n];
+                compose(p, q, &mut pq).unwrap();
+                assert_eq!(
+                    is_even(&pq).unwrap(),
+                    is_even(p).unwrap() == is_even(q).unwrap()
+                );
+            }
+        }
+    }
+    for n in 0..=12_usize {
+        for k in 0..=n {
+            let total = (0..k).fold(1_u128, |a, i| a * (n - i) as u128 / (i + 1) as u128);
+            let mut seen = std::collections::HashSet::new();
+            let mut items = vec![0; k];
+            for r in 0..total {
+                combination_unrank(n, r, &mut items).unwrap();
+                assert_eq!(combination_rank(n, &items).unwrap(), r);
+                assert!(seen.insert(items.clone()));
+            }
+            assert_eq!(seen.len() as u128, total);
+        }
+    }
+}
+
+/// D4.14 to D4.16: necklace counts rise with k, least rotation is stable, Pruefer round trip.
+#[test]
+fn d4_14_to_d4_18_necklace_and_prufer_properties() {
+    for n in 1..=12 {
+        for k in 1..=8 {
+            assert!(necklace_count(n, k).unwrap() <= necklace_count(n, k + 1).unwrap());
+            assert!(bracelet_count(n, k).unwrap() <= bracelet_count(n, k + 1).unwrap());
+        }
+    }
+    for n in 1..=6_usize {
+        for code in 0..pw(3, n) {
+            let w: Vec<usize> = (0..n).map(|i| code / pw(3, i) % 3).collect();
+            let s = least_rotation(&w);
+            let least: Vec<usize> = (0..n).map(|i| w[(s + i) % n]).collect();
+            for r in 0..n {
+                let rot: Vec<usize> = (0..n).map(|i| w[(r + i) % n]).collect();
+                let s2 = least_rotation(&rot);
+                let l2: Vec<usize> = (0..n).map(|i| rot[(s2 + i) % n]).collect();
+                assert_eq!(l2, least);
+            }
+        }
+    }
+    for n in 3..=7_usize {
+        let len = n - 2;
+        let mut accepted = 0_usize;
+        for c in 0..pw(n, len) {
+            let code: Vec<usize> = (0..len).map(|i| c / pw(n, i) % n).collect();
+            let mut work = vec![0; n + 2];
+            let mut edges = vec![0; 2 * (n - 1)];
+            prufer_decode(&code, &mut work, &mut edges).unwrap();
+            accepted += 1;
+            let mut back = vec![0; len];
+            prufer_encode(n, &edges, &mut work, &mut back).unwrap();
+            assert_eq!(back, code);
+            let mut deg = vec![0_usize; n];
+            for &v in &edges {
+                deg[v] += 1;
+            }
+            for (v, d) in deg.iter().enumerate() {
+                assert_eq!(code.iter().filter(|&&x| x == v).count(), d - 1);
+            }
+        }
+        assert_eq!(accepted, pw(n, len));
+    }
+}
+
+/// D4.19: report whether an error leaves the output buffer unchanged.
+#[test]
+fn d4_19_error_leaves_output_unchanged() {
+    let mut out = [9_usize; 3];
+    assert!(inverse(&[0, 0, 1], &mut out).is_err());
+    assert_eq!(out, [9; 3]);
+    let mut out = [9_usize; 3];
+    assert!(compose(&[0, 1, 2], &[0, 0, 1], &mut out).is_err());
+    assert_eq!(out, [9; 3]);
+    let mut out = [9_usize; 2];
+    assert!(combination_unrank(3, 99, &mut out).is_err());
+    assert_eq!(out, [9; 2]);
+    let mut out = [9_usize; 3];
+    assert!(unrank(99, &mut out).is_err());
+    assert_eq!(out, [9; 3]);
+}
+
+/// D3.27: a table of edge calls; no call panics (run in the debug and the release profile).
+#[test]
+fn d3_27_edge_calls_do_not_panic() {
+    let big = usize::MAX;
+    let mut e: [usize; 0] = [];
+    let mut b = [0_usize; 4];
+    let bad = [3_usize, 3, 3];
+    let _ = inverse(&[], &mut e);
+    let _ = inverse(&bad, &mut b);
+    let _ = compose(&[], &[], &mut e);
+    let _ = compose(&bad, &[0], &mut b);
+    let _ = inversions(&[big, 0]);
+    let _ = is_even(&[]);
+    let _ = cycle_type(&bad, &mut b);
+    let _ = order(&[]);
+    let _ = combination_rank(big, &[0, big]);
+    let _ = combination_unrank(big, u128::MAX, &mut b);
+    let _ = combination_unrank(0, 0, &mut e);
+    let _ = next_combination(big, &mut [big - 1, big]);
+    let _ = gray_decode(u64::MAX);
+    let _ = gray_encode(u64::MAX);
+    let _ = least_rotation::<usize>(&[]);
+    let _ = next_necklace(0, &mut b);
+    let _ = next_necklace(big, &mut b);
+    let _ = necklace_count(big, big);
+    let _ = bracelet_count(0, 0);
+    let _ = bracelet_count(big, 2);
+    let _ = set_partition_rank(&[big]);
+    let _ = set_partition_unrank(u128::MAX, &mut b);
+    let _ = next_set_partition(&mut [big, big]);
+    let _ = next_integer_partition(&mut b, big);
+    let _ = rank(&[big]);
+    let _ = unrank(u128::MAX, &mut b);
+    let mut long = [0_usize; 40];
+    let _ = unrank(u128::MAX, &mut long);
+    let _ = next_permutation(&mut [0_usize; 0]);
+    let _ = prufer_encode(big, &[0, 1], &mut b, &mut [0_usize; 2]);
+    let _ = prufer_decode(&[big], &mut b, &mut [0_usize; 3]);
+}
+
+/// D7.7: the order of `next_combination` and `next_set_partition` equals the oracle order.
+#[test]
+fn d7_7_next_orders_equal_oracle_orders() {
+    for pt in points("next_combination") {
+        let n: usize = pt.args[0].parse().unwrap();
+        let mut items = nums(pt.args[1]);
+        let mut seen = vec![items.clone()];
+        while next_combination(n, &mut items) {
+            seen.push(items.clone());
+        }
+        let want: Vec<Vec<usize>> = pt.value.split('|').map(nums).collect();
+        assert_eq!(seen, want);
+    }
+    for pt in points("next_set_partition") {
+        let mut g = nums(pt.args[0]);
+        let mut seen = vec![g.clone()];
+        while next_set_partition(&mut g) {
+            seen.push(g.clone());
+        }
+        let want: Vec<Vec<usize>> = pt.value.split('|').map(nums).collect();
+        assert_eq!(seen, want);
     }
 }

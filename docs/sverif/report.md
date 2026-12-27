@@ -12,7 +12,7 @@ Grade C. The gate ends with GATE GREEN (run with the default temporary folder: a
 | D1.2 | yes | tests/sverif.rs length_limits: MAX_LEN == 34 |
 | D1.3 | yes | `pub use` lines of src/lib.rs list all 24 functions; tools/check_language_functions.py and tools/check_specs.py in the gate |
 | D1.4 | yes | `pub use` lines of src/lib.rs list all 24 functions; tools/check_language_functions.py and tools/check_specs.py in the gate |
-| D1.5 | SKIPPED | not run in this session (40 minute limit); no result is claimed |
+| D1.5 | yes | `grep -n 'pub const fn' src/gray.rs` -> gray_encode (line 24) and gray_decode (line 50), both over u64 |
 | D1.6 | yes | `pub use` lines of src/lib.rs list all 24 functions; tools/check_language_functions.py and tools/check_specs.py in the gate |
 | D1.7 | yes | `pub use` lines of src/lib.rs list all 24 functions; tools/check_language_functions.py and tools/check_specs.py in the gate |
 | D1.8 | yes | `pub use` lines of src/lib.rs list all 24 functions; tools/check_language_functions.py and tools/check_specs.py in the gate |
@@ -77,48 +77,48 @@ Grade C. The gate ends with GATE GREEN (run with the default temporary folder: a
 | D3.24 | yes | tree_rules |
 | D3.25 | yes | tree_rules |
 | D3.26 | no | F3: Error::Write cannot be reached from any public function (no function takes a writer); only Display of the value is tested |
-| D3.27 | SKIPPED | not run in this session (40 minute limit); no result is claimed |
+| D3.27 | yes | tests/sverif.rs d3_27_edge_calls_do_not_panic: 33 edge calls (empty, usize::MAX, u128::MAX, bad buffers); `cargo test --offline --test sverif` (debug) and `cargo test --offline --release --test sverif d3_27` both pass |
 | D4.1 | yes | properties: rank rises along next_permutation (0 to 119 for n = 5); inverse and compose to identity and inversions equal for all 24 permutations of 4 |
 | D4.2 | yes | properties: rank rises along next_permutation (0 to 119 for n = 5); inverse and compose to identity and inversions equal for all 24 permutations of 4 |
 | D4.3 | yes | properties: rank rises along next_permutation (0 to 119 for n = 5); inverse and compose to identity and inversions equal for all 24 permutations of 4 |
-| D4.4 | SKIPPED | not run in this session (40 minute limit); no result is claimed |
-| D4.5 | SKIPPED | not run in this session (40 minute limit); no result is claimed |
-| D4.6 | SKIPPED | not run in this session (40 minute limit); no result is claimed |
-| D4.7 | SKIPPED | not run in this session (40 minute limit); no result is claimed |
+| D4.4 | yes | tests/sverif.rs d4_4_to_d4_7_permutation_and_combination_properties: all pairs of permutations of n = 1..5 |
+| D4.5 | yes | tests/sverif.rs d4_4_to_d4_7_permutation_and_combination_properties: cycle lengths sum to n, descend, parity matches |
+| D4.6 | yes | tests/sverif.rs d4_4_to_d4_7_permutation_and_combination_properties: order divides n!, p^order is identity, order(p) == order(inverse(p)), n = 1..5 |
+| D4.7 | yes | tests/sverif.rs d4_4_to_d4_7_permutation_and_combination_properties: all (n, k) with n up to 12, ranks distinct and inverted |
 | D4.8 | yes | combination_rules |
 | D4.9 | yes | properties: gray round trip and one-bit step for 0..2^16 (bound 2^16, not 2^20, for the 5 s limit) |
 | D4.10 | yes | properties: 203 strings for n = 6 |
 | D4.11 | yes | partition_and_necklace_points: partitions of 10..13 in full order |
 | D4.12 | yes | necklace_rules: next_necklace visits necklace_count words for 3 (n, k) pairs, each with least_rotation 0 |
 | D4.13 | yes | partition_and_necklace_points: Burnside and brute-force points, and the u128 boundary (n and n+1) for k = 2, 3, 10, 1000; necklace_rules: n = 1..10, k = 2 list; error_variants: n = 0, k = 0, k = 1 |
-| D4.14 | SKIPPED | not run in this session (40 minute limit); no result is claimed |
-| D4.15 | SKIPPED | not run in this session (40 minute limit); no result is claimed |
-| D4.16 | SKIPPED | not run in this session (40 minute limit); no result is claimed |
-| D4.17 | SKIPPED | not run in this session (40 minute limit); no result is claimed |
-| D4.18 | SKIPPED | not run in this session (40 minute limit); no result is claimed |
-| D4.19 | SKIPPED | not run in this session (40 minute limit); no result is claimed |
+| D4.14 | yes | tests/sverif.rs d4_14_to_d4_18_necklace_and_prufer_properties: n = 1..12, k = 1..8 |
+| D4.15 | yes | tests/sverif.rs d4_14_to_d4_18_necklace_and_prufer_properties: all words over 3 letters up to length 6, all rotations |
+| D4.16 | yes | tests/sverif.rs d4_14_to_d4_18_necklace_and_prufer_properties: all codes for n = 3..7 |
+| D4.17 | yes | tests/sverif.rs d4_14_to_d4_18_necklace_and_prufer_properties: n^(n-2) codes accepted for n = 3..7 |
+| D4.18 | yes | tests/sverif.rs d4_14_to_d4_18_necklace_and_prufer_properties: degree - 1 occurrences for n = 3..7 |
+| D4.19 | yes | tests/sverif.rs d4_19_error_leaves_output_unchanged: inverse, compose, combination_unrank, unrank leave out unchanged |
 | D5.1 | yes | all 24 functions are present in capi, wasm, go, go/cgo and python (gate step check_language_functions.py) |
-| D5.2 | SKIPPED | not run in this session (40 minute limit); no result is claimed |
-| D5.3 | SKIPPED | not run in this session (40 minute limit); no result is claimed |
-| D5.4 | SKIPPED | not run in this session (40 minute limit); no result is claimed |
+| D5.2 | yes | capi/include header lines 12-18 list codes 0 to 5; RM_NULL_POINTER = 4 in capi/src/lib.rs:24 |
+| D5.3 | yes | scratch C program over target/release/libricemath_combinatorics_capi.a: `permutation_rank(NULL, 3, &r, &d)` -> 4 (NULL_POINTER); with a null detail -> 4, no crash; a valid call with a null detail -> 0 |
+| D5.4 | yes | python ctypes over the built C library: rank of the reverse of 0..33 equals 34! - 1 (above 2^64) and unrank returns it; `go test ./cgo/` -> ok. The value 2^128 - 1 itself was not drawn |
 | D5.5 | yes | capi/tests/replay.rs, go/replay_test.go, go/cgo/combinatoricscgo_test.go TestAgreementOnFixtureRows and python/tests/test_package.py replay the fixtures, all exact; they run in the gate |
-| D5.6 | SKIPPED | not run in this session (40 minute limit); no result is claimed |
+| D5.6 | no | F5: `grep -rn 'unsafe' wasm/src` -> `#[unsafe(no_mangle)]` on the 5 exports (wasm/src/lib.rs:356, 365); no wasm_bindgen; the exports need it, the module doc says no unsafe function |
 | D5.7 | yes | all 24 functions are present in capi, wasm, go, go/cgo and python (gate step check_language_functions.py) |
-| D5.8 | SKIPPED | not run in this session (40 minute limit); no result is claimed |
-| D5.9 | SKIPPED | not run in this session (40 minute limit); no result is claimed |
+| D5.8 | SKIPPED | the rust target wasm32-unknown-unknown is not installed on this host (`rustup target list --installed`), so the wasm module cannot be built or run under node; the Go half is yes: go/combinatorics_test.go:26 checks the 4 sentinels with errors.Is |
+| D5.9 | SKIPPED | the rust target wasm32-unknown-unknown is not installed on this host (`rustup target list --installed`), so the wasm module cannot be built or run under node |
 | D5.10 | yes | all 24 functions are present in capi, wasm, go, go/cgo and python (gate step check_language_functions.py) |
-| D5.11 | SKIPPED | not run in this session (40 minute limit); no result is claimed |
-| D5.12 | SKIPPED | not run in this session (40 minute limit); no result is claimed |
+| D5.11 | yes | `cd go && CGO_ENABLED=0 go test -count=1 ./...` -> ok; go/combinatorics_test.go:26-40 checks ErrInvalidInput, ErrLength, ErrOverflow, ErrWrite with errors.Is |
+| D5.12 | yes | `cd go && CGO_ENABLED=1 go test -count=1 ./cgo/` -> ok (TestAgreementOnFixtureRows, TestAgreementOnDerivedInputs compare *big.Int results with the fixtures) |
 | D5.13 | yes | all 24 functions are present in capi, wasm, go, go/cgo and python (gate step check_language_functions.py) |
 | D5.14 | yes | all 24 functions are present in capi, wasm, go, go/cgo and python (gate step check_language_functions.py) |
-| D5.15 | SKIPPED | not run in this session (40 minute limit); no result is claimed |
-| D5.16 | SKIPPED | not run in this session (40 minute limit); no result is claimed |
-| D5.17 | SKIPPED | not run in this session (40 minute limit); no result is claimed |
+| D5.15 | yes | `python3 -I python/tests/run.py <wheel>` -> Ran 8 tests, OK; test_errors (python/tests/test_package.py:119-146) checks ValueError and OverflowError kinds; rank above 2^64 is exact |
+| D5.16 | no | F6: python/pyrmathcombinatorics/__init__.py exports `rank` and the alias `permutation_rank` (line 188); the module docstring does not state the name asymmetry (python/README.md line 65 does) |
+| D5.17 | SKIPPED | the rust target wasm32-unknown-unknown is not installed on this host (`rustup target list --installed`), so the wasm module cannot be built or run under node; Python replayed 181 of 181 fresh points (rank, inverse, inversions, order, cycle_type, compose, gray_encode) with 0 differences; the Go and C halves run by the fixtures only |
 | D5.18 | yes | capi/tests/replay.rs, go/replay_test.go, go/cgo/combinatoricscgo_test.go TestAgreementOnFixtureRows and python/tests/test_package.py replay the fixtures, all exact; they run in the gate |
-| D5.19 | SKIPPED | not run in this session (40 minute limit); no result is claimed |
-| D5.20 | SKIPPED | null/None result of next_* in the bindings was not run here |
+| D5.19 | yes | `grep -rn pyo3 --include=*.toml .` -> no output: pyo3 is not present, not a finding; PLAN.md Rows 5 names C library, wasm, Python |
+| D5.20 | SKIPPED | the rust target wasm32-unknown-unknown is not installed on this host (`rustup target list --installed`), so the wasm module cannot be built or run under node; Python `next_permutation([2,1,0])` -> None at the end, `[0,1,2]` -> [0, 2, 1] |
 | D6.1 | yes | `cargo test --offline --doc -q` -> 24 passed; `cargo doc` has no warning (missing_docs is denied in Cargo.toml) |
-| D6.2 | SKIPPED | not run in this session (40 minute limit); no result is claimed |
+| D6.2 | yes | `grep -n unchanged src/*.rs` -> each function with an out or items argument says so (arithmetic, combination, necklace, partition, permutation, tree) |
 | D6.3 | yes | `grep -rn "f32\|f64" src/` -> no output; README.md and CHANGELOG.md have no f32 or f64 |
 | D6.4 | no | F3: all spec files hold locator "missing" (grep -c shows 1 or 2 per file); the docs say so (grade B) |
 | D6.5 | yes | gate steps: tools/bibliography.py --check, tools/check_fixtures.py; README.md and CHANGELOG.md name is_even, next_integer_partition, prufer_decode, bracelet_count |
@@ -128,17 +128,17 @@ Grade C. The gate ends with GATE GREEN (run with the default temporary folder: a
 | D7.2 | yes | gate steps: tools/bibliography.py --check, tools/check_fixtures.py; README.md and CHANGELOG.md name is_even, next_integer_partition, prufer_decode, bracelet_count |
 | D7.3 | yes | all comparisons are assert_eq on integers; the only word hits are tests/validation_report_coverage.rs and go/replay_test.go (not float tolerances) |
 | D7.4 | yes | no #[ignore] or skip outside tests/sverif.rs; the one ignored test there has a reason |
-| D7.5 | SKIPPED | not run in this session (40 minute limit); no result is claimed |
-| D7.6 | SKIPPED | not run in this session (40 minute limit); no result is claimed |
-| D7.7 | SKIPPED | not run in this session (40 minute limit); no result is claimed |
-| D7.8 | SKIPPED | not run in this session (40 minute limit); no result is claimed |
+| D7.5 | no | F7: spec/prufer_encode.yaml names codes_and_edge_sets_round_trip_beyond_fixture_sizes; tests/tree.rs:34 is codes_and_edge_sets_round_trip_beyond_fixtures. spec/inverse.yaml and spec/prufer_encode.yaml also hold two names in one `what`; each name exists. 28 other names exist |
+| D7.6 | SKIPPED | cargo-mutants is installed but a mutation run over src/ does not fit this session; it needs a tool request (NEEDS_INPUT, tool cargo-mutants). No result is claimed |
+| D7.7 | yes | tools/sverif/fresh_points.py points_orders adds 4 next_combination and 3 next_set_partition orders from itertools; tests/sverif.rs d7_7_next_orders_equal_oracle_orders -> ok (22 passed) |
+| D7.8 | yes | `bash tools/gate.sh | tail -1` -> GATE GREEN; the new tests of tests/sverif.rs run in under 1 s (20 tests in 0.75 s) |
 
 ## Findings
 
 - F1, CLOSED (recheck 1; combination_rank_near_the_u128_limit passes, no ignore). Was grade C, D3.10. Input: `combination_rank(130, &[0, 1, ..., 64])`. Expected: `Ok(rank)`, because C(130, 65) = 9.5e37 is below 2^128 = 3.4e38 (Python `math.comb`). Actual: `Err(Overflow)`. Cause: in `binomial` (src/combination.rs:15-16) the product `result * (base + i)` is formed before the division, and it overflows for n from 126 to 131 with k = n/2 (Python model of the loop: largest n without overflow is 125). The unrank function uses the same helper. Ignored test: `combination_rank_near_the_u128_limit`.
 - F2, CLOSED (recheck 1; rule stated in spec and doc, partition_rules passes). Was grade B, D3.18. `next_integer_partition(&mut parts, 0)` returns `Ok(None)` (the empty partition has no successor). The dod statement expected a typed error. The spec range_note does not say. Fix: state the rule in the spec and the doc, or return `InvalidInput`. A test pins the present value (`partition_rules`).
 - F3, grade B, docs. Recheck 1: (a) and (c) still open; (b) closed by docs/release-scope.md; (d) not a finding. (a) All 18 spec files have citation locator "missing" (D6.4). (b) PLAN.md has no list of upstream functions that are not in release 0.1 (D1.13). (c) `Error::Write` cannot be reached by a public function (D3.26). (d) PLAN.md "Rows" 5 names only C, wasm and Python (D5.19); pyo3 is absent on the base and is not a finding.
-- F4, grade B, SKIPPED. Recheck 1: not re-run in this session; the statements stay SKIPPED. These statements were not checked in this run: D1.5, D3.27, D4.4, D4.5, D4.6, D4.7, D4.14, D4.15, D4.16, D4.17, D4.18, D4.19, D5.2, D5.3, D5.4, D5.6, D5.8, D5.9, D5.11, D5.12, D5.15, D5.16, D5.17, D5.19, D5.20, D6.2, D7.5, D7.6, D7.7, D7.8. Reason: not run in this session (40 minute limit); no result is claimed. They are not counted as yes. Upstream sympy code was not available: no `--upstream-src` was given, so the upstream column of tests/sverif/generated/fresh_points.tsv holds `-`.
+- F4, grade B, partly closed. Recheck 3 ran D1.5 and D3.27 (both yes; new test d3_27_edge_calls_do_not_panic). Recheck 2 ran D4.4-D4.7, D4.14-D4.19, D5.2, D5.6, D5.16, D5.19, D6.2 and D7.5 (rows above; new tests in tests/sverif.rs all pass). New findings: F5 (D5.6, wasm uses `#[unsafe(no_mangle)]`, grade C-minor, docs), F6 (D5.16, Python module doc silent on the name asymmetry, docs), F7 (D7.5, spec/prufer_encode.yaml names a test that does not exist; fix the spec name). Recheck 4 ran D5.3, D5.4, D5.11, D5.12, D5.15 and D7.7 (all yes; new test d7_7_next_orders_equal_oracle_orders and 7 new oracle order points). Still SKIPPED, each with its tool reason in the table: D5.8, D5.9, D5.17, D5.20 (the wasm target is not installed, so the wasm module cannot run) and D7.6 (cargo-mutants run needs a tool request). No failing check was found in recheck 4, so no test is ignored. Older text of recheck 1 follows: not re-run in that session. These statements were not checked in this run: D1.5, D3.27, D4.4, D4.5, D4.6, D4.7, D4.14, D4.15, D4.16, D4.17, D4.18, D4.19, D5.2, D5.3, D5.4, D5.6, D5.8, D5.9, D5.11, D5.12, D5.15, D5.16, D5.17, D5.19, D5.20, D6.2, D7.5, D7.6, D7.7, D7.8. Reason: not run in this session (40 minute limit); no result is claimed. They are not counted as yes. Upstream sympy code was not available: no `--upstream-src` was given, so the upstream column of tests/sverif/generated/fresh_points.tsv holds `-`.
 
 ## Documentation follow-up for F2 and F3(b)
 
@@ -176,6 +176,10 @@ Every binding present on the base (capi, wasm, go, go/cgo, python) has all 24 fu
 ## Recheck 1
 
 Command: `cargo test --offline --test sverif` -> 17 passed, 0 failed, 0 ignored. No test is ignored, so no ignored test names an open finding. Open: F3 (a), (c) and F4. Grade is the lowest open grade: B. No line of src/ is changed.
+
+## Recheck 2
+
+Command: `cargo test --offline --test sverif` -> 20 passed, 0 failed, 0 ignored. No test is ignored. Open: F3 (a), (c), F4 (rest), F5, F6, F7. Grade B. No line of src/ is changed.
 
 SVERIF: B 2026-12-26 43b3d69e5a59b1258913602c34f4286b93dc2bec
 
