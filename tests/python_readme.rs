@@ -1,8 +1,11 @@
 //! The Python page starts with the `PyPI` install line and builds from source in a fresh clone.
 
-const PAGE: &str = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/python/README.md"));
-
 const INSTALL_LINE: &str = "pip install pyrmathcombinatorics";
+/// A page that passes every check, used to test the checks themselves.
+const SAMPLE: &str = "## Install\n\n```sh\npip install pyrmathcombinatorics\n```\n\n\
+The release on PyPI can have fewer functions than this page.\n\n## Build from the source\n\n\
+```sh\ncp LICENSE-MIT LICENSE-APACHE NOTICE python/\npython3 python/build_backend.py target/python-dist\n```\n";
+
 const COPY_LINE: &str = "cp LICENSE-MIT LICENSE-APACHE NOTICE python/";
 const BACKEND_LINE: &str = "python3 python/build_backend.py target/python-dist";
 
@@ -32,14 +35,25 @@ fn page_faults(text: &str) -> Vec<String> {
     faults
 }
 
+/// The page of the repository. The published crate has no python/ folder, so the page
+/// check runs only in the repository, where the gate runs it.
+fn repository_page() -> Option<String> {
+    let path = concat!(env!("CARGO_MANIFEST_DIR"), "/python/README.md");
+    std::fs::read_to_string(path).ok()
+}
+
 #[test]
 fn page_has_pypi_install_line_and_no_unpublished_claim() {
-    assert_eq!(page_faults(PAGE), Vec::<String>::new());
+    let Some(page) = repository_page() else {
+        eprintln!("python/README.md is not in the published crate: page check skipped");
+        return;
+    };
+    assert_eq!(page_faults(&page), Vec::<String>::new());
 }
 
 #[test]
 fn page_fails_when_install_line_is_missing() {
-    let without = PAGE.replace(INSTALL_LINE, "pip install ./python");
+    let without = SAMPLE.replace(INSTALL_LINE, "pip install ./python");
     let faults = page_faults(&without);
     assert!(
         faults.iter().any(|f| f.contains("missing install line")),
@@ -49,7 +63,7 @@ fn page_fails_when_install_line_is_missing() {
 
 #[test]
 fn page_fails_when_it_says_not_published() {
-    let text = format!("{PAGE}\nThis package is not published.\n");
+    let text = format!("{SAMPLE}\nThis package is not published.\n");
     let faults = page_faults(&text);
     assert!(
         faults.iter().any(|f| f.contains("not published")),
