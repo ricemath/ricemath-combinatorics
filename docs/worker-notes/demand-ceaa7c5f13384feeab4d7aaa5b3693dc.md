@@ -1,0 +1,2 @@
+- Plan: fix python/README.md install section (pip install block first, drop not-published lines), make source build steps work in fresh clone (build_backend copies or README copies LICENSE/NOTICE), add test reading page.
+- Tests: Rust or script under tests/ (project has no pytest).
