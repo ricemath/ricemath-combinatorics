@@ -1,0 +1,21 @@
+--- src/arithmetic.rs
++++ replace - with / in is_even
+@@ -195,17 +195,17 @@
+ /// # References
+ ///
+ /// - Kind: published.
+ /// - Method: `docs/methods/arithmetic.md#is_even`.
+ /// - Parity of a permutation (web, n.d.): formula, missing; nobody read it.
+ /// - Status: not complete; the source is not yet read (docs/missing-citations.txt).
+ pub fn is_even(p: &[usize]) -> Result<bool, Error> {
+     validate(p, "p")?;
+-    Ok((p.len() - lengths(p).count()) % 2 == 0)
++    Ok((p.len() / /* ~ changed by cargo-mutants ~ */ lengths(p).count()) % 2 == 0)
+ }
+ 
+ /// Lists the lengths of the cycles of a permutation, longest first. Use it to see the shape of a permutation.
+ ///
+ /// Writes the cycle lengths of `p`, largest first, and returns their count.
+ /// Fixed points have length one. The empty input has no cycles.
+ /// Only the first returned-count items of `out` change.
+ ///

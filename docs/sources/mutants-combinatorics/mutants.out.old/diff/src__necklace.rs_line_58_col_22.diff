@@ -1,0 +1,21 @@
+--- src/necklace.rs
++++ replace <= with > in least_rotation
+@@ -50,17 +50,17 @@
+                 i = i.saturating_add(offset).saturating_add(1);
+                 if i <= j {
+                     i = j.saturating_add(1);
+                 }
+                 offset = 0;
+             }
+             core::cmp::Ordering::Less => {
+                 j = j.saturating_add(offset).saturating_add(1);
+-                if j <= i {
++                if j > /* ~ changed by cargo-mutants ~ */ i {
+                     j = i.saturating_add(1);
+                 }
+                 offset = 0;
+             }
+         }
+     }
+     i.min(j)
+ }

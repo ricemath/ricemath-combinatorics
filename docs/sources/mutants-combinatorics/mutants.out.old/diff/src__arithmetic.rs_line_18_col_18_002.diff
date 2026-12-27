@@ -1,0 +1,21 @@
+--- src/arithmetic.rs
++++ replace < with <= in capacity
+@@ -10,17 +10,17 @@
+                 reason: "must hold each of 0..n one time",
+             });
+         }
+     }
+     Ok(())
+ }
+ 
+ fn capacity(out: &[usize], expected: usize) -> Result<(), Error> {
+-    if out.len() < expected {
++    if out.len() <= /* ~ changed by cargo-mutants ~ */ expected {
+         return Err(Error::Length {
+             name: "out",
+             expected,
+             found: out.len(),
+         });
+     }
+     Ok(())
+ }

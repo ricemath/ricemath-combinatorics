@@ -1,0 +1,47 @@
+--- src/necklace.rs
++++ replace next_necklace -> Result<bool, Error> with Ok(true)
+@@ -92,43 +92,17 @@
+ /// # References
+ ///
+ /// - Kind: algorithm.
+ /// - Method: `docs/methods/necklace.md#next_necklace`.
+ /// - unknown; the title is not in the repository (paper, unknown): algorithm, missing; nobody read it.
+ /// - Necklace (combinatorics) (web, n.d.): algorithm, missing; nobody read it.
+ /// - Status: not complete; the source is not yet read (docs/missing-citations.txt).
+ pub fn next_necklace(k: usize, items: &mut [usize]) -> Result<bool, Error> {
+-    alphabet(k)?;
+-    if items.iter().any(|&x| x >= k) || least_rotation(items) != 0 {
+-        return Err(Error::InvalidInput {
+-            name: "items",
+-            reason: "must be a least rotation with symbols below k",
+-        });
+-    }
+-    loop {
+-        let Some(index) = items.iter().rposition(|&x| x < k - 1) else {
+-            items.fill(0);
+-            return Ok(false);
+-        };
+-        if let Some(slot) = items.get_mut(index) {
+-            *slot += 1;
+-        }
+-        let period = index + 1;
+-        for j in period..items.len() {
+-            if let Some(value) = items.get(j % period).copied() {
+-                if let Some(slot) = items.get_mut(j) {
+-                    *slot = value;
+-                }
+-            }
+-        }
+-        if items.len() % period == 0 {
+-            return Ok(true);
+-        }
+-    }
++    Ok(true) /* ~ changed by cargo-mutants ~ */
+ }
+ 
+ fn alphabet(k: usize) -> Result<(), Error> {
+     if k == 0 {
+         Err(Error::InvalidInput {
+             name: "k",
+             reason: "must be positive",
+         })

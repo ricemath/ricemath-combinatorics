@@ -1,0 +1,21 @@
+--- src/necklace.rs
++++ replace += with *= in least_rotation
+@@ -40,17 +40,17 @@
+     let n = items.len();
+     let (mut i, mut j, mut offset) = (0_usize, 1_usize, 0_usize);
+     while i < n && j < n && offset < n {
+         let pair = items
+             .get(rotated(i, offset, n))
+             .zip(items.get(rotated(j, offset, n)));
+         let Some((a, b)) = pair else { break };
+         match a.cmp(b) {
+-            core::cmp::Ordering::Equal => offset += 1,
++            core::cmp::Ordering::Equal => offset *= /* ~ changed by cargo-mutants ~ */ 1,
+             core::cmp::Ordering::Greater => {
+                 i = i.saturating_add(offset).saturating_add(1);
+                 if i <= j {
+                     i = j.saturating_add(1);
+                 }
+                 offset = 0;
+             }
+             core::cmp::Ordering::Less => {

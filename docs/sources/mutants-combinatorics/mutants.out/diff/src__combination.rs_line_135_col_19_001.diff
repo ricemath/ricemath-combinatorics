@@ -1,5 +1,5 @@
 --- src/combination.rs
-+++ replace += with -= in combination_unrank
++++ replace += with *= in combination_unrank
 @@ -127,17 +127,17 @@
      let mut value = 0_usize;
      for (i, slot) in out.iter_mut().enumerate() {
@@ -10,7 +10,7 @@
              }
              rest -= block;
 -            value += 1;
-+            value -= /* ~ changed by cargo-mutants ~ */ 1;
++            value *= /* ~ changed by cargo-mutants ~ */ 1;
          }
          *slot = value;
          value += 1;

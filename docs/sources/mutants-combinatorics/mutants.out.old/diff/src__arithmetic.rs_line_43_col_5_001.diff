@@ -1,0 +1,21 @@
+--- src/arithmetic.rs
++++ replace lengths -> impl Iterator<Item = usize>+'_ with ::std::iter::once(0)
+@@ -35,17 +35,17 @@
+             return (next == start).then_some(length);
+         }
+         current = next;
+     }
+     None
+ }
+ 
+ fn lengths(p: &[usize]) -> impl Iterator<Item = usize> + '_ {
+-    (0..p.len()).filter_map(|start| cycle_length(p, start))
++    ::std::iter::once(0) /* ~ changed by cargo-mutants ~ */
+ }
+ 
+ /// Writes the permutation that undoes `p`. Use it to go back from where each item went to where it came from.
+ ///
+ /// Writes the inverse of `p`: `out[p[i]] = i`.
+ /// Items after `p.len()` in `out` are unchanged. The empty permutation is valid.
+ ///
+ /// # Errors

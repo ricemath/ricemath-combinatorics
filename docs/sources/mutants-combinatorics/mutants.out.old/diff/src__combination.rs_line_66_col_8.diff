@@ -1,0 +1,21 @@
+--- src/combination.rs
++++ delete ! in combination_rank
+@@ -58,17 +58,17 @@
+ /// # References
+ ///
+ /// - Kind: textbook.
+ /// - Method: `docs/methods/combination.md#combination_rank`.
+ /// - Combinatorial number system (web, n.d.): formula, missing; nobody read it.
+ /// - Binomial coefficient (web, n.d.): formula, missing; nobody read it.
+ /// - Status: not complete; the source is not yet read (docs/missing-citations.txt).
+ pub fn combination_rank(n: usize, items: &[usize]) -> Result<u128, Error> {
+-    if !check(n, items) {
++    if  /* ~ changed by cargo-mutants ~ */check(n, items) {
+         return Err(Error::InvalidInput {
+             name: "items",
+             reason: RULE,
+         });
+     }
+     let k = items.len();
+     let total = binomial(n, k).ok_or_else(overflow)?;
+     let mut after = 0_u128;

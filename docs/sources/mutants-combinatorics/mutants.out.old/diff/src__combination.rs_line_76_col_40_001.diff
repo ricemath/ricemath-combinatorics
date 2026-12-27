@@ -1,0 +1,21 @@
+--- src/combination.rs
++++ replace - with / in combination_rank
+@@ -68,17 +68,17 @@
+             name: "items",
+             reason: RULE,
+         });
+     }
+     let k = items.len();
+     let total = binomial(n, k).ok_or_else(overflow)?;
+     let mut after = 0_u128;
+     for (i, &c) in items.iter().enumerate() {
+-        after += binomial(n - 1 - c, k - i).ok_or_else(overflow)?;
++        after += binomial(n - 1 - c, k / /* ~ changed by cargo-mutants ~ */ i).ok_or_else(overflow)?;
+     }
+     Ok(total - 1 - after)
+ }
+ 
+ /// Builds the subset of `0..n` that sits at a given position in dictionary order. The size of the subset is the length of `out`.
+ ///
+ /// Writes the subset of `0..n` with `out.len()` items and the lexicographic rank `rank`.
+ ///

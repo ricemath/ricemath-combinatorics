@@ -1,0 +1,60 @@
+
+*** src/arithmetic.rs:43:5: replace lengths -> impl Iterator<Item = usize>+'_ with ::std::iter::empty()
+
+*** mutation diff:
+--- src/arithmetic.rs
++++ replace lengths -> impl Iterator<Item = usize>+'_ with ::std::iter::empty()
+@@ -35,17 +35,17 @@
+             return (next == start).then_some(length);
+         }
+         current = next;
+     }
+     None
+ }
+ 
+ fn lengths(p: &[usize]) -> impl Iterator<Item = usize> + '_ {
+-    (0..p.len()).filter_map(|start| cycle_length(p, start))
++    ::std::iter::empty() /* ~ changed by cargo-mutants ~ */
+ }
+ 
+ /// Writes the permutation that undoes `p`. Use it to go back from where each item went to where it came from.
+ ///
+ /// Writes the inverse of `p`: `out[p[i]] = i`.
+ /// Items after `p.len()` in `out` are unchanged. The empty permutation is valid.
+ ///
+ /// # Errors
+
+
+*** /data/cache/home-kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo test --no-run --verbose --package=ricemath-combinatorics@0.1.0
+       Dirty ricemath-combinatorics v0.1.0 (/tmp/cargo-mutants-work-jwWbyz.tmp): the file `src/arithmetic.rs` has changed (1798387835.795113372s, 1s after last build at 1798387834.416118583s)
+   Compiling ricemath-combinatorics v0.1.0 (/tmp/cargo-mutants-work-jwWbyz.tmp)
+     Running `/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/rustc --crate-name ricemath_combinatorics --edition=2024 src/lib.rs --error-format=json --json=diagnostic-rendered-ansi,artifacts,future-incompat,unused-externs-silent --emit=dep-info,link -C embed-bitcode=no -C debuginfo=2 --deny=rust_2018_idioms '--deny=clippy::pedantic' '--deny=clippy::all' '--deny=clippy::unwrap_used' --deny=unused_qualifications --deny=unsafe_op_in_unsafe_fn --deny=unreachable_pub '--deny=clippy::unreachable' '--deny=clippy::unimplemented' '--deny=clippy::undocumented_unsafe_blocks' --deny=trivial_numeric_casts --deny=trivial_casts '--deny=clippy::todo' '--deny=clippy::std_instead_of_core' '--deny=clippy::print_stdout' '--deny=clippy::print_stderr' '--deny=clippy::panic' '--deny=clippy::multiple_unsafe_ops_per_block' --deny=missing_docs --deny=missing_debug_implementations '--allow=clippy::many_single_char_names' '--deny=clippy::lossy_float_literal' '--deny=clippy::indexing_slicing' '--deny=clippy::float_cmp_const' '--deny=clippy::expect_used' '--deny=clippy::dbg_macro' '--deny=clippy::cognitive_complexity' '--deny=clippy::allow_attributes_without_reason' '--deny=clippy::allow_attributes' --test --cfg 'feature="default"' --cfg 'feature="std"' --check-cfg 'cfg(docsrs,test)' --check-cfg 'cfg(feature, values("default", "std"))' -C metadata=080332d39db19eda -C extra-filename=-1be1d9b3cbf17921 --out-dir /tmp/cargo-mutants-work-jwWbyz.tmp/target/debug/build/ricemath-combinatorics/1be1d9b3cbf17921/out -C incremental=/tmp/cargo-mutants-work-jwWbyz.tmp/target/debug/incremental --force-warn=unused_crate_dependencies`
+     Running `/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/rustc --crate-name ricemath_combinatorics --edition=2024 src/lib.rs --error-format=json --json=diagnostic-rendered-ansi,artifacts,future-incompat,unused-externs-silent --crate-type lib --emit=dep-info,metadata,link -C embed-bitcode=no -C debuginfo=2 --deny=rust_2018_idioms '--deny=clippy::pedantic' '--deny=clippy::all' '--deny=clippy::unwrap_used' --deny=unused_qualifications --deny=unsafe_op_in_unsafe_fn --deny=unreachable_pub '--deny=clippy::unreachable' '--deny=clippy::unimplemented' '--deny=clippy::undocumented_unsafe_blocks' --deny=trivial_numeric_casts --deny=trivial_casts '--deny=clippy::todo' '--deny=clippy::std_instead_of_core' '--deny=clippy::print_stdout' '--deny=clippy::print_stderr' '--deny=clippy::panic' '--deny=clippy::multiple_unsafe_ops_per_block' --deny=missing_docs --deny=missing_debug_implementations '--allow=clippy::many_single_char_names' '--deny=clippy::lossy_float_literal' '--deny=clippy::indexing_slicing' '--deny=clippy::float_cmp_const' '--deny=clippy::expect_used' '--deny=clippy::dbg_macro' '--deny=clippy::cognitive_complexity' '--deny=clippy::allow_attributes_without_reason' '--deny=clippy::allow_attributes' --cfg 'feature="default"' --cfg 'feature="std"' --check-cfg 'cfg(docsrs,test)' --check-cfg 'cfg(feature, values("default", "std"))' -C metadata=c7514129773a8e28 -C extra-filename=-d6b1cfc53f4df708 --out-dir /tmp/cargo-mutants-work-jwWbyz.tmp/target/debug/build/ricemath-combinatorics/d6b1cfc53f4df708/out -C incremental=/tmp/cargo-mutants-work-jwWbyz.tmp/target/debug/incremental --force-warn=unused_crate_dependencies`
+error[E0433]: cannot find `std` in the list of imported crates
+  --> src/arithmetic.rs:43:7
+   |
+43 |     ::std::iter::empty() /* ~ changed by cargo-mutants ~ */
+   |       ^^^ could not find `std` in the list of imported crates
+   |
+help: consider importing this module
+   |
+ 3 + use core::iter;
+   |
+help: if you import `iter`, refer to it directly
+   |
+43 -     ::std::iter::empty() /* ~ changed by cargo-mutants ~ */
+43 +     iter::empty() /* ~ changed by cargo-mutants ~ */
+   |
+
+For more information about this error, try `rustc --explain E0433`.
+error: could not compile `ricemath-combinatorics` (lib test) due to 1 previous error
+
+Caused by:
+  process didn't exit successfully: `/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/rustc --crate-name ricemath_combinatorics --edition=2024 src/lib.rs --error-format=json --json=diagnostic-rendered-ansi,artifacts,future-incompat,unused-externs-silent --emit=dep-info,link -C embed-bitcode=no -C debuginfo=2 --deny=rust_2018_idioms '--deny=clippy::pedantic' '--deny=clippy::all' '--deny=clippy::unwrap_used' --deny=unused_qualifications --deny=unsafe_op_in_unsafe_fn --deny=unreachable_pub '--deny=clippy::unreachable' '--deny=clippy::unimplemented' '--deny=clippy::undocumented_unsafe_blocks' --deny=trivial_numeric_casts --deny=trivial_casts '--deny=clippy::todo' '--deny=clippy::std_instead_of_core' '--deny=clippy::print_stdout' '--deny=clippy::print_stderr' '--deny=clippy::panic' '--deny=clippy::multiple_unsafe_ops_per_block' --deny=missing_docs --deny=missing_debug_implementations '--allow=clippy::many_single_char_names' '--deny=clippy::lossy_float_literal' '--deny=clippy::indexing_slicing' '--deny=clippy::float_cmp_const' '--deny=clippy::expect_used' '--deny=clippy::dbg_macro' '--deny=clippy::cognitive_complexity' '--deny=clippy::allow_attributes_without_reason' '--deny=clippy::allow_attributes' --test --cfg 'feature="default"' --cfg 'feature="std"' --check-cfg 'cfg(docsrs,test)' --check-cfg 'cfg(feature, values("default", "std"))' -C metadata=080332d39db19eda -C extra-filename=-1be1d9b3cbf17921 --out-dir /tmp/cargo-mutants-work-jwWbyz.tmp/target/debug/build/ricemath-combinatorics/1be1d9b3cbf17921/out -C incremental=/tmp/cargo-mutants-work-jwWbyz.tmp/target/debug/incremental --force-warn=unused_crate_dependencies` (exit status: 1)
+warning: build failed, waiting for other jobs to finish...
+error: could not compile `ricemath-combinatorics` (lib) due to 1 previous error
+
+Caused by:
+  process didn't exit successfully: `/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/rustc --crate-name ricemath_combinatorics --edition=2024 src/lib.rs --error-format=json --json=diagnostic-rendered-ansi,artifacts,future-incompat,unused-externs-silent --crate-type lib --emit=dep-info,metadata,link -C embed-bitcode=no -C debuginfo=2 --deny=rust_2018_idioms '--deny=clippy::pedantic' '--deny=clippy::all' '--deny=clippy::unwrap_used' --deny=unused_qualifications --deny=unsafe_op_in_unsafe_fn --deny=unreachable_pub '--deny=clippy::unreachable' '--deny=clippy::unimplemented' '--deny=clippy::undocumented_unsafe_blocks' --deny=trivial_numeric_casts --deny=trivial_casts '--deny=clippy::todo' '--deny=clippy::std_instead_of_core' '--deny=clippy::print_stdout' '--deny=clippy::print_stderr' '--deny=clippy::panic' '--deny=clippy::multiple_unsafe_ops_per_block' --deny=missing_docs --deny=missing_debug_implementations '--allow=clippy::many_single_char_names' '--deny=clippy::lossy_float_literal' '--deny=clippy::indexing_slicing' '--deny=clippy::float_cmp_const' '--deny=clippy::expect_used' '--deny=clippy::dbg_macro' '--deny=clippy::cognitive_complexity' '--deny=clippy::allow_attributes_without_reason' '--deny=clippy::allow_attributes' --cfg 'feature="default"' --cfg 'feature="std"' --check-cfg 'cfg(docsrs,test)' --check-cfg 'cfg(feature, values("default", "std"))' -C metadata=c7514129773a8e28 -C extra-filename=-d6b1cfc53f4df708 --out-dir /tmp/cargo-mutants-work-jwWbyz.tmp/target/debug/build/ricemath-combinatorics/d6b1cfc53f4df708/out -C incremental=/tmp/cargo-mutants-work-jwWbyz.tmp/target/debug/incremental --force-warn=unused_crate_dependencies` (exit status: 1)
+
+*** result: Failure(101)

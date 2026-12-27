@@ -1,0 +1,17 @@
+--- src/gray.rs
++++ replace ^= with |= in gray_decode
+@@ -46,13 +46,13 @@
+ /// - Method: `docs/methods/gray.md#gray_decode`.
+ /// - Gray code (web, n.d.): see-also, missing; nobody read it.
+ /// - Status: complete.
+ #[must_use]
+ pub const fn gray_decode(code: u64) -> u64 {
+     let mut value = code;
+     let mut shift = 1;
+     while shift < 64 {
+-        value ^= value >> shift;
++        value |= /* ~ changed by cargo-mutants ~ */ value >> shift;
+         shift <<= 1;
+     }
+     value
+ }

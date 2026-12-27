@@ -1,0 +1,18 @@
+--- src/arithmetic.rs
++++ replace / with * in order
+@@ -279,14 +279,14 @@
+     validate(p, "p")?;
+     let mut result = 1_u128;
+     for length in lengths(p) {
+         let length = length as u128;
+         let (mut a, mut b) = (result, length);
+         while b != 0 {
+             (a, b) = (b, a % b);
+         }
+-        result = (result / a)
++        result = (result * /* ~ changed by cargo-mutants ~ */ a)
+             .checked_mul(length)
+             .ok_or(Error::Overflow { function: "order" })?;
+     }
+     Ok(result)
+ }

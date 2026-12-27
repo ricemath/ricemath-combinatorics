@@ -1,0 +1,21 @@
+--- src/gray.rs
++++ replace >> with << in gray_encode
+@@ -17,17 +17,17 @@
+ /// # References
+ ///
+ /// - Kind: definition.
+ /// - Method: `docs/methods/gray.md#gray_encode`.
+ /// - Gray code (web, n.d.): see-also, missing; nobody read it.
+ /// - Status: complete.
+ #[must_use]
+ pub const fn gray_encode(value: u64) -> u64 {
+-    value ^ (value >> 1)
++    value ^ (value << /* ~ changed by cargo-mutants ~ */ 1)
+ }
+ 
+ /// Turns a Gray code back into the number it stands for.
+ ///
+ /// The number whose Gray code is `code`. It is the inverse of [`gray_encode`].
+ ///
+ /// # How it fits
+ ///

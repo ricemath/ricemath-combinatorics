@@ -1,0 +1,21 @@
+--- src/combination.rs
++++ replace - with + in combination_unrank
+@@ -122,17 +122,17 @@
+             name: "rank",
+             reason: "must be less than the number of subsets",
+         });
+     }
+     let mut rest = rank;
+     let mut value = 0_usize;
+     for (i, slot) in out.iter_mut().enumerate() {
+         loop {
+-            let block = binomial(n - 1 - value, k - 1 - i).ok_or_else(overflow)?;
++            let block = binomial(n - 1 + /* ~ changed by cargo-mutants ~ */ value, k - 1 - i).ok_or_else(overflow)?;
+             if rest < block {
+                 break;
+             }
+             rest -= block;
+             value += 1;
+         }
+         *slot = value;
+         value += 1;

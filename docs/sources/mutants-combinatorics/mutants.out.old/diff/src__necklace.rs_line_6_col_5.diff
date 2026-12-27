@@ -1,0 +1,22 @@
+--- src/necklace.rs
++++ replace rotated -> usize with 0
+@@ -1,18 +1,14 @@
+ //! Rotation minima, necklace successors and exact orbit counts.
+ 
+ use crate::Error;
+ 
+ fn rotated(index: usize, offset: usize, len: usize) -> usize {
+-    if offset >= len - index {
+-        offset - (len - index)
+-    } else {
+-        index + offset
+-    }
++    0 /* ~ changed by cargo-mutants ~ */
+ }
+ 
+ /// Finds where the smallest rotation of a list starts. Use it to give each necklace one standard form.
+ ///
+ /// Returns the smallest start of the lexicographically least rotation.
+ /// Runs in linear time and uses constant space. The empty slice returns zero.
+ ///
+ /// # Errors

@@ -1,0 +1,21 @@
+--- src/combination.rs
++++ replace >= with < in combination_unrank
+@@ -112,17 +112,17 @@
+     let k = out.len();
+     if k > n {
+         return Err(Error::InvalidInput {
+             name: "out",
+             reason: "must not have more items than n",
+         });
+     }
+     let total = binomial(n, k).ok_or_else(overflow)?;
+-    if rank >= total {
++    if rank < /* ~ changed by cargo-mutants ~ */ total {
+         return Err(Error::InvalidInput {
+             name: "rank",
+             reason: "must be less than the number of subsets",
+         });
+     }
+     let mut rest = rank;
+     let mut value = 0_usize;
+     for (i, slot) in out.iter_mut().enumerate() {

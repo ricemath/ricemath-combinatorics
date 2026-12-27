@@ -1,0 +1,21 @@
+--- src/combination.rs
++++ replace += with *= in combination_unrank
+@@ -130,17 +130,17 @@
+             let block = binomial(n - 1 - value, k - 1 - i).ok_or_else(overflow)?;
+             if rest < block {
+                 break;
+             }
+             rest -= block;
+             value += 1;
+         }
+         *slot = value;
+-        value += 1;
++        value *= /* ~ changed by cargo-mutants ~ */ 1;
+     }
+     Ok(())
+ }
+ 
+ /// Changes a subset into the next subset of the same size in dictionary order. Use it in a loop to visit every subset once.
+ ///
+ /// Changes `items` to the next subset of `0..n` in lexicographic order. Returns `false` when
+ /// there is no next subset: `items` then holds the first subset `0, 1, ...`. Returns `false`

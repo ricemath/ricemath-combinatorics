@@ -1,0 +1,21 @@
+--- src/arithmetic.rs
++++ replace != with == in order
+@@ -276,17 +276,17 @@
+ /// - Least common multiple (web, n.d.): see-also, missing; nobody read it.
+ /// - Status: complete.
+ pub fn order(p: &[usize]) -> Result<u128, Error> {
+     validate(p, "p")?;
+     let mut result = 1_u128;
+     for length in lengths(p) {
+         let length = length as u128;
+         let (mut a, mut b) = (result, length);
+-        while b != 0 {
++        while b == /* ~ changed by cargo-mutants ~ */ 0 {
+             (a, b) = (b, a % b);
+         }
+         result = (result / a)
+             .checked_mul(length)
+             .ok_or(Error::Overflow { function: "order" })?;
+     }
+     Ok(result)
+ }

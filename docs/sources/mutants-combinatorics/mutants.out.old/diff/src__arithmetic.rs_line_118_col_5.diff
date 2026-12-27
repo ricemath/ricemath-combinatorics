@@ -1,0 +1,36 @@
+--- src/arithmetic.rs
++++ replace compose -> Result<(), Error> with Ok(())
+@@ -110,32 +110,17 @@
+ ///
+ /// # References
+ ///
+ /// - Kind: definition.
+ /// - Method: `docs/methods/arithmetic.md#compose`.
+ /// - Permutation (web, n.d.): see-also, missing; nobody read it.
+ /// - Status: complete.
+ pub fn compose(p: &[usize], q: &[usize], out: &mut [usize]) -> Result<(), Error> {
+-    validate(p, "p")?;
+-    if q.len() != p.len() {
+-        return Err(Error::Length {
+-            name: "q",
+-            expected: p.len(),
+-            found: q.len(),
+-        });
+-    }
+-    validate(q, "q")?;
+-    capacity(out, p.len())?;
+-    for (&index, slot) in q.iter().zip(out.iter_mut()) {
+-        if let Some(&value) = p.get(index) {
+-            *slot = value;
+-        }
+-    }
+-    Ok(())
++    Ok(()) /* ~ changed by cargo-mutants ~ */
+ }
+ 
+ /// Counts how many pairs of items are in the wrong order. Use it as a measure of how far a permutation is from sorted.
+ ///
+ /// Counts pairs `i < j` for which `p[i] > p[j]`. The empty input has zero pairs.
+ ///
+ /// # Errors
+ /// [`Error::InvalidInput`] names `p` if it is not a permutation of `0..p.len()`.

@@ -1,0 +1,21 @@
+--- src/combination.rs
++++ replace / with % in binomial
+@@ -15,17 +15,17 @@
+     for i in 1..=k as u128 {
+         let numerator = base + i;
+         let (mut a, mut b) = (numerator, i);
+         while b != 0 {
+             (a, b) = (b, a % b);
+         }
+         // Cancel the common factor first. The remaining divisor is coprime
+         // to the numerator, so it divides result exactly.
+-        result = (result / (i / a)).checked_mul(numerator / a)?;
++        result = (result / (i % /* ~ changed by cargo-mutants ~ */ a)).checked_mul(numerator / a)?;
+     }
+     Some(result)
+ }
+ 
+ fn check(n: usize, items: &[usize]) -> bool {
+     items.iter().all(|&x| x < n) && items.windows(2).all(|w| matches!(w, [a, b] if a < b))
+ }
+ 

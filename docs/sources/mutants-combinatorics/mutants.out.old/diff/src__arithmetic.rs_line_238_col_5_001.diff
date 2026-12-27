@@ -1,0 +1,30 @@
+--- src/arithmetic.rs
++++ replace cycle_type -> Result<usize, Error> with Ok(1)
+@@ -230,26 +230,17 @@
+ /// # References
+ ///
+ /// - Kind: definition.
+ /// - Method: `docs/methods/arithmetic.md#cycle_type`.
+ /// - Cyclic permutation (web, n.d.): see-also, missing; nobody read it.
+ /// - Permutation (web, n.d.): see-also, missing; nobody read it.
+ /// - Status: complete.
+ pub fn cycle_type(p: &[usize], out: &mut [usize]) -> Result<usize, Error> {
+-    validate(p, "p")?;
+-    let count = lengths(p).count();
+-    capacity(out, count)?;
+-    for (slot, length) in out.iter_mut().zip(lengths(p)) {
+-        *slot = length;
+-    }
+-    if let Some(written) = out.get_mut(..count) {
+-        written.sort_unstable_by(|a, b| b.cmp(a));
+-    }
+-    Ok(count)
++    Ok(1) /* ~ changed by cargo-mutants ~ */
+ }
+ 
+ /// Finds how many times you must repeat a permutation to get back the identity. Use it to find the period of a shuffle.
+ ///
+ /// Returns the least common multiple of the cycle lengths of `p`.
+ /// This is the least positive power whose product is the identity.
+ /// The empty input has order one. Multiplication is checked for overflow.
+ ///
