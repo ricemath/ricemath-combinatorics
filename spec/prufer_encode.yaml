@@ -18,7 +18,7 @@ formula: "Remove the smallest leaf n - 2 times and write its neighbour; decode r
 range_note: "n at least 2 on 0..n; edges are n - 1 flat pairs; work needs n slots; out needs n - 2 slots for encode and 2 * (code.len() + 1) for decode."
 citations:
   - source: "Pruefer sequence (https://en.wikipedia.org/wiki/Pr%C3%BCfer_sequence)"
-    locator: "missing"
+    locator: "section Algorithm to convert a tree into a Prüfer sequence"
     read: none
 validation:
   - route: O

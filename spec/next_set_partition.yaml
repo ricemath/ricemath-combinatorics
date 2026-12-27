@@ -11,7 +11,7 @@ formula: "Raise the last item that is below its limit (previous maximum plus one
 range_note: "Length at most 25; false at the last string (reset to zeros) or for an invalid string (no change)."
 citations:
   - source: "Partition of a set (https://en.wikipedia.org/wiki/Partition_of_a_set)"
-    locator: "missing"
+    locator: "section Definition and notation"
     read: none
 validation:
   - route: P

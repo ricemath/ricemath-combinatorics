@@ -13,7 +13,7 @@ formula: "gray_encode(v) = v ^ (v >> 1); gray_decode folds the code with shifts 
 range_note: "All u64 values; both functions are total and const."
 citations:
   - source: "Gray code (https://en.wikipedia.org/wiki/Gray_code)"
-    locator: "missing"
+    locator: "section Constructing an n-bit Gray code"
     read: none
 validation:
   - route: O

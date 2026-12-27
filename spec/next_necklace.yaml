@@ -11,11 +11,11 @@ formula: "Successor of a necklace in least-rotation form over 0..k, in the manne
 range_note: "k at least 1; items in 0..k and in least rotation, else InvalidInput with items unchanged; resets to zeros at the last necklace."
 citations:
   - source: "Necklace (combinatorics) (https://en.wikipedia.org/wiki/Necklace_(combinatorics))"
-    locator: "missing"
+    locator: "section Equivalence classes of strings"
     read: none
   - source: "Fredricksen, Kessler and Maiorana"
     work: fredricksen-kessler-maiorana
-    locator: "missing"
+    locator: "section Algorithm for generating necklaces"
     read: none
 validation:
   - route: O

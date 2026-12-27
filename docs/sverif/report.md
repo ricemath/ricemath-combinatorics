@@ -178,3 +178,20 @@ Every binding present on the base (capi, wasm, go, go/cgo, python) has all 24 fu
 Command: `cargo test --offline --test sverif` -> 17 passed, 0 failed, 0 ignored. No test is ignored, so no ignored test names an open finding. Open: F3 (a), (c) and F4. Grade is the lowest open grade: B. No line of src/ is changed.
 
 SVERIF: B 2026-12-26 43b3d69e5a59b1258913602c34f4286b93dc2bec
+
+## F3(c): Error::Write has no public return path
+
+No public function returns `Error::Write`. No public combinatorial function
+accepts a writer. The variant remains in the public error type.
+
+`Display` for `Error` returns `core::fmt::Result`. If its formatter fails,
+formatting returns `core::fmt::Error`, not `Error::Write`. A caller can
+construct `Error::Write` and format it, but that does not make it an error
+returned by a combinatorial function.
+
+The `count_error_variants` test in `tests/sverif.rs` checks the display text
+of a constructed `Error::Write`. It does not prove a public return path.
+Thus D3.26 is false as written. F3(c) is closed as a documentation finding.
+F3(a) stays open until permitted sources are read and their locators are checked.
+
+Check: `cargo test --offline --test sverif` passes all 17 tests, with 0 ignored.

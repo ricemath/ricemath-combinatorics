@@ -11,7 +11,7 @@ formula: "out[p[i]] = i."
 range_note: "p must hold each of 0..n once; out needs at least p.len() items; the rest of out is unchanged."
 citations:
   - source: "Permutation, product and inverse (https://en.wikipedia.org/wiki/Permutation#Product_and_inverse)"
-    locator: "missing"
+    locator: "section Product and inverse"
     read: none
 validation:
   - route: O

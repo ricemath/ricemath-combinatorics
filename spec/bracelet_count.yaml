@@ -11,7 +11,7 @@ formula: "Burnside's divisor sum over rotations plus the reflection terms; the e
 range_note: "k at least 1; Overflow if the count exceeds u128."
 citations:
   - source: "Burnside's lemma (https://en.wikipedia.org/wiki/Burnside%27s_lemma)"
-    locator: "missing"
+    locator: "section Example application: necklaces"
     read: none
 validation:
   - route: O

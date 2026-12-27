@@ -11,7 +11,7 @@ formula: "out[i] = p[q[i]]."
 range_note: "p and q must be permutations of the same length n; out needs at least n items."
 citations:
   - source: "Permutation, product and inverse (https://en.wikipedia.org/wiki/Permutation#Product_and_inverse)"
-    locator: "missing"
+    locator: "section Product and inverse"
     read: none
 validation:
   - route: O

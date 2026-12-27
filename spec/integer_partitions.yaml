@@ -11,7 +11,7 @@ formula: "Take the last part above 1, decrease it, and refill the rest with the 
 range_note: "parts[..len] must be positive and not rising; len = 0 returns Ok(None) and leaves parts unchanged, even if the buffer is not empty; Length error when the successor needs more space; None after all ones."
 citations:
   - source: "Partition (number theory) (https://en.wikipedia.org/wiki/Partition_(number_theory))"
-    locator: "missing"
+    locator: "section Definition and examples"
     read: none
 validation:
   - route: O

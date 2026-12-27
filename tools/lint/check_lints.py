@@ -117,6 +117,8 @@ def files(root: Path) -> Iterator[Path]:
     """Walk source files without build output or vendor directories."""
     for directory, folders, names in os.walk(root):
         folders[:] = sorted(folder for folder in folders if folder not in SKIP)
+        if Path(directory).relative_to(root).as_posix() == "docs":
+            folders[:] = [folder for folder in folders if folder != "sources"]
         for name in sorted(names):
             yield Path(directory, name)
 

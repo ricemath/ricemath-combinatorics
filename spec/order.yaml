@@ -11,10 +11,10 @@ formula: "order = lcm of the cycle lengths, with checked multiplication."
 range_note: "Result is u128; Overflow if the order does not fit."
 citations:
   - source: "Order (group theory) (https://en.wikipedia.org/wiki/Order_(group_theory))"
-    locator: "missing"
+    locator: "section Definition"
     read: none
   - source: "Least common multiple (https://en.wikipedia.org/wiki/Least_common_multiple)"
-    locator: "missing"
+    locator: "section Overview"
     read: none
 validation:
   - route: O
