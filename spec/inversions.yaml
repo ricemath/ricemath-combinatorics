@@ -13,10 +13,10 @@ formula: "inversions = number of pairs i < j with p[i] > p[j]; is_even = (n - nu
 range_note: "Count is u64; Overflow if it does not fit. The code compares every pair, so it is quadratic in n."
 citations:
   - source: "Inversion (discrete mathematics) (https://en.wikipedia.org/wiki/Inversion_(discrete_mathematics))"
-    locator: "missing"
+    locator: "section Definition"
     read: none
   - source: "Parity of a permutation (https://en.wikipedia.org/wiki/Parity_of_a_permutation)"
-    locator: "missing"
+    locator: "section Equivalence of the two definitions"
     read: none
 validation:
   - route: O

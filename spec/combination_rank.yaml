@@ -13,10 +13,10 @@ formula: "rank is the sum of binomial coefficients of the combinatorial number s
 range_note: "Binomial numbers must fit in u128, else Overflow; items must rise strictly and be less than n; k is out.len()."
 citations:
   - source: "Combinatorial number system (https://en.wikipedia.org/wiki/Combinatorial_number_system)"
-    locator: "missing"
+    locator: "section Place of a combination in the ordering"
     read: none
   - source: "Binomial coefficient (https://en.wikipedia.org/wiki/Binomial_coefficient)"
-    locator: "missing"
+    locator: "section Formulas for binomial coefficients"
     read: none
 validation:
   - route: O

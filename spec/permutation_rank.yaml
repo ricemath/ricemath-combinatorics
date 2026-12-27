@@ -13,10 +13,10 @@ formula: "rank: result = result * (n - i) + (count of unused values below permut
 range_note: "n at most 34 (MAX_LEN) because 34! is less than 2^128; rank is u128 counted from 0."
 citations:
   - source: "Lehmer code (https://en.wikipedia.org/wiki/Lehmer_code)"
-    locator: "missing"
+    locator: "section Encoding and decoding"
     read: none
   - source: "Factorial number system (https://en.wikipedia.org/wiki/Factorial_number_system)"
-    locator: "missing"
+    locator: "section Definition"
     read: none
 validation:
   - route: O

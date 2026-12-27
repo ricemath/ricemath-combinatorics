@@ -11,10 +11,10 @@ formula: "Only the smallest point of each cycle gives its length; lengths are wr
 range_note: "out needs at least as many items as the permutation has cycles; the count is returned and the rest of out is unchanged."
 citations:
   - source: "Cyclic permutation (https://en.wikipedia.org/wiki/Cyclic_permutation)"
-    locator: "missing"
+    locator: "section Definition"
     read: none
   - source: "Permutation, cycle type (https://en.wikipedia.org/wiki/Permutation#Cycle_type)"
-    locator: "missing"
+    locator: "section Cycle type"
     read: none
 validation:
   - route: O

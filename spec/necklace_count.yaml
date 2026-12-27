@@ -11,10 +11,10 @@ formula: "(1/n) * sum over d dividing n of phi(d) * k^(n/d) (Burnside's lemma); 
 range_note: "k at least 1; Overflow if the count exceeds u128."
 citations:
   - source: "Burnside's lemma (https://en.wikipedia.org/wiki/Burnside%27s_lemma)"
-    locator: "missing"
+    locator: "section Example application: necklaces"
     read: none
   - source: "Euler's totient function (https://en.wikipedia.org/wiki/Euler%27s_totient_function)"
-    locator: "missing"
+    locator: "section Computing Euler's totient function"
     read: none
 validation:
   - route: O
