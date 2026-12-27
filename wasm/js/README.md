@@ -21,9 +21,9 @@ Then import the module and load the WebAssembly file once.
 
 ```js
 import { readFileSync } from 'node:fs';
-import { initSync, permutationRank, nextCombination, necklaceCount } from './index.js';
+import { initSync, permutationRank, nextCombination, necklaceCount } from '@ricemath/combinatorics';
 
-initSync(readFileSync(new URL('./combinatorics.wasm', import.meta.url)));
+initSync(readFileSync(new URL(import.meta.resolve('@ricemath/combinatorics/combinatorics.wasm'))));
 console.log(permutationRank([1, 0, 2]));
 console.log(nextCombination(4, [0, 1]));
 console.log(necklaceCount(6, 2));
