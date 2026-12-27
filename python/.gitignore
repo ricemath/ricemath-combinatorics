@@ -2,3 +2,6 @@
 *.dylib
 *.dll
 *.whl
+LICENSE-MIT
+LICENSE-APACHE
+NOTICE
