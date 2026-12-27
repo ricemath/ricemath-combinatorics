@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -9,8 +9,8 @@ import { fileURLToPath } from 'node:url';
 const excel = fileURLToPath(new URL('..', import.meta.url));
 const tool = join(excel, 'tools', 'addin.mjs');
 
-function run(args: string[]): { status: number | null; stderr: string } {
-  const result = spawnSync(process.execPath, [tool, ...args], { encoding: 'utf8' });
+function run(args: string[], script = tool): { status: number | null; stderr: string } {
+  const result = spawnSync(process.execPath, [script, ...args], { encoding: 'utf8' });
   return { status: result.status, stderr: result.stderr };
 }
 
@@ -30,17 +30,19 @@ await test('--check fails and names the function when a @param changes', (): voi
   const generated = join(excel, 'generated', 'functions.json');
   const original = readFileSync(generated, 'utf8');
   const dir = mkdtempSync(join(tmpdir(), 'addin-'));
-  const copy = join(dir, 'functions.json');
-  writeFileSync(copy, original.replace('The permutation:', 'A changed text:'));
-  // The tool reads the fixed path, so the changed file replaces it for one run only.
-  writeFileSync(generated, readFileSync(copy, 'utf8'));
-  try {
-    const result = run(['functions-json', '--check']);
-    assert.notEqual(result.status, 0);
-    assert.match(result.stderr, /function "id": "INVERSE"/);
-  } finally {
-    writeFileSync(generated, original);
+  // Given an isolated add-in tree, a changed parameter must name its function on failure.
+  for (const folder of ['tools', 'src', 'generated']) {
+    mkdirSync(join(dir, folder));
   }
+  const script = join(dir, 'tools', 'addin.mjs');
+  copyFileSync(tool, script);
+  copyFileSync(join(excel, 'src', 'functions.ts'), join(dir, 'src', 'functions.ts'));
+  const copy = join(dir, 'generated', 'functions.json');
+  writeFileSync(copy, original.replace('The permutation:', 'A changed text:'));
+  const result = run(['functions-json', '--check'], script);
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /function "id": "INVERSE"/);
+  assert.equal(readFileSync(generated, 'utf8'), original);
   assert.equal(run(['functions-json', '--check']).status, 0);
 });
 
