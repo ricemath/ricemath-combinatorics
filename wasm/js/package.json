@@ -10,7 +10,7 @@
     ".": { "types": "./index.d.ts", "default": "./index.js" },
     "./combinatorics.wasm": "./combinatorics.wasm"
   },
-  "files": ["index.js", "index.d.ts", "combinatorics.wasm", "README.md", "LICENSE-MIT", "LICENSE-APACHE"],
+  "files": ["index.js", "index.d.ts", "combinatorics.wasm", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "NOTICE"],
   "license": "MIT OR Apache-2.0",
   "sideEffects": false,
   "repository": "https://github.com/ricemath/ricemath-combinatorics",

@@ -31,6 +31,9 @@ step "register of sources and methods (standard-library check and its tests)"
 python3 -I tools/bibliography.py --check
 python3 -I tests/bibliography/test_bibliography.py
 
+step "third-party notices: NOTICE holds the licence texts of the compiled crates (standard-library check)"
+python3 -I tools/third_party_notices.py --check
+
 step "cargo fmt --check"
 cargo fmt --all --check
 
@@ -128,6 +131,7 @@ step "WebAssembly package: build the module, check the types, replay the fixture
 if rustup target list --installed 2>/dev/null | grep -qx wasm32-unknown-unknown; then
   cargo build --offline --locked $J --release --target wasm32-unknown-unknown -p ricemath-combinatorics-wasm
   cp target/wasm32-unknown-unknown/release/ricemath_combinatorics_wasm.wasm wasm/js/combinatorics.wasm
+  cp NOTICE wasm/js/NOTICE
   if have tsc; then tsc -p tools/lint/tsconfig.lint.json; fi
   if have node; then node wasm/tests/replay.mjs; fi
 else
@@ -136,6 +140,8 @@ fi
 step "Python lint v1"
 if have ruff; then ruff check --config tools/lint/ruff-baseline.toml $(find tools tests -name '*.py' | sort); fi
 step "Python package: bundle the C library and test the wheel offline"
+cp LICENSE-MIT LICENSE-APACHE NOTICE python/
+python3 -I tests/notice/check_notice_copies.py
 PYTHON_WHEEL=$(python3 -I python/build_backend.py target/python-dist)
 python3 -I python/tests/run.py "target/python-dist/$PYTHON_WHEEL"
 if have ruff; then ruff check --config tools/lint/ruff.toml python; fi
