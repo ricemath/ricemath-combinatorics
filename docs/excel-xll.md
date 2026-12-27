@@ -10,11 +10,11 @@ You can also use the Office.js add-in of [docs/excel.md](excel.md) where it exis
 
 ## Install
 
-These steps are for the owner of the computer. Do them yourself.
+Do these steps by hand on your computer.
 
 1. Build the XLL (see [Build](#build)). The output is `target/xll/ricemath_combinatorics.xll`.
 2. Copy the XLL to a trusted folder.
-3. The add-in is never signed (owner decision D55). Right-click the file, choose Properties, tick Unblock, then choose OK. Do this before you add the file.
+3. The add-in is never code-signed. Right-click the file, choose Properties, tick Unblock, then choose OK. Do this before you add the file.
 4. In Excel choose File > Options > Add-ins. At Manage choose Excel Add-ins, then Go, then Browse. Choose the XLL file.
 5. Windows SmartScreen or Excel can show a warning about an unsigned add-in. The warning is expected. Choose to run the file only when you built it yourself.
 
@@ -694,21 +694,9 @@ Excel cells hold 64-bit floating point numbers. An argument must be a whole numb
 
 Results are exact whole numbers. The harness compares each result bit for bit with the C library and replays every fixture row under wine.
 
-## Build
-
-Run `tools/gate.sh`. It builds the static library of `capi/` for the Rust target `x86_64-pc-windows-gnu`, then builds the XLL with `x86_64-w64-mingw32-gcc`. The output is `target/xll/ricemath_combinatorics.xll`. You need mingw-w64, the Rust windows-gnu target, clang-tidy, cppcheck and wine.
-
 ## The declarations
 
 The file `excel-xll/src/xll_abi.h` holds our own text of the Excel C API declarations. We wrote it from the public reference. No Microsoft SDK file is in the tree, and none is fetched. We chose this so that the licence of the SDK does not apply to this project. Size checks in the build pin the layout of each structure.
-
-## Lint and tests
-
-- The gcc flags are `-std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion` and more (see `tools/gate.sh`).
-- clang-tidy and cppcheck check `excel-xll/src/xll.c` and `excel-xll/tests/harness.c`.
-- The harness `harness.exe` plays the Excel host under wine. It loads the XLL, checks each registration, calls each function and replays the fixtures. It also checks this document: the example block above and the Excel names.
-- The wine prefix is `target/xll/wine`. The gate sets `WINEDLLOVERRIDES="mscoree,mshtml="`.
-- A lint exception is written as `// NOLINT(<check>): <reason>` or `// cppcheck-suppress <id> ; <reason>`.
 
 ## Release notes
 
@@ -721,6 +709,18 @@ Read [the function guide](pages/functions.md) and [the C API guide](c-api.md).
 ## Technical notes
 
 The XLL exports `xlAutoOpen`, which registers each function with `xlfRegister`. Each result is an `XLOPER12`.
+
+### Build
+
+Run `tools/gate.sh`. It builds the static library of `capi/` for the Rust target `x86_64-pc-windows-gnu`, then builds the XLL with `x86_64-w64-mingw32-gcc`. The output is `target/xll/ricemath_combinatorics.xll`. You need mingw-w64, the Rust windows-gnu target, clang-tidy, cppcheck and wine.
+
+### Lint and tests
+
+- The gcc flags are `-std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion` and more (see `tools/gate.sh`).
+- clang-tidy and cppcheck check `excel-xll/src/xll.c` and `excel-xll/tests/harness.c`.
+- The harness `harness.exe` plays the Excel host under wine. It loads the XLL, checks each registration, calls each function and replays the fixtures. It also checks this document: the example block above and the Excel names.
+- The wine prefix is `target/xll/wine`. The gate sets `WINEDLLOVERRIDES="mscoree,mshtml="`.
+- A lint exception is written as `// NOLINT(<check>): <reason>` or `// cppcheck-suppress <id> ; <reason>`.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

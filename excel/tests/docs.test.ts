@@ -57,17 +57,17 @@ await test('the document names every id of functions.json', async (): Promise<vo
 
 await test('the document has the sections and no open work mark', async (): Promise<void> => {
   for (const title of [
-    'Status',
+    'Install',
     'Functions',
     'Errors',
     'How it works',
-    'Build and sideload',
-    'Lint and tests',
     'Example',
+    'Technical notes',
   ]) {
     assert.ok(doc.includes(`\n## ${title}\n`), `section ${title} is missing`);
   }
-  assert.ok(doc.includes('These are owner steps'), 'sideload steps are not marked as owner steps');
+  assert.ok(doc.includes('\n### Lint and tests\n'), 'section Lint and tests is missing');
+  assert.ok(doc.includes('Do these steps by hand'), 'sideload steps are not marked as manual steps');
   assert.ok(!/todo/i.test(doc), 'the document has a to-do mark');
   await Promise.resolve();
 });

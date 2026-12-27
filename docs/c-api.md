@@ -13,7 +13,7 @@ target/release/c-example
 
 The crate also builds a shared library and an rlib.
 Include `ricemath_combinatorics.h`. Generate the header with
-`python3 -I tools/gen_capi.py`. The gate checks that it matches the exports.
+`python3 -I tools/gen_capi.py`.
 
 ## Download a prebuilt archive
 
@@ -133,8 +133,6 @@ contract; a status cannot report them.
 
 ## Complete example
 
-The gate builds this example, runs it, and compares its output with this page.
-
 ```c
 /* The complete example of docs/c-api.md. */
 #include <stdio.h>
@@ -203,6 +201,10 @@ The last line is `END` and the number of `R` lines. A fixture row that no public
 ## Release notes
 
 This version has all 24 functions of the library. See the [change log](https://github.com/ricemath/ricemath-combinatorics/blob/main/CHANGELOG.md) for each change.
+
+## Technical notes
+
+The gate checks that the header matches the exports. The gate builds the complete example, runs it, and compares its output with this page.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
