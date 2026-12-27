@@ -33,7 +33,6 @@ python3 -I tests/bibliography/test_bibliography.py
 
 step "third-party notices: NOTICE holds the licence texts of the compiled crates (standard-library check)"
 python3 -I tools/third_party_notices.py --check
-python3 -I tests/notice/check_notice_copies.py
 
 step "cargo fmt --check"
 cargo fmt --all --check
@@ -142,6 +141,7 @@ step "Python lint v1"
 if have ruff; then ruff check --config tools/lint/ruff-baseline.toml $(find tools tests -name '*.py' | sort); fi
 step "Python package: bundle the C library and test the wheel offline"
 cp LICENSE-MIT LICENSE-APACHE NOTICE python/
+python3 -I tests/notice/check_notice_copies.py
 PYTHON_WHEEL=$(python3 -I python/build_backend.py target/python-dist)
 python3 -I python/tests/run.py "target/python-dist/$PYTHON_WHEEL"
 if have ruff; then ruff check --config tools/lint/ruff.toml python; fi
