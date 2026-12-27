@@ -8,17 +8,28 @@ runtime or build dependencies.
 
 ## Install
 
-Build from the full repository checkout. Rust and Cargo must be installed.
-The build uses the local workspace and needs no network.
+```sh
+pip install pyrmathcombinatorics
+```
+
+The release on PyPI can have fewer functions than this page.
+
+### Build from the source
+
+Build from a full repository checkout. Rust and Cargo must be installed.
+The build uses the local workspace and needs no network. Run each command
+from the repository root, in this order.
 
 ```sh
 cargo build --offline --locked --release -p ricemath-combinatorics-capi
+cp LICENSE-MIT LICENSE-APACHE NOTICE python/
 python3 python/build_backend.py target/python-dist
 python3 -m pip install --no-index target/python-dist/*.whl
 ```
 
+The `cp` command copies the licence files into `python/`. The build needs them there.
 A PEP 517 frontend can also build `python/` with build isolation disabled.
-Build a wheel on each target platform. These wheels use the platform tag of
+Run the `cp` command first. Build a wheel on each target platform. These wheels use the platform tag of
 the build interpreter. They make no manylinux compatibility claim.
 
 ## Example
