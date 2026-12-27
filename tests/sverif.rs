@@ -55,6 +55,10 @@ fn header_names_the_generator_and_no_point_is_a_fixture() {
     for line in text.lines().skip(2) {
         let c: Vec<&str> = line.split('\t').collect();
         let fixture_name = c[0];
+        // These two functions have `fixture: none`, so no fixture row can repeat.
+        if matches!(fixture_name, "next_combination" | "next_set_partition") {
+            continue;
+        }
         let args: Vec<&str> = c[1].split(';').collect();
         assert!(
             !common::rows(fixture_name).iter().any(|r| r.args == args),
@@ -665,4 +669,28 @@ fn d3_27_edge_calls_do_not_panic() {
     let _ = next_permutation(&mut [0_usize; 0]);
     let _ = prufer_encode(big, &[0, 1], &mut b, &mut [0_usize; 2]);
     let _ = prufer_decode(&[big], &mut b, &mut [0_usize; 3]);
+}
+
+/// D7.7: the order of `next_combination` and `next_set_partition` equals the oracle order.
+#[test]
+fn d7_7_next_orders_equal_oracle_orders() {
+    for pt in points("next_combination") {
+        let n: usize = pt.args[0].parse().unwrap();
+        let mut items = nums(pt.args[1]);
+        let mut seen = vec![items.clone()];
+        while next_combination(n, &mut items) {
+            seen.push(items.clone());
+        }
+        let want: Vec<Vec<usize>> = pt.value.split('|').map(nums).collect();
+        assert_eq!(seen, want);
+    }
+    for pt in points("next_set_partition") {
+        let mut g = nums(pt.args[0]);
+        let mut seen = vec![g.clone()];
+        while next_set_partition(&mut g) {
+            seen.push(g.clone());
+        }
+        let want: Vec<Vec<usize>> = pt.value.split('|').map(nums).collect();
+        assert_eq!(seen, want);
+    }
 }
