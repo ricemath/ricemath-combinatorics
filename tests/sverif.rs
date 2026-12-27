@@ -569,8 +569,8 @@ fn d4_14_to_d4_18_necklace_and_prufer_properties() {
         }
     }
     for n in 1..=6_usize {
-        for code in 0..3_usize.pow(n as u32) {
-            let w: Vec<usize> = (0..n).map(|i| code / 3_usize.pow(i as u32) % 3).collect();
+        for code in 0..pw(3, n) {
+            let w: Vec<usize> = (0..n).map(|i| code / pw(3, i) % 3).collect();
             let s = least_rotation(&w);
             let least: Vec<usize> = (0..n).map(|i| w[(s + i) % n]).collect();
             for r in 0..n {
@@ -584,8 +584,8 @@ fn d4_14_to_d4_18_necklace_and_prufer_properties() {
     for n in 3..=7_usize {
         let len = n - 2;
         let mut accepted = 0_usize;
-        for c in 0..n.pow(len as u32) {
-            let code: Vec<usize> = (0..len).map(|i| c / n.pow(i as u32) % n).collect();
+        for c in 0..pw(n, len) {
+            let code: Vec<usize> = (0..len).map(|i| c / pw(n, i) % n).collect();
             let mut work = vec![0; n + 2];
             let mut edges = vec![0; 2 * (n - 1)];
             prufer_decode(&code, &mut work, &mut edges).unwrap();
@@ -597,8 +597,8 @@ fn d4_14_to_d4_18_necklace_and_prufer_properties() {
             for &v in &edges {
                 deg[v] += 1;
             }
-            for v in 0..n {
-                assert_eq!(code.iter().filter(|&&x| x == v).count(), deg[v] - 1);
+            for (v, d) in deg.iter().enumerate() {
+                assert_eq!(code.iter().filter(|&&x| x == v).count(), d - 1);
             }
         }
         assert_eq!(accepted, n.pow(len as u32));
