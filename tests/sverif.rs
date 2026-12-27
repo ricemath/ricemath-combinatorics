@@ -508,6 +508,11 @@ fn all_perms(n: usize) -> Vec<Vec<usize>> {
         .collect()
 }
 
+/// `base` to the power `exp`, without a cast.
+fn pw(base: usize, exp: usize) -> usize {
+    (0..exp).fold(1, |a, _| a * base)
+}
+
 /// D4.4 to D4.7: parity of compose, cycle type, order, combination rank closure.
 #[test]
 fn d4_4_to_d4_7_permutation_and_combination_properties() {
@@ -601,7 +606,7 @@ fn d4_14_to_d4_18_necklace_and_prufer_properties() {
                 assert_eq!(code.iter().filter(|&&x| x == v).count(), d - 1);
             }
         }
-        assert_eq!(accepted, n.pow(len as u32));
+        assert_eq!(accepted, pw(n, len));
     }
 }
 
