@@ -6,11 +6,17 @@ The Excel add-in gives the functions of this library as Excel custom functions. 
 namespace `COMBINATORICS`. You type a formula in a cell, for example
 `=COMBINATORICS.RANK({2;0;1})`, and Excel shows the result.
 
-## Status
+## Install
 
-Nothing is published. The add-in is not in AppSource and no npm package exists. A native XLL add-in
-follows in a later step. Today you build the add-in yourself and load it with the steps in
-[Build and sideload](#build-and-sideload).
+Nothing is published. The add-in is not in AppSource and no npm package exists. A native XLL add-in is not available yet. Today you build the add-in yourself and load it with the steps below.
+
+Do these steps by hand on your computer.
+
+1. Build the add-in: `node excel/tools/addin.mjs build target/excel/dist`.
+2. Serve the folder `target/excel/dist` over HTTPS on `localhost:3000`.
+3. In Excel choose Insert > Add-ins > Upload My Add-in, and select `excel/manifest.xml`.
+
+The URLs in the manifest are placeholders. The online `office-addin-manifest validate` check is a check that you can run.
 
 ## Functions
 
@@ -65,32 +71,6 @@ module of the library and sets the engine. The file `excel/generated/functions.j
 JSDoc of `excel/src/functions.ts`, and the manifest points to it. Each custom function reads its
 ranges, calls the matching function of the module, and maps an error. The mathematics is the Rust
 code. The add-in has no mathematics of its own.
-
-## Build and sideload
-
-These are owner steps. The gate does not run them.
-
-1. Build the add-in: `node excel/tools/addin.mjs build target/excel/dist`.
-2. Serve the folder `target/excel/dist` over HTTPS on `localhost:3000`.
-3. In Excel choose Insert > Add-ins > Upload My Add-in, and select `excel/manifest.xml`.
-
-The URLs in the manifest are placeholders. The online `office-addin-manifest validate` check is an
-owner check.
-
-## Lint and tests
-
-The gate runs these steps for the add-in: the check of `functions.json`, `tsc --strict --noEmit`,
-eslint (typescript-eslint strict) with `--max-warnings 0`, `prettier --check`, the manifest check,
-the Node tests in `excel/tests/` over the wasm module, and the add-in build.
-
-The host tools are in one prefix. Install them with:
-
-```text
-npm install --prefix ~/.local/share/ricemath-js-tools typescript eslint typescript-eslint prettier @types/node
-```
-
-A lint exception needs a reason on the same line:
-`// eslint-disable-next-line <rule> -- <reason>`. A line without a reason fails the gate.
 
 ## Example
 
@@ -170,6 +150,23 @@ main(process.argv[2]);
 ## Release notes
 
 This version has all 24 functions of the library. See the [change log](https://github.com/ricemath/ricemath-combinatorics/blob/main/CHANGELOG.md) for each change.
+
+## Technical notes
+
+### Lint and tests
+
+The gate runs these steps for the add-in: the check of `functions.json`, `tsc --strict --noEmit`,
+eslint (typescript-eslint strict) with `--max-warnings 0`, `prettier --check`, the manifest check,
+the Node tests in `excel/tests/` over the wasm module, and the add-in build.
+
+The host tools are in one prefix. Install them with:
+
+```text
+npm install --prefix ~/.local/share/ricemath-js-tools typescript eslint typescript-eslint prettier @types/node
+```
+
+A lint exception needs a reason on the same line:
+`// eslint-disable-next-line <rule> -- <reason>`. A line without a reason fails the gate.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

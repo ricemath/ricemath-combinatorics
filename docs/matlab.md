@@ -37,8 +37,6 @@ pkg load ricemath-combinatorics
 mex -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c target/release/libricemath_combinatorics_capi.a -output ricemath_combinatorics_mex
 ```
 
-The gate does not run this step, because it needs a MATLAB licence. The `checkcode` check is a step for the owner.
-
 ## Quick start
 
 ```matlab
@@ -1018,12 +1016,6 @@ Version 0.1.0: first build of the MATLAB and Octave functions.
 
 Type `help ricemath.combinatorics.<name>` for a short help text.
 
-## Technical notes
-
-**Lint and tests.** The gate runs `miss_hit` (`mh_style`, `mh_lint`, `mh_metric --ci`) on `matlab/`, a strict C lint of `matlab/src/mex_core.c`, `tools/matlab/gen_mex.py --check` (the generated files match the C header), and `matlab/tests/run_tests.m`. That script runs every `matlab/tests/test_*.m` with Octave `%!test` blocks. The replay test compares every fixture row with the Rust core. The test `matlab/tests/test_docs.m` runs the example and compares its output with the text block below. The test `matlab/tests/test_pkg.m` builds the package and installs it in a temporary folder.
-
-A lint exception has a reason: `%| pragma Justify(mh_metric, "<metric>", "<reason>");` or `% mh:ignore_style -- <reason>`.
-
 ## Example
 
 ```matlab
@@ -1056,6 +1048,12 @@ next_permutation([1 1 2]) = [1 2 1], has_next = 1
 cycle_type([1 0 2]) = [2 1]
 error: status = 1, kind = invalid_input, result empty = 1
 ```
+
+## Technical notes
+
+**Lint and tests.** The gate runs `miss_hit` (`mh_style`, `mh_lint`, `mh_metric --ci`) on `matlab/`, a strict C lint of `matlab/src/mex_core.c`, `tools/matlab/gen_mex.py --check` (the generated files match the C header), and `matlab/tests/run_tests.m`. That script runs every `matlab/tests/test_*.m` with Octave `%!test` blocks. The replay test compares every fixture row with the Rust core. The test `matlab/tests/test_docs.m` runs the example and compares its output with the text block below. The test `matlab/tests/test_pkg.m` builds the package and installs it in a temporary folder.
+
+A lint exception has a reason: `%| pragma Justify(mh_metric, "<metric>", "<reason>");` or `% mh:ignore_style -- <reason>`.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
