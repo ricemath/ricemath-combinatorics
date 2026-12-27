@@ -2,7 +2,10 @@
 
 A subset of `0..n` with `k` items is a slice `items` that rises strictly with each item below `n`. The order is lexicographic.
 The number `C(n, k)` is found by the product `C = ((n-k+1)/1) * ((n-k+2)/2) * ... * ((n)/k)` with `k` replaced by `min(k, n-k)`;
-each step multiplies, then divides exactly, in `u128` with a checked multiply. A step that does not fit gives `Overflow`.
+each step cancels the greatest common divisor of the numerator and divisor first.
+The remaining divisor is coprime to the numerator. Since the step is an integer, this divisor divides the previous result exactly.
+Divide the previous result, then use a checked multiply by the reduced numerator.
+The partial binomial numbers do not decrease, so `Overflow` means the final number does not fit in `u128`.
 
 ## combination_rank
 

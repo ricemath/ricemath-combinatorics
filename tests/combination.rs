@@ -79,6 +79,60 @@ fn large_sizes() {
 }
 
 #[test]
+fn ranks_and_round_trips_near_the_u128_limit() {
+    for n in [130_usize, 131] {
+        // Pascal addition gives an independent count without a product.
+        let mut counts = vec![1_u128];
+        for _ in 0..n {
+            counts = core::iter::once(1)
+                .chain(counts.windows(2).map(|pair| pair.iter().sum()))
+                .chain(core::iter::once(1))
+                .collect();
+        }
+        for k in [n / 2, n - n / 2] {
+            let total = counts.get(k).copied().unwrap();
+            let first: Vec<usize> = (0..k).collect();
+            let last: Vec<usize> = (n - k..n).collect();
+            assert_eq!(combination_rank(n, &first), Ok(0));
+            assert_eq!(combination_rank(n, &last), Ok(total - 1));
+            for items in [first, last, (0..k).map(|i| i * 2).collect()] {
+                let place = combination_rank(n, &items).unwrap();
+                let mut out = vec![0; k];
+                assert_eq!(combination_unrank(n, place, &mut out), Ok(()));
+                assert_eq!(out, items);
+            }
+            let mut out = vec![n; k];
+            assert!(matches!(
+                combination_unrank(n, total, &mut out),
+                Err(Error::InvalidInput { name: "rank", .. })
+            ));
+            assert_eq!(out, vec![n; k]);
+        }
+    }
+}
+
+#[test]
+fn binomial_above_the_u128_limit_overflows() {
+    for (n, k) in [(132, 66), (135, 67)] {
+        let items: Vec<usize> = (0..k).collect();
+        assert_eq!(
+            combination_rank(n, &items),
+            Err(Error::Overflow {
+                function: "combination"
+            })
+        );
+        let mut out = vec![n; k];
+        assert_eq!(
+            combination_unrank(n, 0, &mut out),
+            Err(Error::Overflow {
+                function: "combination"
+            })
+        );
+        assert_eq!(out, vec![n; k]);
+    }
+}
+
+#[test]
 fn input_rules() {
     for (n, items) in [(3, vec![1, 1]), (3, vec![2, 1]), (3, vec![3]), (0, vec![0])] {
         assert!(matches!(
