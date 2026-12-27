@@ -60,7 +60,7 @@ Grade C. The gate ends with GATE GREEN (run with the default temporary folder: a
 | D3.7 | yes | error_variants: duplicates, value >= n, Length with expected 2 found 1, tail of a longer out kept, compose length mismatch |
 | D3.8 | yes | n(n-1)/2 > 2^64 needs n > 6.07e9; a test with such a length needs 48 GB of input: not possible |
 | D3.9 | yes | order_overflow_and_binomial_limits: primes up to 103 give Overflow |
-| D3.10 | no | F1: combination_rank(130, 0..65) gives Overflow, C(130,65) < 2^128; ignored test combination_rank_near_the_u128_limit; Overflow for C(200,100) holds |
+| D3.10 | yes | F1 closed: `cargo test --offline --test sverif` -> combination_rank_near_the_u128_limit ok, 0 ignored |
 | D3.11 | yes | combination_rules |
 | D3.12 | yes | combination_rules |
 | D3.13 | yes | combination_and_gray_points (44 points) and empty_and_edge_inputs; properties: round trip for 0..2^16 |
@@ -68,7 +68,7 @@ Grade C. The gate ends with GATE GREEN (run with the default temporary folder: a
 | D3.15 | yes | partition_rules; length_limits (next_set_partition false on length 26) |
 | D3.16 | yes | partition_rules; length_limits (next_set_partition false on length 26) |
 | D3.17 | yes | partition_rules: Ok(None), Length, InvalidInput; buffers unchanged |
-| D3.18 | no | F2: next_integer_partition(parts, 0) returns Ok(None), not an error; len > parts.len() gives Length. The spec does not say; B grade |
+| D3.18 | yes | F2 closed: rule (len 0 gives Ok(None)) is in spec range_note and doc; partition_rules passes |
 | D3.19 | yes | partition_and_necklace_points: Burnside and brute-force points, and the u128 boundary (n and n+1) for k = 2, 3, 10, 1000; necklace_rules: n = 1..10, k = 2 list; error_variants: n = 0, k = 0, k = 1 |
 | D3.20 | yes | error_variants: usize::MAX for n and k gives an error at once |
 | D3.21 | yes | necklace_rules |
@@ -135,10 +135,10 @@ Grade C. The gate ends with GATE GREEN (run with the default temporary folder: a
 
 ## Findings
 
-- F1, grade C, D3.10. Input: `combination_rank(130, &[0, 1, ..., 64])`. Expected: `Ok(rank)`, because C(130, 65) = 9.5e37 is below 2^128 = 3.4e38 (Python `math.comb`). Actual: `Err(Overflow)`. Cause: in `binomial` (src/combination.rs:15-16) the product `result * (base + i)` is formed before the division, and it overflows for n from 126 to 131 with k = n/2 (Python model of the loop: largest n without overflow is 125). The unrank function uses the same helper. Ignored test: `combination_rank_near_the_u128_limit`.
-- F2, grade B, D3.18. `next_integer_partition(&mut parts, 0)` returns `Ok(None)` (the empty partition has no successor). The dod statement expected a typed error. The spec range_note does not say. Fix: state the rule in the spec and the doc, or return `InvalidInput`. A test pins the present value (`partition_rules`).
-- F3, grade B, docs. (a) All 18 spec files have citation locator "missing" (D6.4). (b) PLAN.md has no list of upstream functions that are not in release 0.1 (D1.13). (c) `Error::Write` cannot be reached by a public function (D3.26). (d) PLAN.md "Rows" 5 names only C, wasm and Python (D5.19); pyo3 is absent on the base and is not a finding.
-- F4, grade B, SKIPPED. These statements were not checked in this run: D1.5, D3.27, D4.4, D4.5, D4.6, D4.7, D4.14, D4.15, D4.16, D4.17, D4.18, D4.19, D5.2, D5.3, D5.4, D5.6, D5.8, D5.9, D5.11, D5.12, D5.15, D5.16, D5.17, D5.19, D5.20, D6.2, D7.5, D7.6, D7.7, D7.8. Reason: not run in this session (40 minute limit); no result is claimed. They are not counted as yes. Upstream sympy code was not available: no `--upstream-src` was given, so the upstream column of tests/sverif/generated/fresh_points.tsv holds `-`.
+- F1, CLOSED (recheck 1; combination_rank_near_the_u128_limit passes, no ignore). Was grade C, D3.10. Input: `combination_rank(130, &[0, 1, ..., 64])`. Expected: `Ok(rank)`, because C(130, 65) = 9.5e37 is below 2^128 = 3.4e38 (Python `math.comb`). Actual: `Err(Overflow)`. Cause: in `binomial` (src/combination.rs:15-16) the product `result * (base + i)` is formed before the division, and it overflows for n from 126 to 131 with k = n/2 (Python model of the loop: largest n without overflow is 125). The unrank function uses the same helper. Ignored test: `combination_rank_near_the_u128_limit`.
+- F2, CLOSED (recheck 1; rule stated in spec and doc, partition_rules passes). Was grade B, D3.18. `next_integer_partition(&mut parts, 0)` returns `Ok(None)` (the empty partition has no successor). The dod statement expected a typed error. The spec range_note does not say. Fix: state the rule in the spec and the doc, or return `InvalidInput`. A test pins the present value (`partition_rules`).
+- F3, grade B, docs. Recheck 1: (a) and (c) still open; (b) closed by docs/release-scope.md; (d) not a finding. (a) All 18 spec files have citation locator "missing" (D6.4). (b) PLAN.md has no list of upstream functions that are not in release 0.1 (D1.13). (c) `Error::Write` cannot be reached by a public function (D3.26). (d) PLAN.md "Rows" 5 names only C, wasm and Python (D5.19); pyo3 is absent on the base and is not a finding.
+- F4, grade B, SKIPPED. Recheck 1: not re-run in this session; the statements stay SKIPPED. These statements were not checked in this run: D1.5, D3.27, D4.4, D4.5, D4.6, D4.7, D4.14, D4.15, D4.16, D4.17, D4.18, D4.19, D5.2, D5.3, D5.4, D5.6, D5.8, D5.9, D5.11, D5.12, D5.15, D5.16, D5.17, D5.19, D5.20, D6.2, D7.5, D7.6, D7.7, D7.8. Reason: not run in this session (40 minute limit); no result is claimed. They are not counted as yes. Upstream sympy code was not available: no `--upstream-src` was given, so the upstream column of tests/sverif/generated/fresh_points.tsv holds `-`.
 
 ## Documentation follow-up for F2 and F3(b)
 
@@ -173,4 +173,8 @@ test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 16 filtered out
 
 Every binding present on the base (capi, wasm, go, go/cgo, python) has all 24 functions. Replay tests are driven by the fixture function names: functions with no fixture rows (is_even, next_combination, next_set_partition, unrank) rely on other tests by name. No binding lacks a function, so no grade C comes from D5.
 
-SVERIF: C 2026-12-26 b2da14d98bfbfc9487a8d4383756b0b3517f6969
+## Recheck 1
+
+Command: `cargo test --offline --test sverif` -> 17 passed, 0 failed, 0 ignored. No test is ignored, so no ignored test names an open finding. Open: F3 (a), (c) and F4. Grade is the lowest open grade: B. No line of src/ is changed.
+
+SVERIF: B 2026-12-26 43b3d69e5a59b1258913602c34f4286b93dc2bec
