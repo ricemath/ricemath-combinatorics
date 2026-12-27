@@ -8,7 +8,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 2.737367978,
+          "duration": 5.910239951,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -20,7 +20,7 @@
         },
         {
           "phase": "Test",
-          "duration": 2.159030614,
+          "duration": 2.74439646,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -71,7 +71,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 1.123751553,
+          "duration": 3.619496792,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -83,72 +83,7 @@
         },
         {
           "phase": "Test",
-          "duration": 0.210825155,
-          "process_status": {
-            "Failure": 101
-          },
-          "argv": [
-            "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
-            "test",
-            "--verbose",
-            "--package=ricemath-combinatorics@0.1.0"
-          ]
-        }
-      ]
-    },
-    {
-      "scenario": {
-        "Mutant": {
-          "name": "src/arithmetic.rs:7:18: replace >= with < in validate",
-          "package": "ricemath-combinatorics",
-          "file": "src/arithmetic.rs",
-          "function": {
-            "function_name": "validate",
-            "return_type": "-> Result<(), Error>",
-            "span": {
-              "start": {
-                "line": 5,
-                "column": 1
-              },
-              "end": {
-                "line": 15,
-                "column": 2
-              }
-            }
-          },
-          "span": {
-            "start": {
-              "line": 7,
-              "column": 18
-            },
-            "end": {
-              "line": 7,
-              "column": 20
-            }
-          },
-          "replacement": "<",
-          "genre": "BinaryOperator"
-        }
-      },
-      "summary": "CaughtMutant",
-      "log_path": "log/src__arithmetic.rs_line_7_col_18.log",
-      "diff_path": "diff/src__arithmetic.rs_line_7_col_18.diff",
-      "phase_results": [
-        {
-          "phase": "Build",
-          "duration": 2.581323797,
-          "process_status": "Success",
-          "argv": [
-            "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
-            "test",
-            "--no-run",
-            "--verbose",
-            "--package=ricemath-combinatorics@0.1.0"
-          ]
-        },
-        {
-          "phase": "Test",
-          "duration": 0.10260199,
+          "duration": 0.364986154,
           "process_status": {
             "Failure": 101
           },
@@ -201,7 +136,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 4.046498978,
+          "duration": 8.288335705,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -213,7 +148,72 @@
         },
         {
           "phase": "Test",
-          "duration": 0.156613052,
+          "duration": 0.155145782,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=ricemath-combinatorics@0.1.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "src/arithmetic.rs:7:18: replace >= with < in validate",
+          "package": "ricemath-combinatorics",
+          "file": "src/arithmetic.rs",
+          "function": {
+            "function_name": "validate",
+            "return_type": "-> Result<(), Error>",
+            "span": {
+              "start": {
+                "line": 5,
+                "column": 1
+              },
+              "end": {
+                "line": 15,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 7,
+              "column": 18
+            },
+            "end": {
+              "line": 7,
+              "column": 20
+            }
+          },
+          "replacement": "<",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/src__arithmetic.rs_line_7_col_18.log",
+      "diff_path": "diff/src__arithmetic.rs_line_7_col_18.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 4.420455086,
+          "process_status": "Success",
+          "argv": [
+            "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=ricemath-combinatorics@0.1.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.052974475,
           "process_status": {
             "Failure": 101
           },
@@ -266,7 +266,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 1.112824871,
+          "duration": 1.720924167,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -278,7 +278,7 @@
         },
         {
           "phase": "Test",
-          "duration": 0.135073582,
+          "duration": 0.312949235,
           "process_status": {
             "Failure": 101
           },
@@ -331,7 +331,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 1.4119950700000001,
+          "duration": 3.292107256,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -343,7 +343,7 @@
         },
         {
           "phase": "Test",
-          "duration": 0.675978617,
+          "duration": 0.663345794,
           "process_status": {
             "Failure": 101
           },
@@ -396,7 +396,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 1.213132848,
+          "duration": 2.250075836,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -408,7 +408,7 @@
         },
         {
           "phase": "Test",
-          "duration": 0.304702156,
+          "duration": 0.303263136,
           "process_status": {
             "Failure": 101
           },
@@ -461,7 +461,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 1.8533301020000001,
+          "duration": 1.588943763,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -473,7 +473,7 @@
         },
         {
           "phase": "Test",
-          "duration": 0.571371645,
+          "duration": 0.305317804,
           "process_status": {
             "Failure": 101
           },
@@ -526,7 +526,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 2.425245696,
+          "duration": 2.285313524,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -538,7 +538,7 @@
         },
         {
           "phase": "Test",
-          "duration": 0.254009847,
+          "duration": 0.423929216,
           "process_status": {
             "Failure": 101
           },
@@ -591,7 +591,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 1.27770601,
+          "duration": 2.441192227,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -603,7 +603,7 @@
         },
         {
           "phase": "Test",
-          "duration": 0.159134644,
+          "duration": 0.16673648,
           "process_status": {
             "Failure": 101
           },
@@ -656,7 +656,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 1.7438726610000002,
+          "duration": 2.435674234,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -668,7 +668,7 @@
         },
         {
           "phase": "Test",
-          "duration": 0.056928564,
+          "duration": 0.059919158,
           "process_status": {
             "Failure": 101
           },
@@ -721,7 +721,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 1.502970308,
+          "duration": 2.785552623,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -733,7 +733,7 @@
         },
         {
           "phase": "Test",
-          "duration": 0.625901189,
+          "duration": 1.178889628,
           "process_status": {
             "Failure": 101
           },
@@ -786,7 +786,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 1.334470167,
+          "duration": 3.226750709,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -798,7 +798,7 @@
         },
         {
           "phase": "Test",
-          "duration": 0.103943719,
+          "duration": 0.102884784,
           "process_status": {
             "Failure": 101
           },
@@ -851,7 +851,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 1.280093659,
+          "duration": 5.299031,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -863,7 +863,7 @@
         },
         {
           "phase": "Test",
-          "duration": 0.103675842,
+          "duration": 0.154572385,
           "process_status": {
             "Failure": 101
           },
@@ -916,7 +916,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 1.173832689,
+          "duration": 2.617809852,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -928,7 +928,7 @@
         },
         {
           "phase": "Test",
-          "duration": 0.051938968,
+          "duration": 0.277256042,
           "process_status": {
             "Failure": 101
           },
@@ -981,7 +981,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 0.203538324,
+          "duration": 0.456282091,
           "process_status": {
             "Failure": 101
           },
@@ -1035,7 +1035,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 0.153410334,
+          "duration": 0.558511735,
           "process_status": {
             "Failure": 101
           },
@@ -1089,7 +1089,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 0.151918694,
+          "duration": 0.315197137,
           "process_status": {
             "Failure": 101
           },
@@ -1143,7 +1143,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 1.196697154,
+          "duration": 3.741441114,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -1155,7 +1155,7 @@
         },
         {
           "phase": "Test",
-          "duration": 0.25367794,
+          "duration": 1.019004314,
           "process_status": {
             "Failure": 101
           },
@@ -1208,7 +1208,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 1.690331276,
+          "duration": 6.107578275,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -1220,7 +1220,7 @@
         },
         {
           "phase": "Test",
-          "duration": 0.253418608,
+          "duration": 0.59116965,
           "process_status": {
             "Failure": 101
           },
@@ -1273,7 +1273,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 1.589530125,
+          "duration": 6.700770858,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -1285,7 +1285,7 @@
         },
         {
           "phase": "Test",
-          "duration": 0.255708166,
+          "duration": 1.4906775859999999,
           "process_status": {
             "Failure": 101
           },
@@ -1338,7 +1338,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 1.713616913,
+          "duration": 4.548508583,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -1350,7 +1350,7 @@
         },
         {
           "phase": "Test",
-          "duration": 0.453715493,
+          "duration": 0.766108131,
           "process_status": {
             "Failure": 101
           },
@@ -1403,7 +1403,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 1.122196349,
+          "duration": 4.8840495,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -1415,7 +1415,7 @@
         },
         {
           "phase": "Test",
-          "duration": 0.353407167,
+          "duration": 1.0603086369999999,
           "process_status": {
             "Failure": 101
           },
@@ -1468,7 +1468,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 1.692162348,
+          "duration": 6.120783733,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -1480,7 +1480,7 @@
         },
         {
           "phase": "Test",
-          "duration": 0.302169659,
+          "duration": 1.078328307,
           "process_status": {
             "Failure": 101
           },
@@ -1533,7 +1533,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 1.269380497,
+          "duration": 4.500287584,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -1545,7 +1545,7 @@
         },
         {
           "phase": "Test",
-          "duration": 2.015330067,
+          "duration": 4.472510803,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -1596,7 +1596,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 1.154076449,
+          "duration": 4.627562526,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -1608,7 +1608,7 @@
         },
         {
           "phase": "Test",
-          "duration": 0.55724009,
+          "duration": 1.7094291369999999,
           "process_status": {
             "Failure": 101
           },
@@ -1661,7 +1661,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 1.140993263,
+          "duration": 4.324262116,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -1673,7 +1673,7 @@
         },
         {
           "phase": "Test",
-          "duration": 0.55882112,
+          "duration": 1.229227378,
           "process_status": {
             "Failure": 101
           },
@@ -1726,7 +1726,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 1.165562186,
+          "duration": 4.162930547,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -1738,7 +1738,7 @@
         },
         {
           "phase": "Test",
-          "duration": 1.966034667,
+          "duration": 5.41129214,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -1789,7 +1789,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 1.344022497,
+          "duration": 5.221525994,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -1801,7 +1801,7 @@
         },
         {
           "phase": "Test",
-          "duration": 0.253316855,
+          "duration": 0.365937758,
           "process_status": {
             "Failure": 101
           },
@@ -1854,7 +1854,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 1.165691348,
+          "duration": 4.612781288,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -1866,7 +1866,7 @@
         },
         {
           "phase": "Test",
-          "duration": 0.203302976,
+          "duration": 0.355247519,
           "process_status": {
             "Failure": 101
           },
@@ -1919,7 +1919,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 1.222837919,
+          "duration": 4.277653011,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -1931,7 +1931,7 @@
         },
         {
           "phase": "Test",
-          "duration": 0.252184786,
+          "duration": 0.959540444,
           "process_status": {
             "Failure": 101
           },
@@ -1984,7 +1984,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 1.191329625,
+          "duration": 4.156414101,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -1996,7 +1996,7 @@
         },
         {
           "phase": "Test",
-          "duration": 0.255394373,
+          "duration": 0.759670014,
           "process_status": {
             "Failure": 101
           },
@@ -2049,7 +2049,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 1.3235664759999999,
+          "duration": 3.718549417,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -2061,7 +2061,7 @@
         },
         {
           "phase": "Test",
-          "duration": 0.25485355,
+          "duration": 0.254644947,
           "process_status": {
             "Failure": 101
           },
@@ -2114,7 +2114,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 1.37649616,
+          "duration": 3.708488602,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -2126,7 +2126,7 @@
         },
         {
           "phase": "Test",
-          "duration": 2.175163824,
+          "duration": 4.815781258,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -2177,7 +2177,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 1.163885257,
+          "duration": 2.858707042,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -2189,7 +2189,7 @@
         },
         {
           "phase": "Test",
-          "duration": 0.252485917,
+          "duration": 0.302884162,
           "process_status": {
             "Failure": 101
           },
@@ -2242,7 +2242,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 1.882649708,
+          "duration": 4.195867771,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -2254,7 +2254,7 @@
         },
         {
           "phase": "Test",
-          "duration": 0.253550737,
+          "duration": 0.405099385,
           "process_status": {
             "Failure": 101
           },
@@ -2307,7 +2307,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 1.154495852,
+          "duration": 2.991843527,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -2319,202 +2319,7 @@
         },
         {
           "phase": "Test",
-          "duration": 0.203836589,
-          "process_status": {
-            "Failure": 101
-          },
-          "argv": [
-            "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
-            "test",
-            "--verbose",
-            "--package=ricemath-combinatorics@0.1.0"
-          ]
-        }
-      ]
-    },
-    {
-      "scenario": {
-        "Mutant": {
-          "name": "src/arithmetic.rs:279:5: replace order -> Result<u128, Error> with Ok(0)",
-          "package": "ricemath-combinatorics",
-          "file": "src/arithmetic.rs",
-          "function": {
-            "function_name": "order",
-            "return_type": "-> Result<u128, Error>",
-            "span": {
-              "start": {
-                "line": 250,
-                "column": 1
-              },
-              "end": {
-                "line": 292,
-                "column": 2
-              }
-            }
-          },
-          "span": {
-            "start": {
-              "line": 279,
-              "column": 5
-            },
-            "end": {
-              "line": 291,
-              "column": 15
-            }
-          },
-          "replacement": "Ok(0)",
-          "genre": "FnValue"
-        }
-      },
-      "summary": "CaughtMutant",
-      "log_path": "log/src__arithmetic.rs_line_279_col_5.log",
-      "diff_path": "diff/src__arithmetic.rs_line_279_col_5.diff",
-      "phase_results": [
-        {
-          "phase": "Build",
-          "duration": 1.815071045,
-          "process_status": "Success",
-          "argv": [
-            "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
-            "test",
-            "--no-run",
-            "--verbose",
-            "--package=ricemath-combinatorics@0.1.0"
-          ]
-        },
-        {
-          "phase": "Test",
-          "duration": 0.104522779,
-          "process_status": {
-            "Failure": 101
-          },
-          "argv": [
-            "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
-            "test",
-            "--verbose",
-            "--package=ricemath-combinatorics@0.1.0"
-          ]
-        }
-      ]
-    },
-    {
-      "scenario": {
-        "Mutant": {
-          "name": "src/arithmetic.rs:279:5: replace order -> Result<u128, Error> with Ok(1)",
-          "package": "ricemath-combinatorics",
-          "file": "src/arithmetic.rs",
-          "function": {
-            "function_name": "order",
-            "return_type": "-> Result<u128, Error>",
-            "span": {
-              "start": {
-                "line": 250,
-                "column": 1
-              },
-              "end": {
-                "line": 292,
-                "column": 2
-              }
-            }
-          },
-          "span": {
-            "start": {
-              "line": 279,
-              "column": 5
-            },
-            "end": {
-              "line": 291,
-              "column": 15
-            }
-          },
-          "replacement": "Ok(1)",
-          "genre": "FnValue"
-        }
-      },
-      "summary": "CaughtMutant",
-      "log_path": "log/src__arithmetic.rs_line_279_col_5_001.log",
-      "diff_path": "diff/src__arithmetic.rs_line_279_col_5_001.diff",
-      "phase_results": [
-        {
-          "phase": "Build",
-          "duration": 1.17586278,
-          "process_status": "Success",
-          "argv": [
-            "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
-            "test",
-            "--no-run",
-            "--verbose",
-            "--package=ricemath-combinatorics@0.1.0"
-          ]
-        },
-        {
-          "phase": "Test",
-          "duration": 0.102727733,
-          "process_status": {
-            "Failure": 101
-          },
-          "argv": [
-            "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
-            "test",
-            "--verbose",
-            "--package=ricemath-combinatorics@0.1.0"
-          ]
-        }
-      ]
-    },
-    {
-      "scenario": {
-        "Mutant": {
-          "name": "src/arithmetic.rs:284:17: replace != with == in order",
-          "package": "ricemath-combinatorics",
-          "file": "src/arithmetic.rs",
-          "function": {
-            "function_name": "order",
-            "return_type": "-> Result<u128, Error>",
-            "span": {
-              "start": {
-                "line": 250,
-                "column": 1
-              },
-              "end": {
-                "line": 292,
-                "column": 2
-              }
-            }
-          },
-          "span": {
-            "start": {
-              "line": 284,
-              "column": 17
-            },
-            "end": {
-              "line": 284,
-              "column": 19
-            }
-          },
-          "replacement": "==",
-          "genre": "BinaryOperator"
-        }
-      },
-      "summary": "CaughtMutant",
-      "log_path": "log/src__arithmetic.rs_line_284_col_17.log",
-      "diff_path": "diff/src__arithmetic.rs_line_284_col_17.diff",
-      "phase_results": [
-        {
-          "phase": "Build",
-          "duration": 1.188054849,
-          "process_status": "Success",
-          "argv": [
-            "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
-            "test",
-            "--no-run",
-            "--verbose",
-            "--package=ricemath-combinatorics@0.1.0"
-          ]
-        },
-        {
-          "phase": "Test",
-          "duration": 0.102141245,
+          "duration": 0.954639261,
           "process_status": {
             "Failure": 101
           },
@@ -2567,7 +2372,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 1.394614026,
+          "duration": 2.891956876,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -2579,8 +2384,203 @@
         },
         {
           "phase": "Test",
-          "duration": 120.032907337,
+          "duration": 120.007433595,
           "process_status": "Timeout",
+          "argv": [
+            "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=ricemath-combinatorics@0.1.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "src/arithmetic.rs:279:5: replace order -> Result<u128, Error> with Ok(1)",
+          "package": "ricemath-combinatorics",
+          "file": "src/arithmetic.rs",
+          "function": {
+            "function_name": "order",
+            "return_type": "-> Result<u128, Error>",
+            "span": {
+              "start": {
+                "line": 250,
+                "column": 1
+              },
+              "end": {
+                "line": 292,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 279,
+              "column": 5
+            },
+            "end": {
+              "line": 291,
+              "column": 15
+            }
+          },
+          "replacement": "Ok(1)",
+          "genre": "FnValue"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/src__arithmetic.rs_line_279_col_5_001.log",
+      "diff_path": "diff/src__arithmetic.rs_line_279_col_5_001.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 4.209731554,
+          "process_status": "Success",
+          "argv": [
+            "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=ricemath-combinatorics@0.1.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.177190384,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=ricemath-combinatorics@0.1.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "src/arithmetic.rs:279:5: replace order -> Result<u128, Error> with Ok(0)",
+          "package": "ricemath-combinatorics",
+          "file": "src/arithmetic.rs",
+          "function": {
+            "function_name": "order",
+            "return_type": "-> Result<u128, Error>",
+            "span": {
+              "start": {
+                "line": 250,
+                "column": 1
+              },
+              "end": {
+                "line": 292,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 279,
+              "column": 5
+            },
+            "end": {
+              "line": 291,
+              "column": 15
+            }
+          },
+          "replacement": "Ok(0)",
+          "genre": "FnValue"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/src__arithmetic.rs_line_279_col_5.log",
+      "diff_path": "diff/src__arithmetic.rs_line_279_col_5.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 7.390574039,
+          "process_status": "Success",
+          "argv": [
+            "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=ricemath-combinatorics@0.1.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.253074161,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=ricemath-combinatorics@0.1.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "src/arithmetic.rs:284:17: replace != with == in order",
+          "package": "ricemath-combinatorics",
+          "file": "src/arithmetic.rs",
+          "function": {
+            "function_name": "order",
+            "return_type": "-> Result<u128, Error>",
+            "span": {
+              "start": {
+                "line": 250,
+                "column": 1
+              },
+              "end": {
+                "line": 292,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 284,
+              "column": 17
+            },
+            "end": {
+              "line": 284,
+              "column": 19
+            }
+          },
+          "replacement": "==",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/src__arithmetic.rs_line_284_col_17.log",
+      "diff_path": "diff/src__arithmetic.rs_line_284_col_17.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 3.652311446,
+          "process_status": "Success",
+          "argv": [
+            "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=ricemath-combinatorics@0.1.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.201911148,
+          "process_status": {
+            "Failure": 101
+          },
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
             "test",
@@ -2630,7 +2630,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 1.7163767760000002,
+          "duration": 4.187478928,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -2642,7 +2642,7 @@
         },
         {
           "phase": "Test",
-          "duration": 0.106802918,
+          "duration": 0.214546461,
           "process_status": {
             "Failure": 101
           },
@@ -2695,7 +2695,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 1.605267775,
+          "duration": 3.997513949,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -2707,7 +2707,7 @@
         },
         {
           "phase": "Test",
-          "duration": 0.104109985,
+          "duration": 0.221874517,
           "process_status": {
             "Failure": 101
           },
@@ -2760,7 +2760,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 2.037304898,
+          "duration": 2.989268375,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -2772,7 +2772,7 @@
         },
         {
           "phase": "Test",
-          "duration": 0.712073298,
+          "duration": 1.362006987,
           "process_status": {
             "Failure": 101
           },
@@ -2825,7 +2825,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 2.39018407,
+          "duration": 5.4753496,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -2837,7 +2837,7 @@
         },
         {
           "phase": "Test",
-          "duration": 0.759402331,
+          "duration": 1.015556932,
           "process_status": {
             "Failure": 101
           },
@@ -2890,7 +2890,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 2.088775029,
+          "duration": 3.077593832,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -2902,7 +2902,7 @@
         },
         {
           "phase": "Test",
-          "duration": 0.760337105,
+          "duration": 1.322518008,
           "process_status": {
             "Failure": 101
           },
@@ -2955,7 +2955,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 1.536789442,
+          "duration": 3.398641433,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -2967,7 +2967,7 @@
         },
         {
           "phase": "Test",
-          "duration": 0.70676759,
+          "duration": 1.292396976,
           "process_status": {
             "Failure": 101
           },
@@ -3020,7 +3020,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 2.472600958,
+          "duration": 4.224162643,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -3032,7 +3032,7 @@
         },
         {
           "phase": "Test",
-          "duration": 0.707954692,
+          "duration": 1.171571119,
           "process_status": {
             "Failure": 101
           },
@@ -3085,7 +3085,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 1.398540634,
+          "duration": 3.384479256,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -3097,7 +3097,7 @@
         },
         {
           "phase": "Test",
-          "duration": 0.703989764,
+          "duration": 1.2289485980000001,
           "process_status": {
             "Failure": 101
           },
@@ -3150,7 +3150,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 1.058552823,
+          "duration": 3.7977462060000002,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -3162,7 +3162,7 @@
         },
         {
           "phase": "Test",
-          "duration": 0.756228718,
+          "duration": 1.468266416,
           "process_status": {
             "Failure": 101
           },
@@ -3215,7 +3215,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 1.437844574,
+          "duration": 3.426038828,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -3227,7 +3227,7 @@
         },
         {
           "phase": "Test",
-          "duration": 1.617332024,
+          "duration": 2.221464247,
           "process_status": {
             "Failure": 101
           },
@@ -3280,7 +3280,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 1.2571694629999999,
+          "duration": 2.239306571,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -3292,7 +3292,7 @@
         },
         {
           "phase": "Test",
-          "duration": 0.704209852,
+          "duration": 0.865149575,
           "process_status": {
             "Failure": 101
           },
@@ -3345,7 +3345,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 1.271243865,
+          "duration": 3.286867822,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -3357,7 +3357,7 @@
         },
         {
           "phase": "Test",
-          "duration": 0.806869321,
+          "duration": 0.947848777,
           "process_status": {
             "Failure": 101
           },
@@ -3410,7 +3410,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 1.441570066,
+          "duration": 3.080680241,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -3422,7 +3422,7 @@
         },
         {
           "phase": "Test",
-          "duration": 0.858788526,
+          "duration": 0.983680904,
           "process_status": {
             "Failure": 101
           },
@@ -3475,7 +3475,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 1.462889273,
+          "duration": 2.490419822,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -3487,7 +3487,7 @@
         },
         {
           "phase": "Test",
-          "duration": 0.754609638,
+          "duration": 1.059063405,
           "process_status": {
             "Failure": 101
           },
@@ -3540,7 +3540,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 1.425447112,
+          "duration": 2.15561608,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -3552,7 +3552,7 @@
         },
         {
           "phase": "Test",
-          "duration": 0.706641806,
+          "duration": 0.858781234,
           "process_status": {
             "Failure": 101
           },
@@ -3605,7 +3605,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 1.01073265,
+          "duration": 2.102605092,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -3617,7 +3617,7 @@
         },
         {
           "phase": "Test",
-          "duration": 0.764707014,
+          "duration": 0.713681619,
           "process_status": {
             "Failure": 101
           },
@@ -3670,7 +3670,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 0.96438128,
+          "duration": 1.919044142,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -3682,7 +3682,7 @@
         },
         {
           "phase": "Test",
-          "duration": 0.712621342,
+          "duration": 0.764147588,
           "process_status": {
             "Failure": 101
           },
@@ -3735,7 +3735,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 0.924092811,
+          "duration": 1.9013519049999998,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -3747,7 +3747,7 @@
         },
         {
           "phase": "Test",
-          "duration": 0.654882941,
+          "duration": 0.763443177,
           "process_status": {
             "Failure": 101
           },
@@ -3800,7 +3800,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 0.960936184,
+          "duration": 2.022581394,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -3812,7 +3812,7 @@
         },
         {
           "phase": "Test",
-          "duration": 0.655565227,
+          "duration": 0.813929041,
           "process_status": {
             "Failure": 101
           },
@@ -3865,7 +3865,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 0.970997103,
+          "duration": 1.881367761,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -3877,73 +3877,10 @@
         },
         {
           "phase": "Test",
-          "duration": 0.755661173,
+          "duration": 0.70489169,
           "process_status": {
             "Failure": 101
           },
-          "argv": [
-            "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
-            "test",
-            "--verbose",
-            "--package=ricemath-combinatorics@0.1.0"
-          ]
-        }
-      ]
-    },
-    {
-      "scenario": {
-        "Mutant": {
-          "name": "src/arithmetic.rs:285:28: replace % with / in order",
-          "package": "ricemath-combinatorics",
-          "file": "src/arithmetic.rs",
-          "function": {
-            "function_name": "order",
-            "return_type": "-> Result<u128, Error>",
-            "span": {
-              "start": {
-                "line": 250,
-                "column": 1
-              },
-              "end": {
-                "line": 292,
-                "column": 2
-              }
-            }
-          },
-          "span": {
-            "start": {
-              "line": 285,
-              "column": 28
-            },
-            "end": {
-              "line": 285,
-              "column": 29
-            }
-          },
-          "replacement": "/",
-          "genre": "BinaryOperator"
-        }
-      },
-      "summary": "Timeout",
-      "log_path": "log/src__arithmetic.rs_line_285_col_28.log",
-      "diff_path": "diff/src__arithmetic.rs_line_285_col_28.diff",
-      "phase_results": [
-        {
-          "phase": "Build",
-          "duration": 1.528853948,
-          "process_status": "Success",
-          "argv": [
-            "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
-            "test",
-            "--no-run",
-            "--verbose",
-            "--package=ricemath-combinatorics@0.1.0"
-          ]
-        },
-        {
-          "phase": "Test",
-          "duration": 120.008967733,
-          "process_status": "Timeout",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
             "test",
@@ -3993,7 +3930,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 1.6690968640000001,
+          "duration": 1.418512378,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -4005,7 +3942,7 @@
         },
         {
           "phase": "Test",
-          "duration": 0.738928679,
+          "duration": 0.713922678,
           "process_status": {
             "Failure": 101
           },
@@ -4058,7 +3995,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 1.978194054,
+          "duration": 1.738569017,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -4070,7 +4007,7 @@
         },
         {
           "phase": "Test",
-          "duration": 0.716249764,
+          "duration": 0.90896929,
           "process_status": {
             "Failure": 101
           },
@@ -4123,7 +4060,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 1.282182629,
+          "duration": 2.084501915,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -4135,7 +4072,7 @@
         },
         {
           "phase": "Test",
-          "duration": 0.708070453,
+          "duration": 0.774802473,
           "process_status": {
             "Failure": 101
           },
@@ -4188,7 +4125,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 1.626267453,
+          "duration": 2.3991067790000002,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -4200,7 +4137,7 @@
         },
         {
           "phase": "Test",
-          "duration": 0.811342435,
+          "duration": 0.714721955,
           "process_status": {
             "Failure": 101
           },
@@ -4253,7 +4190,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 0.971931283,
+          "duration": 2.1532602,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -4265,7 +4202,7 @@
         },
         {
           "phase": "Test",
-          "duration": 0.808299222,
+          "duration": 1.066199336,
           "process_status": {
             "Failure": 101
           },
@@ -4318,7 +4255,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 0.972624324,
+          "duration": 3.145373974,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -4330,7 +4267,7 @@
         },
         {
           "phase": "Test",
-          "duration": 0.80735555,
+          "duration": 0.963587575,
           "process_status": {
             "Failure": 101
           },
@@ -4383,7 +4320,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 0.966962284,
+          "duration": 2.821504764,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -4395,7 +4332,7 @@
         },
         {
           "phase": "Test",
-          "duration": 0.774440894,
+          "duration": 0.770004661,
           "process_status": {
             "Failure": 101
           },
@@ -4448,7 +4385,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 1.062181797,
+          "duration": 3.165289259,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -4460,7 +4397,7 @@
         },
         {
           "phase": "Test",
-          "duration": 0.758516112,
+          "duration": 0.964126494,
           "process_status": {
             "Failure": 101
           },
@@ -4513,7 +4450,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 0.921786407,
+          "duration": 2.541420845,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -4525,7 +4462,72 @@
         },
         {
           "phase": "Test",
-          "duration": 0.914508827,
+          "duration": 1.167509509,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=ricemath-combinatorics@0.1.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "src/combination.rs:29:29: replace < with <= in check",
+          "package": "ricemath-combinatorics",
+          "file": "src/combination.rs",
+          "function": {
+            "function_name": "check",
+            "return_type": "-> bool",
+            "span": {
+              "start": {
+                "line": 28,
+                "column": 1
+              },
+              "end": {
+                "line": 30,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 29,
+              "column": 29
+            },
+            "end": {
+              "line": 29,
+              "column": 30
+            }
+          },
+          "replacement": "<=",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/src__combination.rs_line_29_col_29_002.log",
+      "diff_path": "diff/src__combination.rs_line_29_col_29_002.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 3.051837524,
+          "process_status": "Success",
+          "argv": [
+            "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=ricemath-combinatorics@0.1.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 1.323903156,
           "process_status": {
             "Failure": 101
           },
@@ -4578,7 +4580,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 0.203546693,
+          "duration": 0.214076255,
           "process_status": {
             "Failure": 101
           },
@@ -4586,71 +4588,6 @@
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
             "test",
             "--no-run",
-            "--verbose",
-            "--package=ricemath-combinatorics@0.1.0"
-          ]
-        }
-      ]
-    },
-    {
-      "scenario": {
-        "Mutant": {
-          "name": "src/combination.rs:29:29: replace < with <= in check",
-          "package": "ricemath-combinatorics",
-          "file": "src/combination.rs",
-          "function": {
-            "function_name": "check",
-            "return_type": "-> bool",
-            "span": {
-              "start": {
-                "line": 28,
-                "column": 1
-              },
-              "end": {
-                "line": 30,
-                "column": 2
-              }
-            }
-          },
-          "span": {
-            "start": {
-              "line": 29,
-              "column": 29
-            },
-            "end": {
-              "line": 29,
-              "column": 30
-            }
-          },
-          "replacement": "<=",
-          "genre": "BinaryOperator"
-        }
-      },
-      "summary": "CaughtMutant",
-      "log_path": "log/src__combination.rs_line_29_col_29_002.log",
-      "diff_path": "diff/src__combination.rs_line_29_col_29_002.diff",
-      "phase_results": [
-        {
-          "phase": "Build",
-          "duration": 1.394273075,
-          "process_status": "Success",
-          "argv": [
-            "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
-            "test",
-            "--no-run",
-            "--verbose",
-            "--package=ricemath-combinatorics@0.1.0"
-          ]
-        },
-        {
-          "phase": "Test",
-          "duration": 0.864359089,
-          "process_status": {
-            "Failure": 101
-          },
-          "argv": [
-            "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
-            "test",
             "--verbose",
             "--package=ricemath-combinatorics@0.1.0"
           ]
@@ -4697,7 +4634,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 1.127144179,
+          "duration": 2.792428113,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -4709,10 +4646,73 @@
         },
         {
           "phase": "Test",
-          "duration": 0.76719907,
+          "duration": 0.939384394,
           "process_status": {
             "Failure": 101
           },
+          "argv": [
+            "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=ricemath-combinatorics@0.1.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "src/arithmetic.rs:285:28: replace % with / in order",
+          "package": "ricemath-combinatorics",
+          "file": "src/arithmetic.rs",
+          "function": {
+            "function_name": "order",
+            "return_type": "-> Result<u128, Error>",
+            "span": {
+              "start": {
+                "line": 250,
+                "column": 1
+              },
+              "end": {
+                "line": 292,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 285,
+              "column": 28
+            },
+            "end": {
+              "line": 285,
+              "column": 29
+            }
+          },
+          "replacement": "/",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "Timeout",
+      "log_path": "log/src__arithmetic.rs_line_285_col_28.log",
+      "diff_path": "diff/src__arithmetic.rs_line_285_col_28.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 3.9251724169999997,
+          "process_status": "Success",
+          "argv": [
+            "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=ricemath-combinatorics@0.1.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 120.024046521,
+          "process_status": "Timeout",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
             "test",
@@ -4762,7 +4762,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 0.961751404,
+          "duration": 3.072996716,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -4774,7 +4774,7 @@
         },
         {
           "phase": "Test",
-          "duration": 0.777746691,
+          "duration": 1.218807595,
           "process_status": {
             "Failure": 101
           },
@@ -4827,7 +4827,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 1.112279864,
+          "duration": 3.504404809,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -4839,7 +4839,7 @@
         },
         {
           "phase": "Test",
-          "duration": 0.82396083,
+          "duration": 0.973996861,
           "process_status": {
             "Failure": 101
           },
@@ -4892,7 +4892,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 0.91332594,
+          "duration": 4.155393672,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -4904,7 +4904,7 @@
         },
         {
           "phase": "Test",
-          "duration": 0.971175941,
+          "duration": 0.726492221,
           "process_status": {
             "Failure": 101
           },
@@ -4957,7 +4957,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 0.912611182,
+          "duration": 3.129355117,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -4969,7 +4969,7 @@
         },
         {
           "phase": "Test",
-          "duration": 0.770811454,
+          "duration": 1.458217357,
           "process_status": {
             "Failure": 101
           },
@@ -5022,7 +5022,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 1.026991668,
+          "duration": 3.399428041,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -5034,7 +5034,7 @@
         },
         {
           "phase": "Test",
-          "duration": 0.768220485,
+          "duration": 0.863947248,
           "process_status": {
             "Failure": 101
           },
@@ -5087,7 +5087,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 0.926994577,
+          "duration": 1.943498591,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -5099,7 +5099,7 @@
         },
         {
           "phase": "Test",
-          "duration": 0.758886623,
+          "duration": 0.896983251,
           "process_status": {
             "Failure": 101
           },
@@ -5152,7 +5152,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 0.915372024,
+          "duration": 2.201223877,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -5164,7 +5164,7 @@
         },
         {
           "phase": "Test",
-          "duration": 0.771967871,
+          "duration": 0.765828712,
           "process_status": {
             "Failure": 101
           },
@@ -5217,7 +5217,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 0.868630557,
+          "duration": 1.772256622,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -5229,7 +5229,7 @@
         },
         {
           "phase": "Test",
-          "duration": 0.818223438,
+          "duration": 0.832248568,
           "process_status": {
             "Failure": 101
           },
@@ -5282,7 +5282,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 1.2163017489999999,
+          "duration": 2.055996783,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -5294,7 +5294,7 @@
         },
         {
           "phase": "Test",
-          "duration": 0.76542369,
+          "duration": 0.925554809,
           "process_status": {
             "Failure": 101
           },
@@ -5347,7 +5347,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 1.285256961,
+          "duration": 1.801849604,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -5359,7 +5359,7 @@
         },
         {
           "phase": "Test",
-          "duration": 0.817805511,
+          "duration": 0.80803535,
           "process_status": {
             "Failure": 101
           },
@@ -5412,7 +5412,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 1.061535015,
+          "duration": 1.6035142919999998,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -5424,7 +5424,7 @@
         },
         {
           "phase": "Test",
-          "duration": 0.766760808,
+          "duration": 0.778203781,
           "process_status": {
             "Failure": 101
           },
@@ -5477,7 +5477,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 1.016515823,
+          "duration": 1.676836004,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -5489,7 +5489,7 @@
         },
         {
           "phase": "Test",
-          "duration": 0.806959886,
+          "duration": 1.282917421,
           "process_status": {
             "Failure": 101
           },
@@ -5542,7 +5542,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 1.113817654,
+          "duration": 2.730272225,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -5554,7 +5554,7 @@
         },
         {
           "phase": "Test",
-          "duration": 0.789902158,
+          "duration": 0.838881498,
           "process_status": {
             "Failure": 101
           },
@@ -5607,7 +5607,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 1.182495052,
+          "duration": 2.3486171430000002,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -5619,7 +5619,7 @@
         },
         {
           "phase": "Test",
-          "duration": 0.764952694,
+          "duration": 1.200054153,
           "process_status": {
             "Failure": 101
           },
@@ -5672,7 +5672,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 0.962940068,
+          "duration": 2.305395478,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -5684,7 +5684,7 @@
         },
         {
           "phase": "Test",
-          "duration": 0.759124721,
+          "duration": 1.239496968,
           "process_status": {
             "Failure": 101
           },
@@ -5737,7 +5737,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 0.957486647,
+          "duration": 2.406481267,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -5749,7 +5749,7 @@
         },
         {
           "phase": "Test",
-          "duration": 0.813832661,
+          "duration": 0.991948761,
           "process_status": {
             "Failure": 101
           },
@@ -5802,7 +5802,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 1.00977921,
+          "duration": 3.22788255,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -5814,7 +5814,7 @@
         },
         {
           "phase": "Test",
-          "duration": 0.77150683,
+          "duration": 1.120036572,
           "process_status": {
             "Failure": 101
           },
@@ -5867,7 +5867,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 0.981367203,
+          "duration": 2.141435666,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -5879,7 +5879,7 @@
         },
         {
           "phase": "Test",
-          "duration": 0.852465612,
+          "duration": 0.8610406,
           "process_status": {
             "Failure": 101
           },
@@ -5932,7 +5932,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 1.021998341,
+          "duration": 4.062970423,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -5944,7 +5944,7 @@
         },
         {
           "phase": "Test",
-          "duration": 0.844587505,
+          "duration": 1.706947567,
           "process_status": {
             "Failure": 101
           },
@@ -5997,7 +5997,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 1.234029655,
+          "duration": 4.313729236,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -6009,7 +6009,7 @@
         },
         {
           "phase": "Test",
-          "duration": 0.763937516,
+          "duration": 0.806342694,
           "process_status": {
             "Failure": 101
           },
@@ -6062,7 +6062,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 1.030590265,
+          "duration": 3.95207928,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -6074,7 +6074,7 @@
         },
         {
           "phase": "Test",
-          "duration": 0.771083688,
+          "duration": 0.721824429,
           "process_status": {
             "Failure": 101
           },
@@ -6127,7 +6127,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 0.932193473,
+          "duration": 4.045543683,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -6139,72 +6139,7 @@
         },
         {
           "phase": "Test",
-          "duration": 0.724494767,
-          "process_status": {
-            "Failure": 101
-          },
-          "argv": [
-            "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
-            "test",
-            "--verbose",
-            "--package=ricemath-combinatorics@0.1.0"
-          ]
-        }
-      ]
-    },
-    {
-      "scenario": {
-        "Mutant": {
-          "name": "src/combination.rs:130:36: replace - with / in combination_unrank",
-          "package": "ricemath-combinatorics",
-          "file": "src/combination.rs",
-          "function": {
-            "function_name": "combination_unrank",
-            "return_type": "-> Result<(), Error>",
-            "span": {
-              "start": {
-                "line": 81,
-                "column": 1
-              },
-              "end": {
-                "line": 141,
-                "column": 2
-              }
-            }
-          },
-          "span": {
-            "start": {
-              "line": 130,
-              "column": 36
-            },
-            "end": {
-              "line": 130,
-              "column": 37
-            }
-          },
-          "replacement": "/",
-          "genre": "BinaryOperator"
-        }
-      },
-      "summary": "CaughtMutant",
-      "log_path": "log/src__combination.rs_line_130_col_36_001.log",
-      "diff_path": "diff/src__combination.rs_line_130_col_36_001.diff",
-      "phase_results": [
-        {
-          "phase": "Build",
-          "duration": 0.924359777,
-          "process_status": "Success",
-          "argv": [
-            "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
-            "test",
-            "--no-run",
-            "--verbose",
-            "--package=ricemath-combinatorics@0.1.0"
-          ]
-        },
-        {
-          "phase": "Test",
-          "duration": 0.866884455,
+          "duration": 0.705970273,
           "process_status": {
             "Failure": 101
           },
@@ -6257,7 +6192,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 0.960435094,
+          "duration": 3.204485133,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -6269,7 +6204,72 @@
         },
         {
           "phase": "Test",
-          "duration": 0.812009427,
+          "duration": 0.709787324,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=ricemath-combinatorics@0.1.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "src/combination.rs:130:36: replace - with / in combination_unrank",
+          "package": "ricemath-combinatorics",
+          "file": "src/combination.rs",
+          "function": {
+            "function_name": "combination_unrank",
+            "return_type": "-> Result<(), Error>",
+            "span": {
+              "start": {
+                "line": 81,
+                "column": 1
+              },
+              "end": {
+                "line": 141,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 130,
+              "column": 36
+            },
+            "end": {
+              "line": 130,
+              "column": 37
+            }
+          },
+          "replacement": "/",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/src__combination.rs_line_130_col_36_001.log",
+      "diff_path": "diff/src__combination.rs_line_130_col_36_001.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 2.680325408,
+          "process_status": "Success",
+          "argv": [
+            "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=ricemath-combinatorics@0.1.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 1.658330528,
           "process_status": {
             "Failure": 101
           },
@@ -6322,7 +6322,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 0.909919304,
+          "duration": 1.571840283,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -6334,7 +6334,7 @@
         },
         {
           "phase": "Test",
-          "duration": 0.712620045,
+          "duration": 1.441900356,
           "process_status": {
             "Failure": 101
           },
@@ -6387,7 +6387,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 0.992986417,
+          "duration": 3.3926450040000002,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -6399,7 +6399,7 @@
         },
         {
           "phase": "Test",
-          "duration": 0.820943882,
+          "duration": 1.444948388,
           "process_status": {
             "Failure": 101
           },
@@ -6452,7 +6452,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 0.970484882,
+          "duration": 2.020460891,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -6464,7 +6464,7 @@
         },
         {
           "phase": "Test",
-          "duration": 0.614177919,
+          "duration": 1.303846829,
           "process_status": {
             "Failure": 101
           },
@@ -6517,7 +6517,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 1.028248927,
+          "duration": 2.504886574,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -6529,7 +6529,7 @@
         },
         {
           "phase": "Test",
-          "duration": 0.711279908,
+          "duration": 0.769401263,
           "process_status": {
             "Failure": 101
           },
@@ -6582,7 +6582,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 1.11469332,
+          "duration": 1.742421693,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -6594,72 +6594,7 @@
         },
         {
           "phase": "Test",
-          "duration": 0.704512534,
-          "process_status": {
-            "Failure": 101
-          },
-          "argv": [
-            "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
-            "test",
-            "--verbose",
-            "--package=ricemath-combinatorics@0.1.0"
-          ]
-        }
-      ]
-    },
-    {
-      "scenario": {
-        "Mutant": {
-          "name": "src/combination.rs:131:21: replace < with <= in combination_unrank",
-          "package": "ricemath-combinatorics",
-          "file": "src/combination.rs",
-          "function": {
-            "function_name": "combination_unrank",
-            "return_type": "-> Result<(), Error>",
-            "span": {
-              "start": {
-                "line": 81,
-                "column": 1
-              },
-              "end": {
-                "line": 141,
-                "column": 2
-              }
-            }
-          },
-          "span": {
-            "start": {
-              "line": 131,
-              "column": 21
-            },
-            "end": {
-              "line": 131,
-              "column": 22
-            }
-          },
-          "replacement": "<=",
-          "genre": "BinaryOperator"
-        }
-      },
-      "summary": "CaughtMutant",
-      "log_path": "log/src__combination.rs_line_131_col_21_002.log",
-      "diff_path": "diff/src__combination.rs_line_131_col_21_002.diff",
-      "phase_results": [
-        {
-          "phase": "Build",
-          "duration": 0.912366991,
-          "process_status": "Success",
-          "argv": [
-            "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
-            "test",
-            "--no-run",
-            "--verbose",
-            "--package=ricemath-combinatorics@0.1.0"
-          ]
-        },
-        {
-          "phase": "Test",
-          "duration": 0.774831443,
+          "duration": 0.962307546,
           "process_status": {
             "Failure": 101
           },
@@ -6712,7 +6647,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 1.127968123,
+          "duration": 1.784322183,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -6724,7 +6659,72 @@
         },
         {
           "phase": "Test",
-          "duration": 0.814290978,
+          "duration": 0.763961156,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=ricemath-combinatorics@0.1.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "src/combination.rs:131:21: replace < with <= in combination_unrank",
+          "package": "ricemath-combinatorics",
+          "file": "src/combination.rs",
+          "function": {
+            "function_name": "combination_unrank",
+            "return_type": "-> Result<(), Error>",
+            "span": {
+              "start": {
+                "line": 81,
+                "column": 1
+              },
+              "end": {
+                "line": 141,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 131,
+              "column": 21
+            },
+            "end": {
+              "line": 131,
+              "column": 22
+            }
+          },
+          "replacement": "<=",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/src__combination.rs_line_131_col_21_002.log",
+      "diff_path": "diff/src__combination.rs_line_131_col_21_002.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 1.877343626,
+          "process_status": "Success",
+          "argv": [
+            "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=ricemath-combinatorics@0.1.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 1.3857693,
           "process_status": {
             "Failure": 101
           },
@@ -6777,7 +6777,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 1.26123782,
+          "duration": 2.090042695,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -6789,7 +6789,7 @@
         },
         {
           "phase": "Test",
-          "duration": 0.791810615,
+          "duration": 0.859066309,
           "process_status": {
             "Failure": 101
           },
@@ -6842,7 +6842,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 1.186661135,
+          "duration": 2.709398774,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -6854,7 +6854,7 @@
         },
         {
           "phase": "Test",
-          "duration": 0.819343088,
+          "duration": 2.203020814,
           "process_status": {
             "Failure": 101
           },
@@ -6907,7 +6907,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 1.076537094,
+          "duration": 1.916606672,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -6919,7 +6919,7 @@
         },
         {
           "phase": "Test",
-          "duration": 0.883773492,
+          "duration": 0.858236994,
           "process_status": {
             "Failure": 101
           },
@@ -6972,7 +6972,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 1.343389456,
+          "duration": 2.845988813,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -6984,7 +6984,7 @@
         },
         {
           "phase": "Test",
-          "duration": 0.711009624,
+          "duration": 1.050308611,
           "process_status": {
             "Failure": 101
           },
@@ -7037,7 +7037,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 0.91183055,
+          "duration": 3.068532507,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -7049,7 +7049,7 @@
         },
         {
           "phase": "Test",
-          "duration": 0.856056698,
+          "duration": 0.705621191,
           "process_status": {
             "Failure": 101
           },
@@ -7102,7 +7102,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 1.416214852,
+          "duration": 3.541692302,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -7114,7 +7114,7 @@
         },
         {
           "phase": "Test",
-          "duration": 0.808729655,
+          "duration": 1.252150137,
           "process_status": {
             "Failure": 101
           },
@@ -7167,7 +7167,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 1.5164135600000002,
+          "duration": 4.76077378,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -7179,7 +7179,7 @@
         },
         {
           "phase": "Test",
-          "duration": 1.636778549,
+          "duration": 3.123147786,
           "process_status": {
             "Failure": 101
           },
@@ -7232,7 +7232,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 1.3086440480000001,
+          "duration": 3.085175079,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -7244,7 +7244,7 @@
         },
         {
           "phase": "Test",
-          "duration": 0.708742292,
+          "duration": 1.436716077,
           "process_status": {
             "Failure": 101
           },
@@ -7297,7 +7297,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 1.671471261,
+          "duration": 4.01181836,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -7309,7 +7309,7 @@
         },
         {
           "phase": "Test",
-          "duration": 0.910187202,
+          "duration": 0.8070545,
           "process_status": {
             "Failure": 101
           },
@@ -7362,7 +7362,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 1.476074964,
+          "duration": 3.433244551,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -7374,7 +7374,7 @@
         },
         {
           "phase": "Test",
-          "duration": 1.641226122,
+          "duration": 1.767926707,
           "process_status": {
             "Failure": 101
           },
@@ -7427,7 +7427,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 1.008633842,
+          "duration": 2.281709444,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -7439,7 +7439,7 @@
         },
         {
           "phase": "Test",
-          "duration": 0.757601255,
+          "duration": 1.135772886,
           "process_status": {
             "Failure": 101
           },
@@ -7492,7 +7492,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 0.871933928,
+          "duration": 2.010017289,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -7504,7 +7504,7 @@
         },
         {
           "phase": "Test",
-          "duration": 0.811122019,
+          "duration": 0.854504039,
           "process_status": {
             "Failure": 101
           },
@@ -7557,7 +7557,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 1.3204005890000001,
+          "duration": 1.836486421,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -7569,7 +7569,7 @@
         },
         {
           "phase": "Test",
-          "duration": 1.040123326,
+          "duration": 0.725711745,
           "process_status": {
             "Failure": 101
           },
@@ -7622,7 +7622,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 1.2648712610000001,
+          "duration": 1.6024322770000001,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -7634,7 +7634,7 @@
         },
         {
           "phase": "Test",
-          "duration": 0.605972856,
+          "duration": 0.762395377,
           "process_status": {
             "Failure": 101
           },
@@ -7687,7 +7687,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 1.064133122,
+          "duration": 1.213812226,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -7699,7 +7699,7 @@
         },
         {
           "phase": "Test",
-          "duration": 0.713035373,
+          "duration": 0.74257647,
           "process_status": {
             "Failure": 101
           },
@@ -7752,7 +7752,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 1.274721548,
+          "duration": 1.5208026829999999,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -7764,7 +7764,7 @@
         },
         {
           "phase": "Test",
-          "duration": 0.759800477,
+          "duration": 1.072817549,
           "process_status": {
             "Failure": 101
           },
@@ -7817,7 +7817,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 0.911187443,
+          "duration": 1.6197494479999999,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -7829,7 +7829,7 @@
         },
         {
           "phase": "Test",
-          "duration": 0.775949412,
+          "duration": 1.43287422,
           "process_status": {
             "Failure": 101
           },
@@ -7882,7 +7882,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 1.100634665,
+          "duration": 1.72284221,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -7894,7 +7894,7 @@
         },
         {
           "phase": "Test",
-          "duration": 0.761881848,
+          "duration": 1.0191842,
           "process_status": {
             "Failure": 101
           },
@@ -7947,7 +7947,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 1.034364991,
+          "duration": 2.046113423,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -7959,7 +7959,7 @@
         },
         {
           "phase": "Test",
-          "duration": 0.762538608,
+          "duration": 0.859388182,
           "process_status": {
             "Failure": 101
           },
@@ -8012,7 +8012,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 1.016718257,
+          "duration": 2.214567866,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -8024,7 +8024,7 @@
         },
         {
           "phase": "Test",
-          "duration": 1.107587289,
+          "duration": 0.829671176,
           "process_status": {
             "Failure": 101
           },
@@ -8077,7 +8077,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 1.231360203,
+          "duration": 1.786689622,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -8089,7 +8089,7 @@
         },
         {
           "phase": "Test",
-          "duration": 1.004965538,
+          "duration": 1.193689935,
           "process_status": {
             "Failure": 101
           },
@@ -8142,7 +8142,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 1.898570149,
+          "duration": 2.096976467,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -8154,7 +8154,7 @@
         },
         {
           "phase": "Test",
-          "duration": 0.780700524,
+          "duration": 0.910676791,
           "process_status": {
             "Failure": 101
           },
@@ -8207,7 +8207,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 1.462988235,
+          "duration": 2.842126435,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -8219,7 +8219,7 @@
         },
         {
           "phase": "Test",
-          "duration": 0.811845858,
+          "duration": 1.4848767889999999,
           "process_status": {
             "Failure": 101
           },
@@ -8272,7 +8272,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 1.575248222,
+          "duration": 3.123180493,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -8284,7 +8284,7 @@
         },
         {
           "phase": "Test",
-          "duration": 1.029596782,
+          "duration": 0.977804104,
           "process_status": {
             "Failure": 101
           },
@@ -8337,7 +8337,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 1.585844756,
+          "duration": 2.248804515,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -8349,7 +8349,7 @@
         },
         {
           "phase": "Test",
-          "duration": 0.916212487,
+          "duration": 1.3149500299999999,
           "process_status": {
             "Failure": 101
           },
@@ -8402,7 +8402,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 1.162504844,
+          "duration": 2.717470502,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -8414,7 +8414,7 @@
         },
         {
           "phase": "Test",
-          "duration": 0.832258212,
+          "duration": 2.947261752,
           "process_status": {
             "Failure": 101
           },
@@ -8467,7 +8467,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 1.162281395,
+          "duration": 2.849972246,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -8479,7 +8479,7 @@
         },
         {
           "phase": "Test",
-          "duration": 0.819493618,
+          "duration": 1.184848312,
           "process_status": {
             "Failure": 101
           },
@@ -8532,7 +8532,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 1.067425544,
+          "duration": 2.929058355,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -8544,7 +8544,7 @@
         },
         {
           "phase": "Test",
-          "duration": 0.794987109,
+          "duration": 1.013574117,
           "process_status": {
             "Failure": 101
           },
@@ -8597,7 +8597,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 0.970265366,
+          "duration": 2.188842401,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -8609,7 +8609,7 @@
         },
         {
           "phase": "Test",
-          "duration": 0.807283377,
+          "duration": 1.363522516,
           "process_status": {
             "Failure": 101
           },
@@ -8662,7 +8662,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 0.864718835,
+          "duration": 3.315313108,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -8674,7 +8674,7 @@
         },
         {
           "phase": "Test",
-          "duration": 0.919950062,
+          "duration": 1.438929158,
           "process_status": {
             "Failure": 101
           },
@@ -8727,7 +8727,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 1.276354355,
+          "duration": 2.838458657,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -8739,7 +8739,7 @@
         },
         {
           "phase": "Test",
-          "duration": 0.75686255,
+          "duration": 1.174851862,
           "process_status": {
             "Failure": 101
           },
@@ -8792,7 +8792,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 1.088368117,
+          "duration": 2.8655612,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -8804,7 +8804,7 @@
         },
         {
           "phase": "Test",
-          "duration": 0.755090951,
+          "duration": 0.822825412,
           "process_status": {
             "Failure": 101
           },
@@ -8857,7 +8857,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 1.5752734739999998,
+          "duration": 2.797486136,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -8869,7 +8869,7 @@
         },
         {
           "phase": "Test",
-          "duration": 0.809959981,
+          "duration": 1.074947831,
           "process_status": {
             "Failure": 101
           },
@@ -8922,7 +8922,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 1.222541969,
+          "duration": 2.728202584,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -8934,7 +8934,7 @@
         },
         {
           "phase": "Test",
-          "duration": 0.707997338,
+          "duration": 1.018089324,
           "process_status": {
             "Failure": 101
           },
@@ -8987,7 +8987,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 1.066404559,
+          "duration": 3.144188744,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -8999,7 +8999,7 @@
         },
         {
           "phase": "Test",
-          "duration": 0.761135225,
+          "duration": 0.957514156,
           "process_status": {
             "Failure": 101
           },
@@ -9052,7 +9052,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 0.976191976,
+          "duration": 2.603766635,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -9064,7 +9064,7 @@
         },
         {
           "phase": "Test",
-          "duration": 0.760146495,
+          "duration": 1.876987723,
           "process_status": {
             "Failure": 101
           },
@@ -9117,7 +9117,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 1.165715705,
+          "duration": 3.018389786,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -9129,7 +9129,7 @@
         },
         {
           "phase": "Test",
-          "duration": 0.710127998,
+          "duration": 1.114969059,
           "process_status": {
             "Failure": 101
           },
@@ -9182,7 +9182,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 1.2200647199999999,
+          "duration": 3.276127512,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -9194,7 +9194,7 @@
         },
         {
           "phase": "Test",
-          "duration": 0.761886472,
+          "duration": 1.217140322,
           "process_status": {
             "Failure": 101
           },
@@ -9247,7 +9247,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 0.958438767,
+          "duration": 3.56602099,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -9259,7 +9259,7 @@
         },
         {
           "phase": "Test",
-          "duration": 0.760311797,
+          "duration": 1.474882153,
           "process_status": {
             "Failure": 101
           },
@@ -9312,7 +9312,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 0.961841385,
+          "duration": 3.598648163,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -9324,7 +9324,7 @@
         },
         {
           "phase": "Test",
-          "duration": 0.759300353,
+          "duration": 1.5858444189999998,
           "process_status": {
             "Failure": 101
           },
@@ -9377,7 +9377,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 0.957088016,
+          "duration": 3.054654198,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -9389,7 +9389,7 @@
         },
         {
           "phase": "Test",
-          "duration": 0.704862878,
+          "duration": 1.077287018,
           "process_status": {
             "Failure": 101
           },
@@ -9442,7 +9442,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 1.024154961,
+          "duration": 3.314624131,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -9454,7 +9454,7 @@
         },
         {
           "phase": "Test",
-          "duration": 0.705137125,
+          "duration": 2.238937451,
           "process_status": {
             "Failure": 101
           },
@@ -9507,7 +9507,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 0.91631304,
+          "duration": 3.874512021,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -9519,7 +9519,7 @@
         },
         {
           "phase": "Test",
-          "duration": 0.654505469,
+          "duration": 1.075314794,
           "process_status": {
             "Failure": 101
           },
@@ -9572,7 +9572,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 1.121658643,
+          "duration": 3.113481594,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -9584,7 +9584,7 @@
         },
         {
           "phase": "Test",
-          "duration": 0.706308771,
+          "duration": 0.970015532,
           "process_status": {
             "Failure": 101
           },
@@ -9637,7 +9637,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 1.017295058,
+          "duration": 2.9286946560000002,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -9649,7 +9649,7 @@
         },
         {
           "phase": "Test",
-          "duration": 0.705880626,
+          "duration": 0.916104468,
           "process_status": {
             "Failure": 101
           },
@@ -9702,7 +9702,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 0.916476077,
+          "duration": 3.577510305,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -9714,7 +9714,7 @@
         },
         {
           "phase": "Test",
-          "duration": 0.705452239,
+          "duration": 1.048487299,
           "process_status": {
             "Failure": 101
           },
@@ -9767,7 +9767,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 0.969680185,
+          "duration": 3.174269697,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -9779,7 +9779,7 @@
         },
         {
           "phase": "Test",
-          "duration": 0.709824129,
+          "duration": 1.115860489,
           "process_status": {
             "Failure": 101
           },
@@ -9832,7 +9832,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 0.982576171,
+          "duration": 3.092380474,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -9844,7 +9844,7 @@
         },
         {
           "phase": "Test",
-          "duration": 1.961456046,
+          "duration": 3.806827654,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -9895,7 +9895,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 0.964481588,
+          "duration": 2.998197935,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -9907,7 +9907,7 @@
         },
         {
           "phase": "Test",
-          "duration": 0.653739276,
+          "duration": 0.817235052,
           "process_status": {
             "Failure": 101
           },
@@ -9960,7 +9960,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 0.960128123,
+          "duration": 3.0697926620000002,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -9972,7 +9972,7 @@
         },
         {
           "phase": "Test",
-          "duration": 0.662105413,
+          "duration": 0.957551785,
           "process_status": {
             "Failure": 101
           },
@@ -10025,7 +10025,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 0.957795822,
+          "duration": 2.546748154,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -10037,7 +10037,7 @@
         },
         {
           "phase": "Test",
-          "duration": 2.063906627,
+          "duration": 3.483061903,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -10088,7 +10088,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 0.980277311,
+          "duration": 3.007136878,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -10100,7 +10100,7 @@
         },
         {
           "phase": "Test",
-          "duration": 0.754433694,
+          "duration": 1.165560233,
           "process_status": {
             "Failure": 101
           },
@@ -10153,7 +10153,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 1.016313813,
+          "duration": 2.5634363159999998,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -10165,7 +10165,7 @@
         },
         {
           "phase": "Test",
-          "duration": 0.755286808,
+          "duration": 1.116832572,
           "process_status": {
             "Failure": 101
           },
@@ -10218,7 +10218,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 0.935760251,
+          "duration": 2.727230842,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -10230,7 +10230,7 @@
         },
         {
           "phase": "Test",
-          "duration": 2.110297436,
+          "duration": 3.634134589,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -10281,7 +10281,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 0.966905017,
+          "duration": 3.003524452,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -10293,7 +10293,7 @@
         },
         {
           "phase": "Test",
-          "duration": 0.90540397,
+          "duration": 1.26354752,
           "process_status": {
             "Failure": 101
           },
@@ -10346,7 +10346,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 1.238678819,
+          "duration": 4.815780904,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -10358,7 +10358,7 @@
         },
         {
           "phase": "Test",
-          "duration": 120.04000041,
+          "duration": 120.056026518,
           "process_status": "Timeout",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -10409,7 +10409,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 0.996689149,
+          "duration": 2.983958367,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -10421,7 +10421,7 @@
         },
         {
           "phase": "Test",
-          "duration": 0.80643646,
+          "duration": 1.33816195,
           "process_status": {
             "Failure": 101
           },
@@ -10474,7 +10474,7 @@
       "phase_results": [
         {
           "phase": "Build",
-          "duration": 0.888907586,
+          "duration": 2.439313351,
           "process_status": "Success",
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
@@ -10486,8 +10486,396 @@
         },
         {
           "phase": "Test",
-          "duration": 120.052968378,
+          "duration": 120.0475817,
           "process_status": "Timeout",
+          "argv": [
+            "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=ricemath-combinatorics@0.1.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "src/necklace.rs:58:22: replace <= with > in least_rotation",
+          "package": "ricemath-combinatorics",
+          "file": "src/necklace.rs",
+          "function": {
+            "function_name": "least_rotation",
+            "return_type": "-> usize",
+            "span": {
+              "start": {
+                "line": 13,
+                "column": 1
+              },
+              "end": {
+                "line": 66,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 58,
+              "column": 22
+            },
+            "end": {
+              "line": 58,
+              "column": 24
+            }
+          },
+          "replacement": ">",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "Timeout",
+      "log_path": "log/src__necklace.rs_line_58_col_22.log",
+      "diff_path": "diff/src__necklace.rs_line_58_col_22.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 2.865181512,
+          "process_status": "Success",
+          "argv": [
+            "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=ricemath-combinatorics@0.1.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 120.030894502,
+          "process_status": "Timeout",
+          "argv": [
+            "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=ricemath-combinatorics@0.1.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "src/necklace.rs:100:5: replace next_necklace -> Result<bool, Error> with Ok(false)",
+          "package": "ricemath-combinatorics",
+          "file": "src/necklace.rs",
+          "function": {
+            "function_name": "next_necklace",
+            "return_type": "-> Result<bool, Error>",
+            "span": {
+              "start": {
+                "line": 68,
+                "column": 1
+              },
+              "end": {
+                "line": 127,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 100,
+              "column": 5
+            },
+            "end": {
+              "line": 126,
+              "column": 6
+            }
+          },
+          "replacement": "Ok(false)",
+          "genre": "FnValue"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/src__necklace.rs_line_100_col_5_001.log",
+      "diff_path": "diff/src__necklace.rs_line_100_col_5_001.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 4.138562054,
+          "process_status": "Success",
+          "argv": [
+            "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=ricemath-combinatorics@0.1.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 1.33596329,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=ricemath-combinatorics@0.1.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "src/necklace.rs:101:38: replace || with && in next_necklace",
+          "package": "ricemath-combinatorics",
+          "file": "src/necklace.rs",
+          "function": {
+            "function_name": "next_necklace",
+            "return_type": "-> Result<bool, Error>",
+            "span": {
+              "start": {
+                "line": 68,
+                "column": 1
+              },
+              "end": {
+                "line": 127,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 101,
+              "column": 38
+            },
+            "end": {
+              "line": 101,
+              "column": 40
+            }
+          },
+          "replacement": "&&",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/src__necklace.rs_line_101_col_38.log",
+      "diff_path": "diff/src__necklace.rs_line_101_col_38.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 3.314252779,
+          "process_status": "Success",
+          "argv": [
+            "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=ricemath-combinatorics@0.1.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 1.11089271,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=ricemath-combinatorics@0.1.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "src/necklace.rs:101:32: replace >= with < in next_necklace",
+          "package": "ricemath-combinatorics",
+          "file": "src/necklace.rs",
+          "function": {
+            "function_name": "next_necklace",
+            "return_type": "-> Result<bool, Error>",
+            "span": {
+              "start": {
+                "line": 68,
+                "column": 1
+              },
+              "end": {
+                "line": 127,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 101,
+              "column": 32
+            },
+            "end": {
+              "line": 101,
+              "column": 34
+            }
+          },
+          "replacement": "<",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/src__necklace.rs_line_101_col_32.log",
+      "diff_path": "diff/src__necklace.rs_line_101_col_32.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 3.798864237,
+          "process_status": "Success",
+          "argv": [
+            "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=ricemath-combinatorics@0.1.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 1.7110761920000002,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=ricemath-combinatorics@0.1.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "src/necklace.rs:101:63: replace != with == in next_necklace",
+          "package": "ricemath-combinatorics",
+          "file": "src/necklace.rs",
+          "function": {
+            "function_name": "next_necklace",
+            "return_type": "-> Result<bool, Error>",
+            "span": {
+              "start": {
+                "line": 68,
+                "column": 1
+              },
+              "end": {
+                "line": 127,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 101,
+              "column": 63
+            },
+            "end": {
+              "line": 101,
+              "column": 65
+            }
+          },
+          "replacement": "==",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/src__necklace.rs_line_101_col_63.log",
+      "diff_path": "diff/src__necklace.rs_line_101_col_63.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 3.999802472,
+          "process_status": "Success",
+          "argv": [
+            "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=ricemath-combinatorics@0.1.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 1.424723314,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=ricemath-combinatorics@0.1.0"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "src/necklace.rs:108:57: replace < with == in next_necklace",
+          "package": "ricemath-combinatorics",
+          "file": "src/necklace.rs",
+          "function": {
+            "function_name": "next_necklace",
+            "return_type": "-> Result<bool, Error>",
+            "span": {
+              "start": {
+                "line": 68,
+                "column": 1
+              },
+              "end": {
+                "line": 127,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 108,
+              "column": 57
+            },
+            "end": {
+              "line": 108,
+              "column": 58
+            }
+          },
+          "replacement": "==",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/src__necklace.rs_line_108_col_57.log",
+      "diff_path": "diff/src__necklace.rs_line_108_col_57.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 3.441603727,
+          "process_status": "Success",
+          "argv": [
+            "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=ricemath-combinatorics@0.1.0"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 1.2767093,
+          "process_status": {
+            "Failure": 101
+          },
           "argv": [
             "/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
             "test",
@@ -10498,13 +10886,13 @@
       ]
     }
   ],
-  "total_mutants": 162,
+  "total_mutants": 168,
   "missed": 6,
-  "caught": 148,
-  "timeout": 4,
+  "caught": 153,
+  "timeout": 5,
   "unviable": 4,
   "success": 0,
-  "start_time": "2026-12-27T16:23:16.71187367Z",
+  "start_time": "2026-12-27T16:46:45.368240467Z",
   "end_time": null,
   "cargo_mutants_version": "27.1.0"
 }

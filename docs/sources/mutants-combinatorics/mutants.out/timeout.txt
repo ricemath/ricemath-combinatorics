@@ -2,3 +2,4 @@ src/arithmetic.rs:34:17: replace <= with > in cycle_length
 src/arithmetic.rs:285:28: replace % with / in order
 src/gray.rs:55:15: replace <<= with >>= in gray_decode
 src/necklace.rs:48:50: replace += with *= in least_rotation
+src/necklace.rs:58:22: replace <= with > in least_rotation
