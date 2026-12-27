@@ -10,7 +10,8 @@
 //!   of the last error, as UTF-8.
 //! - `rmc_release()` gives the memory back. The caller runs it after each call, also after an error.
 //!
-//! No function here uses `unsafe`. The buffer belongs to the module.
+//! The only unsafe use is the 5 exports above, each marked `#[unsafe(no_mangle)]`. There is no
+//! other unsafe code. The buffer belongs to the module.
 
 use rc::Error;
 use ricemath_combinatorics as rc;
