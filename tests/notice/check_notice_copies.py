@@ -21,7 +21,7 @@ def copies_match() -> list[str]:
     """Return the failures of the NOTICE copies in wasm/js and python/."""
     root = (ROOT / "NOTICE").read_bytes()
     failures = []
-    for copy in ("wasm/js/NOTICE", "python/NOTICE"):
+    for copy in ("wasm/js/NOTICE", "python/NOTICE", "go/NOTICE"):
         path = ROOT / copy
         if not path.is_file() or path.read_bytes() != root:
             failures.append(f"{copy} is missing or differs from NOTICE; run the gate to copy it")
