@@ -4,6 +4,10 @@ All counts, ranks, labels and positions are dimensionless integers. Lists are
 copied at the boundary. No function changes a caller's list. A next function
 returns None at the end. Invalid inputs raise CombinatoricsError; arithmetic
 overflow raises CombinatoricsOverflowError.
+
+Name asymmetry: `rank` and `permutation_rank` are the same function. `rank` is the
+permutation rank; `permutation_rank` is its alias. The other kinds have no short
+name (`combination_rank`, `set_partition_rank`).
 """
 
 import ctypes as c

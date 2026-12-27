@@ -102,7 +102,7 @@ Grade C. The gate ends with GATE GREEN (run with the default temporary folder: a
 | D5.3 | yes | scratch C program over target/release/libricemath_combinatorics_capi.a: `permutation_rank(NULL, 3, &r, &d)` -> 4 (NULL_POINTER); with a null detail -> 4, no crash; a valid call with a null detail -> 0 |
 | D5.4 | yes | python ctypes over the built C library: rank of the reverse of 0..33 equals 34! - 1 (above 2^64) and unrank returns it; `go test ./cgo/` -> ok. The value 2^128 - 1 itself was not drawn |
 | D5.5 | yes | capi/tests/replay.rs, go/replay_test.go, go/cgo/combinatoricscgo_test.go TestAgreementOnFixtureRows and python/tests/test_package.py replay the fixtures, all exact; they run in the gate |
-| D5.6 | no | F5: `grep -rn 'unsafe' wasm/src` -> `#[unsafe(no_mangle)]` on the 5 exports (wasm/src/lib.rs:356, 365); no wasm_bindgen; the exports need it, the module doc says no unsafe function |
+| D5.6 | closed | F5: `grep -rn 'unsafe' wasm/src` -> `#[unsafe(no_mangle)]` on the 5 exports (wasm/src/lib.rs:356, 365); no wasm_bindgen; the exports need it, the module doc says no unsafe function | Closed: module doc now names the 5 exports as the only unsafe use.
 | D5.7 | yes | all 24 functions are present in capi, wasm, go, go/cgo and python (gate step check_language_functions.py) |
 | D5.8 | yes | wasm built for wasm32-unknown-unknown; `node wasm/tests/replay.mjs` -> wasm replay ok: 2181 fixture checks; wasm calls `permutationRank([0,0])` and `permutationUnrank(100n,3)` throw CombinatoricsError kind invalid_input; Go half: go/combinatorics_test.go:26 |
 | D5.9 | yes | `node wasm/tests/replay.mjs` -> ok; `permutationRank` of the reversed 34 items -> bigint 295232799039604140847618609643519999999n = 34! - 1 (exact above 2^53) |
@@ -112,7 +112,7 @@ Grade C. The gate ends with GATE GREEN (run with the default temporary folder: a
 | D5.13 | yes | all 24 functions are present in capi, wasm, go, go/cgo and python (gate step check_language_functions.py) |
 | D5.14 | yes | all 24 functions are present in capi, wasm, go, go/cgo and python (gate step check_language_functions.py) |
 | D5.15 | yes | `python3 -I python/tests/run.py <wheel>` -> Ran 8 tests, OK; test_errors (python/tests/test_package.py:119-146) checks ValueError and OverflowError kinds; rank above 2^64 is exact |
-| D5.16 | no | F6: python/pyrmathcombinatorics/__init__.py exports `rank` and the alias `permutation_rank` (line 188); the module docstring does not state the name asymmetry (python/README.md line 65 does) |
+| D5.16 | closed | F6: python/pyrmathcombinatorics/__init__.py exports `rank` and the alias `permutation_rank` (line 188); the module docstring does not state the name asymmetry (python/README.md line 65 does) | Closed: module docstring states rank and permutation_rank are the same function.
 | D5.17 | yes | `node wasm/tests/replay.mjs` -> wasm replay ok: 2181 fixture checks (rank, inverse, inversions, order, cycle_type, compose, gray_encode rows); Python replayed 181 of 181 fresh points with 0 differences |
 | D5.18 | yes | capi/tests/replay.rs, go/replay_test.go, go/cgo/combinatoricscgo_test.go TestAgreementOnFixtureRows and python/tests/test_package.py replay the fixtures, all exact; they run in the gate |
 | D5.19 | yes | `grep -rn pyo3 --include=*.toml .` -> no output: pyo3 is not present, not a finding; PLAN.md Rows 5 names C library, wasm, Python |
