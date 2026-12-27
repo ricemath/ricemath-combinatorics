@@ -2,3 +2,4 @@
 - Tests: Rust or script under tests/ (project has no pytest).
 - Done: README install section + tests/python_readme.rs (3 pass, clippy/fmt clean). Next: verify build steps, run gate.
 - 2026-12-27T22:37:41Z launcher: no commit for 60 s; 120 s elapsed. Files changed so far: docs/worker-notes/demand-ceaa7c5f13384feeab4d7aaa5b3693dc.md, python/README.md, tests/python_readme.rs.
+- 2026-12-27T22:38:42Z launcher: no commit for 60 s; 181 s elapsed. Files changed so far: docs/worker-notes/demand-ceaa7c5f13384feeab4d7aaa5b3693dc.md, python/README.md, tests/python_readme.rs.
