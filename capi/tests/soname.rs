@@ -19,7 +19,14 @@ fn built_library() -> PathBuf {
     let path = root.join("target/release").join(LIB);
     if !path.exists() {
         let status = Command::new(env!("CARGO"))
-            .args(["build", "--offline", "--locked", "--release", "-p", "ricemath-combinatorics-capi"])
+            .args([
+                "build",
+                "--offline",
+                "--locked",
+                "--release",
+                "-p",
+                "ricemath-combinatorics-capi",
+            ])
             .current_dir(&root)
             .status()
             .expect("cargo build");
