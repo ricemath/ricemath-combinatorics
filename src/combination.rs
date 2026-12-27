@@ -4,7 +4,7 @@ use crate::Error;
 
 const RULE: &str = "must rise strictly, with each item less than n";
 
-/// The binomial number `C(n, k)`, by exact division. `None` when a step does not fit in `u128`.
+/// The binomial number `C(n, k)`. `None` when the value does not fit in `u128`.
 fn binomial(n: usize, k: usize) -> Option<u128> {
     if k > n {
         return Some(0);
@@ -13,7 +13,14 @@ fn binomial(n: usize, k: usize) -> Option<u128> {
     let base = (n - k) as u128;
     let mut result = 1_u128;
     for i in 1..=k as u128 {
-        result = result.checked_mul(base + i)? / i;
+        let numerator = base + i;
+        let (mut a, mut b) = (numerator, i);
+        while b != 0 {
+            (a, b) = (b, a % b);
+        }
+        // Cancel the common factor first. The remaining divisor is coprime
+        // to the numerator, so it divides result exactly.
+        result = (result / (i / a)).checked_mul(numerator / a)?;
     }
     Some(result)
 }
