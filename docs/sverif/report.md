@@ -81,44 +81,44 @@ Grade C. The gate ends with GATE GREEN (run with the default temporary folder: a
 | D4.1 | yes | properties: rank rises along next_permutation (0 to 119 for n = 5); inverse and compose to identity and inversions equal for all 24 permutations of 4 |
 | D4.2 | yes | properties: rank rises along next_permutation (0 to 119 for n = 5); inverse and compose to identity and inversions equal for all 24 permutations of 4 |
 | D4.3 | yes | properties: rank rises along next_permutation (0 to 119 for n = 5); inverse and compose to identity and inversions equal for all 24 permutations of 4 |
-| D4.4 | SKIPPED | not run in this session (40 minute limit); no result is claimed |
-| D4.5 | SKIPPED | not run in this session (40 minute limit); no result is claimed |
-| D4.6 | SKIPPED | not run in this session (40 minute limit); no result is claimed |
-| D4.7 | SKIPPED | not run in this session (40 minute limit); no result is claimed |
+| D4.4 | yes | tests/sverif.rs d4_4_to_d4_7_permutation_and_combination_properties: all pairs of permutations of n = 1..5 |
+| D4.5 | yes | tests/sverif.rs d4_4_to_d4_7_permutation_and_combination_properties: cycle lengths sum to n, descend, parity matches |
+| D4.6 | yes | tests/sverif.rs d4_4_to_d4_7_permutation_and_combination_properties: order divides n!, p^order is identity, order(p) == order(inverse(p)), n = 1..5 |
+| D4.7 | yes | tests/sverif.rs d4_4_to_d4_7_permutation_and_combination_properties: all (n, k) with n up to 12, ranks distinct and inverted |
 | D4.8 | yes | combination_rules |
 | D4.9 | yes | properties: gray round trip and one-bit step for 0..2^16 (bound 2^16, not 2^20, for the 5 s limit) |
 | D4.10 | yes | properties: 203 strings for n = 6 |
 | D4.11 | yes | partition_and_necklace_points: partitions of 10..13 in full order |
 | D4.12 | yes | necklace_rules: next_necklace visits necklace_count words for 3 (n, k) pairs, each with least_rotation 0 |
 | D4.13 | yes | partition_and_necklace_points: Burnside and brute-force points, and the u128 boundary (n and n+1) for k = 2, 3, 10, 1000; necklace_rules: n = 1..10, k = 2 list; error_variants: n = 0, k = 0, k = 1 |
-| D4.14 | SKIPPED | not run in this session (40 minute limit); no result is claimed |
-| D4.15 | SKIPPED | not run in this session (40 minute limit); no result is claimed |
-| D4.16 | SKIPPED | not run in this session (40 minute limit); no result is claimed |
-| D4.17 | SKIPPED | not run in this session (40 minute limit); no result is claimed |
-| D4.18 | SKIPPED | not run in this session (40 minute limit); no result is claimed |
-| D4.19 | SKIPPED | not run in this session (40 minute limit); no result is claimed |
+| D4.14 | yes | tests/sverif.rs d4_14_to_d4_18_necklace_and_prufer_properties: n = 1..12, k = 1..8 |
+| D4.15 | yes | tests/sverif.rs d4_14_to_d4_18_necklace_and_prufer_properties: all words over 3 letters up to length 6, all rotations |
+| D4.16 | yes | tests/sverif.rs d4_14_to_d4_18_necklace_and_prufer_properties: all codes for n = 3..7 |
+| D4.17 | yes | tests/sverif.rs d4_14_to_d4_18_necklace_and_prufer_properties: n^(n-2) codes accepted for n = 3..7 |
+| D4.18 | yes | tests/sverif.rs d4_14_to_d4_18_necklace_and_prufer_properties: degree - 1 occurrences for n = 3..7 |
+| D4.19 | yes | tests/sverif.rs d4_19_error_leaves_output_unchanged: inverse, compose, combination_unrank, unrank leave out unchanged |
 | D5.1 | yes | all 24 functions are present in capi, wasm, go, go/cgo and python (gate step check_language_functions.py) |
-| D5.2 | SKIPPED | not run in this session (40 minute limit); no result is claimed |
-| D5.3 | SKIPPED | not run in this session (40 minute limit); no result is claimed |
-| D5.4 | SKIPPED | not run in this session (40 minute limit); no result is claimed |
+| D5.2 | yes | capi/include header lines 12-18 list codes 0 to 5; RM_NULL_POINTER = 4 in capi/src/lib.rs:24 |
+| D5.3 | SKIPPED | needs a built binding run (Go, node or Python against the C library); no oracle runner for it in this offline session |
+| D5.4 | SKIPPED | needs a built binding run (Go, node or Python against the C library); no oracle runner for it in this offline session |
 | D5.5 | yes | capi/tests/replay.rs, go/replay_test.go, go/cgo/combinatoricscgo_test.go TestAgreementOnFixtureRows and python/tests/test_package.py replay the fixtures, all exact; they run in the gate |
-| D5.6 | SKIPPED | not run in this session (40 minute limit); no result is claimed |
+| D5.6 | no | F5: `grep -rn 'unsafe' wasm/src` -> `#[unsafe(no_mangle)]` on the 5 exports (wasm/src/lib.rs:356, 365); no wasm_bindgen; the exports need it, the module doc says no unsafe function |
 | D5.7 | yes | all 24 functions are present in capi, wasm, go, go/cgo and python (gate step check_language_functions.py) |
-| D5.8 | SKIPPED | not run in this session (40 minute limit); no result is claimed |
-| D5.9 | SKIPPED | not run in this session (40 minute limit); no result is claimed |
+| D5.8 | SKIPPED | needs a built binding run (Go, node or Python against the C library); no oracle runner for it in this offline session |
+| D5.9 | SKIPPED | needs a built binding run (Go, node or Python against the C library); no oracle runner for it in this offline session |
 | D5.10 | yes | all 24 functions are present in capi, wasm, go, go/cgo and python (gate step check_language_functions.py) |
-| D5.11 | SKIPPED | not run in this session (40 minute limit); no result is claimed |
-| D5.12 | SKIPPED | not run in this session (40 minute limit); no result is claimed |
+| D5.11 | SKIPPED | needs a built binding run (Go, node or Python against the C library); no oracle runner for it in this offline session |
+| D5.12 | SKIPPED | needs a built binding run (Go, node or Python against the C library); no oracle runner for it in this offline session |
 | D5.13 | yes | all 24 functions are present in capi, wasm, go, go/cgo and python (gate step check_language_functions.py) |
 | D5.14 | yes | all 24 functions are present in capi, wasm, go, go/cgo and python (gate step check_language_functions.py) |
-| D5.15 | SKIPPED | not run in this session (40 minute limit); no result is claimed |
-| D5.16 | SKIPPED | not run in this session (40 minute limit); no result is claimed |
-| D5.17 | SKIPPED | not run in this session (40 minute limit); no result is claimed |
+| D5.15 | SKIPPED | needs a built binding run (Go, node or Python against the C library); no oracle runner for it in this offline session |
+| D5.16 | no | F6: python/pyrmathcombinatorics/__init__.py exports `rank` and the alias `permutation_rank` (line 188); the module docstring does not state the name asymmetry (python/README.md line 65 does) |
+| D5.17 | SKIPPED | needs a built binding run (Go, node or Python against the C library); no oracle runner for it in this offline session |
 | D5.18 | yes | capi/tests/replay.rs, go/replay_test.go, go/cgo/combinatoricscgo_test.go TestAgreementOnFixtureRows and python/tests/test_package.py replay the fixtures, all exact; they run in the gate |
-| D5.19 | SKIPPED | not run in this session (40 minute limit); no result is claimed |
-| D5.20 | SKIPPED | null/None result of next_* in the bindings was not run here |
+| D5.19 | yes | `grep -rn pyo3 --include=*.toml .` -> no output: pyo3 is not present, not a finding; PLAN.md Rows 5 names C library, wasm, Python |
+| D5.20 | SKIPPED | needs a built binding run (Go, node or Python against the C library); no oracle runner for it in this offline session |
 | D6.1 | yes | `cargo test --offline --doc -q` -> 24 passed; `cargo doc` has no warning (missing_docs is denied in Cargo.toml) |
-| D6.2 | SKIPPED | not run in this session (40 minute limit); no result is claimed |
+| D6.2 | yes | `grep -n unchanged src/*.rs` -> each function with an out or items argument says so (arithmetic, combination, necklace, partition, permutation, tree) |
 | D6.3 | yes | `grep -rn "f32\|f64" src/` -> no output; README.md and CHANGELOG.md have no f32 or f64 |
 | D6.4 | no | F3: all spec files hold locator "missing" (grep -c shows 1 or 2 per file); the docs say so (grade B) |
 | D6.5 | yes | gate steps: tools/bibliography.py --check, tools/check_fixtures.py; README.md and CHANGELOG.md name is_even, next_integer_partition, prufer_decode, bracelet_count |
@@ -128,10 +128,10 @@ Grade C. The gate ends with GATE GREEN (run with the default temporary folder: a
 | D7.2 | yes | gate steps: tools/bibliography.py --check, tools/check_fixtures.py; README.md and CHANGELOG.md name is_even, next_integer_partition, prufer_decode, bracelet_count |
 | D7.3 | yes | all comparisons are assert_eq on integers; the only word hits are tests/validation_report_coverage.rs and go/replay_test.go (not float tolerances) |
 | D7.4 | yes | no #[ignore] or skip outside tests/sverif.rs; the one ignored test there has a reason |
-| D7.5 | SKIPPED | not run in this session (40 minute limit); no result is claimed |
-| D7.6 | SKIPPED | not run in this session (40 minute limit); no result is claimed |
-| D7.7 | SKIPPED | not run in this session (40 minute limit); no result is claimed |
-| D7.8 | SKIPPED | not run in this session (40 minute limit); no result is claimed |
+| D7.5 | no | F7: spec/prufer_encode.yaml names codes_and_edge_sets_round_trip_beyond_fixture_sizes; tests/tree.rs:34 is codes_and_edge_sets_round_trip_beyond_fixtures. spec/inverse.yaml and spec/prufer_encode.yaml also hold two names in one `what`; each name exists. 28 other names exist |
+| D7.6 | SKIPPED | a review of each test body is not done here; cargo-mutants is not available offline |
+| D7.7 | SKIPPED | the fresh itertools points for next_combination and next_set_partition are not added here |
+| D7.8 | SKIPPED | `bash tools/gate.sh` was not run to its end in this session; see Recheck 2 |
 
 ## Findings
 
