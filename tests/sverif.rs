@@ -626,3 +626,43 @@ fn d4_19_error_leaves_output_unchanged() {
     assert!(unrank(99, &mut out).is_err());
     assert_eq!(out, [9; 3]);
 }
+
+/// D3.27: a table of edge calls; no call panics (run in the debug and the release profile).
+#[test]
+fn d3_27_edge_calls_do_not_panic() {
+    let big = usize::MAX;
+    let mut e: [usize; 0] = [];
+    let mut b = [0_usize; 4];
+    let bad = [3_usize, 3, 3];
+    let _ = inverse(&[], &mut e);
+    let _ = inverse(&bad, &mut b);
+    let _ = compose(&[], &[], &mut e);
+    let _ = compose(&bad, &[0], &mut b);
+    let _ = inversions(&[big, 0]);
+    let _ = is_even(&[]);
+    let _ = cycle_type(&bad, &mut b);
+    let _ = order(&[]);
+    let _ = combination_rank(big, &[0, big]);
+    let _ = combination_unrank(big, u128::MAX, &mut b);
+    let _ = combination_unrank(0, 0, &mut e);
+    let _ = next_combination(big, &mut [big - 1, big]);
+    let _ = gray_decode(u64::MAX);
+    let _ = gray_encode(u64::MAX);
+    let _ = least_rotation::<usize>(&[]);
+    let _ = next_necklace(0, &mut b);
+    let _ = next_necklace(big, &mut b);
+    let _ = necklace_count(big, big);
+    let _ = bracelet_count(0, 0);
+    let _ = bracelet_count(big, 2);
+    let _ = set_partition_rank(&[big]);
+    let _ = set_partition_unrank(u128::MAX, &mut b);
+    let _ = next_set_partition(&mut [big, big]);
+    let _ = next_integer_partition(&mut b, big);
+    let _ = rank(&[big]);
+    let _ = unrank(u128::MAX, &mut b);
+    let mut long = [0_usize; 40];
+    let _ = unrank(u128::MAX, &mut long);
+    let _ = next_permutation(&mut [0_usize; 0]);
+    let _ = prufer_encode(big, &[0, 1], &mut b, &mut [0_usize; 2]);
+    let _ = prufer_decode(&[big], &mut b, &mut [0_usize; 3]);
+}
