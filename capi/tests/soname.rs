@@ -6,6 +6,7 @@ use std::process::Command;
 
 const LIB: &str = "libricemath_combinatorics_capi.so";
 
+#[cfg(test)]
 fn workspace_root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("..")
@@ -14,6 +15,7 @@ fn workspace_root() -> PathBuf {
 }
 
 // Builds the release library when it is absent, then returns its path.
+#[cfg(test)]
 fn built_library() -> PathBuf {
     let root = workspace_root();
     let path = root.join("target/release").join(LIB);
@@ -36,6 +38,7 @@ fn built_library() -> PathBuf {
     path
 }
 
+#[cfg(test)]
 fn readelf_dynamic(file: &Path) -> String {
     let out = Command::new("readelf")
         .arg("-d")
@@ -46,6 +49,7 @@ fn readelf_dynamic(file: &Path) -> String {
     String::from_utf8_lossy(&out.stdout).into_owned()
 }
 
+#[cfg(test)]
 fn needed_entries(dynamic: &str) -> Vec<String> {
     dynamic
         .lines()
