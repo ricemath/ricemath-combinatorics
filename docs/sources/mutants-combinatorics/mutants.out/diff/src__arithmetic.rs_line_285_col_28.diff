@@ -1,0 +1,20 @@
+--- src/arithmetic.rs
++++ replace % with / in order
+@@ -277,16 +277,16 @@
+ /// - Status: complete.
+ pub fn order(p: &[usize]) -> Result<u128, Error> {
+     validate(p, "p")?;
+     let mut result = 1_u128;
+     for length in lengths(p) {
+         let length = length as u128;
+         let (mut a, mut b) = (result, length);
+         while b != 0 {
+-            (a, b) = (b, a % b);
++            (a, b) = (b, a / /* ~ changed by cargo-mutants ~ */ b);
+         }
+         result = (result / a)
+             .checked_mul(length)
+             .ok_or(Error::Overflow { function: "order" })?;
+     }
+     Ok(result)
+ }

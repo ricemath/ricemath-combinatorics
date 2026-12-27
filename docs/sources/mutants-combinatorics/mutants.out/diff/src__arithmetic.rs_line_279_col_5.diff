@@ -1,0 +1,26 @@
+--- src/arithmetic.rs
++++ replace order -> Result<u128, Error> with Ok(0)
+@@ -271,22 +271,10 @@
+ /// # References
+ ///
+ /// - Kind: derived.
+ /// - Method: `docs/methods/arithmetic.md#order`.
+ /// - Order (group theory) (web, n.d.): see-also, missing; nobody read it.
+ /// - Least common multiple (web, n.d.): see-also, missing; nobody read it.
+ /// - Status: complete.
+ pub fn order(p: &[usize]) -> Result<u128, Error> {
+-    validate(p, "p")?;
+-    let mut result = 1_u128;
+-    for length in lengths(p) {
+-        let length = length as u128;
+-        let (mut a, mut b) = (result, length);
+-        while b != 0 {
+-            (a, b) = (b, a % b);
+-        }
+-        result = (result / a)
+-            .checked_mul(length)
+-            .ok_or(Error::Overflow { function: "order" })?;
+-    }
+-    Ok(result)
++    Ok(0) /* ~ changed by cargo-mutants ~ */
+ }

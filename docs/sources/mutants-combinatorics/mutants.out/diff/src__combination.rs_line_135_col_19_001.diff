@@ -1,0 +1,21 @@
+--- src/combination.rs
++++ replace += with -= in combination_unrank
+@@ -127,17 +127,17 @@
+     let mut value = 0_usize;
+     for (i, slot) in out.iter_mut().enumerate() {
+         loop {
+             let block = binomial(n - 1 - value, k - 1 - i).ok_or_else(overflow)?;
+             if rest < block {
+                 break;
+             }
+             rest -= block;
+-            value += 1;
++            value -= /* ~ changed by cargo-mutants ~ */ 1;
+         }
+         *slot = value;
+         value += 1;
+     }
+     Ok(())
+ }
+ 
+ /// Changes a subset into the next subset of the same size in dictionary order. Use it in a loop to visit every subset once.

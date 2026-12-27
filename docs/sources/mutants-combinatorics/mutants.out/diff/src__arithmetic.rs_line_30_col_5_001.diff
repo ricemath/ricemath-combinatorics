@@ -1,0 +1,30 @@
+--- src/arithmetic.rs
++++ replace cycle_length -> Option<usize> with Some(0)
+@@ -22,26 +22,17 @@
+             found: out.len(),
+         });
+     }
+     Ok(())
+ }
+ 
+ // Only the smallest point of a cycle gives its length. The input is validated first.
+ fn cycle_length(p: &[usize], start: usize) -> Option<usize> {
+-    let mut current = start;
+-    let mut length = 0;
+-    while let Some(&next) = p.get(current) {
+-        length += 1;
+-        if next <= start {
+-            return (next == start).then_some(length);
+-        }
+-        current = next;
+-    }
+-    None
++    Some(0) /* ~ changed by cargo-mutants ~ */
+ }
+ 
+ fn lengths(p: &[usize]) -> impl Iterator<Item = usize> + '_ {
+     (0..p.len()).filter_map(|start| cycle_length(p, start))
+ }
+ 
+ /// Writes the permutation that undoes `p`. Use it to go back from where each item went to where it came from.
+ ///

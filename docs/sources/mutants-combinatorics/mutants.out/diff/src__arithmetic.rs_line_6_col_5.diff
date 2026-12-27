@@ -1,0 +1,26 @@
+--- src/arithmetic.rs
++++ replace validate -> Result<(), Error> with Ok(())
+@@ -1,22 +1,14 @@
+ //! Arithmetic on permutations of `0..p.len()`, with caller-owned output buffers.
+ 
+ use crate::Error;
+ 
+ fn validate(p: &[usize], name: &'static str) -> Result<(), Error> {
+-    for (i, &value) in p.iter().enumerate() {
+-        if value >= p.len() || p.iter().take(i).any(|&earlier| earlier == value) {
+-            return Err(Error::InvalidInput {
+-                name,
+-                reason: "must hold each of 0..n one time",
+-            });
+-        }
+-    }
+-    Ok(())
++    Ok(()) /* ~ changed by cargo-mutants ~ */
+ }
+ 
+ fn capacity(out: &[usize], expected: usize) -> Result<(), Error> {
+     if out.len() < expected {
+         return Err(Error::Length {
+             name: "out",
+             expected,
+             found: out.len(),

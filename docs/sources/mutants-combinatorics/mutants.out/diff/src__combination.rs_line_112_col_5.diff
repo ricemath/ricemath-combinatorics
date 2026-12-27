@@ -1,0 +1,49 @@
+--- src/combination.rs
++++ replace combination_unrank -> Result<(), Error> with Ok(())
+@@ -104,45 +104,17 @@
+ /// # References
+ ///
+ /// - Kind: textbook.
+ /// - Method: `docs/methods/combination.md#combination_unrank`.
+ /// - Combinatorial number system (web, n.d.): formula, missing; nobody read it.
+ /// - Binomial coefficient (web, n.d.): formula, missing; nobody read it.
+ /// - Status: not complete; the source is not yet read (docs/missing-citations.txt).
+ pub fn combination_unrank(n: usize, rank: u128, out: &mut [usize]) -> Result<(), Error> {
+-    let k = out.len();
+-    if k > n {
+-        return Err(Error::InvalidInput {
+-            name: "out",
+-            reason: "must not have more items than n",
+-        });
+-    }
+-    let total = binomial(n, k).ok_or_else(overflow)?;
+-    if rank >= total {
+-        return Err(Error::InvalidInput {
+-            name: "rank",
+-            reason: "must be less than the number of subsets",
+-        });
+-    }
+-    let mut rest = rank;
+-    let mut value = 0_usize;
+-    for (i, slot) in out.iter_mut().enumerate() {
+-        loop {
+-            let block = binomial(n - 1 - value, k - 1 - i).ok_or_else(overflow)?;
+-            if rest < block {
+-                break;
+-            }
+-            rest -= block;
+-            value += 1;
+-        }
+-        *slot = value;
+-        value += 1;
+-    }
+-    Ok(())
++    Ok(()) /* ~ changed by cargo-mutants ~ */
+ }
+ 
+ /// Changes a subset into the next subset of the same size in dictionary order. Use it in a loop to visit every subset once.
+ ///
+ /// Changes `items` to the next subset of `0..n` in lexicographic order. Returns `false` when
+ /// there is no next subset: `items` then holds the first subset `0, 1, ...`. Returns `false`
+ /// and changes nothing when `items` is not a valid subset of `0..n`.
+ ///

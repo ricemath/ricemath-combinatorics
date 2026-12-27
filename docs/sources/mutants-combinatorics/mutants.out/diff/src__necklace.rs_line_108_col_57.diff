@@ -1,0 +1,21 @@
+--- src/necklace.rs
++++ replace < with == in next_necklace
+@@ -100,17 +100,17 @@
+     alphabet(k)?;
+     if items.iter().any(|&x| x >= k) || least_rotation(items) != 0 {
+         return Err(Error::InvalidInput {
+             name: "items",
+             reason: "must be a least rotation with symbols below k",
+         });
+     }
+     loop {
+-        let Some(index) = items.iter().rposition(|&x| x < k - 1) else {
++        let Some(index) = items.iter().rposition(|&x| x == /* ~ changed by cargo-mutants ~ */ k - 1) else {
+             items.fill(0);
+             return Ok(false);
+         };
+         if let Some(slot) = items.get_mut(index) {
+             *slot += 1;
+         }
+         let period = index + 1;
+         for j in period..items.len() {

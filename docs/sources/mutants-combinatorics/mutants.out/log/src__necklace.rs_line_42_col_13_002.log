@@ -1,0 +1,285 @@
+
+*** src/necklace.rs:42:13: replace < with <= in least_rotation
+
+*** mutation diff:
+--- src/necklace.rs
++++ replace < with <= in least_rotation
+@@ -34,17 +34,17 @@
+ /// - Method: `docs/methods/necklace.md#least_rotation`.
+ /// - Lexicographically least circular substrings (paper, 1980): algorithm, missing; nobody read it.
+ /// - Lexicographically minimal string rotation (web, n.d.): algorithm, missing; nobody read it.
+ /// - Status: not complete; the source is not yet read (docs/missing-citations.txt).
+ #[must_use]
+ pub fn least_rotation<T: Ord>(items: &[T]) -> usize {
+     let n = items.len();
+     let (mut i, mut j, mut offset) = (0_usize, 1_usize, 0_usize);
+-    while i < n && j < n && offset < n {
++    while i <= /* ~ changed by cargo-mutants ~ */ n && j < n && offset < n {
+         let pair = items
+             .get(rotated(i, offset, n))
+             .zip(items.get(rotated(j, offset, n)));
+         let Some((a, b)) = pair else { break };
+         match a.cmp(b) {
+             core::cmp::Ordering::Equal => offset += 1,
+             core::cmp::Ordering::Greater => {
+                 i = i.saturating_add(offset).saturating_add(1);
+
+
+*** /data/cache/home-kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo test --no-run --verbose --package=ricemath-combinatorics@0.1.0
+    Blocking waiting for file lock on package cache
+       Dirty ricemath-combinatorics v0.1.0 (/tmp/cargo-mutants-work-jwWbyz.tmp): the file `src/necklace.rs` has changed (1798388223.985646117s, 1s after last build at 1798388222.180652942s)
+   Compiling ricemath-combinatorics v0.1.0 (/tmp/cargo-mutants-work-jwWbyz.tmp)
+     Running `/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/rustc --crate-name ricemath_combinatorics --edition=2024 src/lib.rs --error-format=json --json=diagnostic-rendered-ansi,artifacts,future-incompat,unused-externs-silent --emit=dep-info,link -C embed-bitcode=no -C debuginfo=2 --deny=rust_2018_idioms '--deny=clippy::pedantic' '--deny=clippy::all' '--deny=clippy::unwrap_used' --deny=unused_qualifications --deny=unsafe_op_in_unsafe_fn --deny=unreachable_pub '--deny=clippy::unreachable' '--deny=clippy::unimplemented' '--deny=clippy::undocumented_unsafe_blocks' --deny=trivial_numeric_casts --deny=trivial_casts '--deny=clippy::todo' '--deny=clippy::std_instead_of_core' '--deny=clippy::print_stdout' '--deny=clippy::print_stderr' '--deny=clippy::panic' '--deny=clippy::multiple_unsafe_ops_per_block' --deny=missing_docs --deny=missing_debug_implementations '--allow=clippy::many_single_char_names' '--deny=clippy::lossy_float_literal' '--deny=clippy::indexing_slicing' '--deny=clippy::float_cmp_const' '--deny=clippy::expect_used' '--deny=clippy::dbg_macro' '--deny=clippy::cognitive_complexity' '--deny=clippy::allow_attributes_without_reason' '--deny=clippy::allow_attributes' --test --cfg 'feature="default"' --cfg 'feature="std"' --check-cfg 'cfg(docsrs,test)' --check-cfg 'cfg(feature, values("default", "std"))' -C metadata=080332d39db19eda -C extra-filename=-1be1d9b3cbf17921 --out-dir /tmp/cargo-mutants-work-jwWbyz.tmp/target/debug/build/ricemath-combinatorics/1be1d9b3cbf17921/out -C incremental=/tmp/cargo-mutants-work-jwWbyz.tmp/target/debug/incremental --force-warn=unused_crate_dependencies`
+     Running `/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/rustc --crate-name ricemath_combinatorics --edition=2024 src/lib.rs --error-format=json --json=diagnostic-rendered-ansi,artifacts,future-incompat,unused-externs-silent --crate-type lib --emit=dep-info,metadata,link -C embed-bitcode=no -C debuginfo=2 --deny=rust_2018_idioms '--deny=clippy::pedantic' '--deny=clippy::all' '--deny=clippy::unwrap_used' --deny=unused_qualifications --deny=unsafe_op_in_unsafe_fn --deny=unreachable_pub '--deny=clippy::unreachable' '--deny=clippy::unimplemented' '--deny=clippy::undocumented_unsafe_blocks' --deny=trivial_numeric_casts --deny=trivial_casts '--deny=clippy::todo' '--deny=clippy::std_instead_of_core' '--deny=clippy::print_stdout' '--deny=clippy::print_stderr' '--deny=clippy::panic' '--deny=clippy::multiple_unsafe_ops_per_block' --deny=missing_docs --deny=missing_debug_implementations '--allow=clippy::many_single_char_names' '--deny=clippy::lossy_float_literal' '--deny=clippy::indexing_slicing' '--deny=clippy::float_cmp_const' '--deny=clippy::expect_used' '--deny=clippy::dbg_macro' '--deny=clippy::cognitive_complexity' '--deny=clippy::allow_attributes_without_reason' '--deny=clippy::allow_attributes' --cfg 'feature="default"' --cfg 'feature="std"' --check-cfg 'cfg(docsrs,test)' --check-cfg 'cfg(feature, values("default", "std"))' -C metadata=c7514129773a8e28 -C extra-filename=-d6b1cfc53f4df708 --out-dir /tmp/cargo-mutants-work-jwWbyz.tmp/target/debug/build/ricemath-combinatorics/d6b1cfc53f4df708/out -C incremental=/tmp/cargo-mutants-work-jwWbyz.tmp/target/debug/incremental --force-warn=unused_crate_dependencies`
+     Running `/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/rustc --crate-name combination --edition=2024 tests/combination.rs --error-format=json --json=diagnostic-rendered-ansi,artifacts,future-incompat,unused-externs-silent --emit=dep-info,link -C embed-bitcode=no -C debuginfo=2 --deny=rust_2018_idioms '--deny=clippy::pedantic' '--deny=clippy::all' '--deny=clippy::unwrap_used' --deny=unused_qualifications --deny=unsafe_op_in_unsafe_fn --deny=unreachable_pub '--deny=clippy::unreachable' '--deny=clippy::unimplemented' '--deny=clippy::undocumented_unsafe_blocks' --deny=trivial_numeric_casts --deny=trivial_casts '--deny=clippy::todo' '--deny=clippy::std_instead_of_core' '--deny=clippy::print_stdout' '--deny=clippy::print_stderr' '--deny=clippy::panic' '--deny=clippy::multiple_unsafe_ops_per_block' --deny=missing_docs --deny=missing_debug_implementations '--allow=clippy::many_single_char_names' '--deny=clippy::lossy_float_literal' '--deny=clippy::indexing_slicing' '--deny=clippy::float_cmp_const' '--deny=clippy::expect_used' '--deny=clippy::dbg_macro' '--deny=clippy::cognitive_complexity' '--deny=clippy::allow_attributes_without_reason' '--deny=clippy::allow_attributes' --test --cfg 'feature="default"' --cfg 'feature="std"' --check-cfg 'cfg(docsrs,test)' --check-cfg 'cfg(feature, values("default", "std"))' -C metadata=02c36fe3fcc1bbbf -C extra-filename=-e12c4cbd1588b9d1 --out-dir /tmp/cargo-mutants-work-jwWbyz.tmp/target/debug/build/ricemath-combinatorics/e12c4cbd1588b9d1/out -C incremental=/tmp/cargo-mutants-work-jwWbyz.tmp/target/debug/incremental --extern ricemath_combinatorics=/tmp/cargo-mutants-work-jwWbyz.tmp/target/debug/build/ricemath-combinatorics/d6b1cfc53f4df708/out/libricemath_combinatorics-d6b1cfc53f4df708.rlib --force-warn=unused_crate_dependencies`
+     Running `/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/rustc --crate-name platform_tests_workflow --edition=2024 tests/platform_tests_workflow.rs --error-format=json --json=diagnostic-rendered-ansi,artifacts,future-incompat,unused-externs-silent --emit=dep-info,link -C embed-bitcode=no -C debuginfo=2 --deny=rust_2018_idioms '--deny=clippy::pedantic' '--deny=clippy::all' '--deny=clippy::unwrap_used' --deny=unused_qualifications --deny=unsafe_op_in_unsafe_fn --deny=unreachable_pub '--deny=clippy::unreachable' '--deny=clippy::unimplemented' '--deny=clippy::undocumented_unsafe_blocks' --deny=trivial_numeric_casts --deny=trivial_casts '--deny=clippy::todo' '--deny=clippy::std_instead_of_core' '--deny=clippy::print_stdout' '--deny=clippy::print_stderr' '--deny=clippy::panic' '--deny=clippy::multiple_unsafe_ops_per_block' --deny=missing_docs --deny=missing_debug_implementations '--allow=clippy::many_single_char_names' '--deny=clippy::lossy_float_literal' '--deny=clippy::indexing_slicing' '--deny=clippy::float_cmp_const' '--deny=clippy::expect_used' '--deny=clippy::dbg_macro' '--deny=clippy::cognitive_complexity' '--deny=clippy::allow_attributes_without_reason' '--deny=clippy::allow_attributes' --test --cfg 'feature="default"' --cfg 'feature="std"' --check-cfg 'cfg(docsrs,test)' --check-cfg 'cfg(feature, values("default", "std"))' -C metadata=8faae1a7717645bb -C extra-filename=-7fde62844bea7090 --out-dir /tmp/cargo-mutants-work-jwWbyz.tmp/target/debug/build/ricemath-combinatorics/7fde62844bea7090/out -C incremental=/tmp/cargo-mutants-work-jwWbyz.tmp/target/debug/incremental --extern ricemath_combinatorics=/tmp/cargo-mutants-work-jwWbyz.tmp/target/debug/build/ricemath-combinatorics/d6b1cfc53f4df708/out/libricemath_combinatorics-d6b1cfc53f4df708.rlib --force-warn=unused_crate_dependencies`
+     Running `/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/rustc --crate-name partition --edition=2024 tests/partition.rs --error-format=json --json=diagnostic-rendered-ansi,artifacts,future-incompat,unused-externs-silent --emit=dep-info,link -C embed-bitcode=no -C debuginfo=2 --deny=rust_2018_idioms '--deny=clippy::pedantic' '--deny=clippy::all' '--deny=clippy::unwrap_used' --deny=unused_qualifications --deny=unsafe_op_in_unsafe_fn --deny=unreachable_pub '--deny=clippy::unreachable' '--deny=clippy::unimplemented' '--deny=clippy::undocumented_unsafe_blocks' --deny=trivial_numeric_casts --deny=trivial_casts '--deny=clippy::todo' '--deny=clippy::std_instead_of_core' '--deny=clippy::print_stdout' '--deny=clippy::print_stderr' '--deny=clippy::panic' '--deny=clippy::multiple_unsafe_ops_per_block' --deny=missing_docs --deny=missing_debug_implementations '--allow=clippy::many_single_char_names' '--deny=clippy::lossy_float_literal' '--deny=clippy::indexing_slicing' '--deny=clippy::float_cmp_const' '--deny=clippy::expect_used' '--deny=clippy::dbg_macro' '--deny=clippy::cognitive_complexity' '--deny=clippy::allow_attributes_without_reason' '--deny=clippy::allow_attributes' --test --cfg 'feature="default"' --cfg 'feature="std"' --check-cfg 'cfg(docsrs,test)' --check-cfg 'cfg(feature, values("default", "std"))' -C metadata=e0fe0ef85ec63d40 -C extra-filename=-0a5501c3a7bb72a5 --out-dir /tmp/cargo-mutants-work-jwWbyz.tmp/target/debug/build/ricemath-combinatorics/0a5501c3a7bb72a5/out -C incremental=/tmp/cargo-mutants-work-jwWbyz.tmp/target/debug/incremental --extern ricemath_combinatorics=/tmp/cargo-mutants-work-jwWbyz.tmp/target/debug/build/ricemath-combinatorics/d6b1cfc53f4df708/out/libricemath_combinatorics-d6b1cfc53f4df708.rlib --force-warn=unused_crate_dependencies`
+     Running `/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/rustc --crate-name arithmetic --edition=2024 tests/arithmetic.rs --error-format=json --json=diagnostic-rendered-ansi,artifacts,future-incompat,unused-externs-silent --emit=dep-info,link -C embed-bitcode=no -C debuginfo=2 --deny=rust_2018_idioms '--deny=clippy::pedantic' '--deny=clippy::all' '--deny=clippy::unwrap_used' --deny=unused_qualifications --deny=unsafe_op_in_unsafe_fn --deny=unreachable_pub '--deny=clippy::unreachable' '--deny=clippy::unimplemented' '--deny=clippy::undocumented_unsafe_blocks' --deny=trivial_numeric_casts --deny=trivial_casts '--deny=clippy::todo' '--deny=clippy::std_instead_of_core' '--deny=clippy::print_stdout' '--deny=clippy::print_stderr' '--deny=clippy::panic' '--deny=clippy::multiple_unsafe_ops_per_block' --deny=missing_docs --deny=missing_debug_implementations '--allow=clippy::many_single_char_names' '--deny=clippy::lossy_float_literal' '--deny=clippy::indexing_slicing' '--deny=clippy::float_cmp_const' '--deny=clippy::expect_used' '--deny=clippy::dbg_macro' '--deny=clippy::cognitive_complexity' '--deny=clippy::allow_attributes_without_reason' '--deny=clippy::allow_attributes' --test --cfg 'feature="default"' --cfg 'feature="std"' --check-cfg 'cfg(docsrs,test)' --check-cfg 'cfg(feature, values("default", "std"))' -C metadata=6e4f4d66ae73c885 -C extra-filename=-fca9fa9223f0a75a --out-dir /tmp/cargo-mutants-work-jwWbyz.tmp/target/debug/build/ricemath-combinatorics/fca9fa9223f0a75a/out -C incremental=/tmp/cargo-mutants-work-jwWbyz.tmp/target/debug/incremental --extern ricemath_combinatorics=/tmp/cargo-mutants-work-jwWbyz.tmp/target/debug/build/ricemath-combinatorics/d6b1cfc53f4df708/out/libricemath_combinatorics-d6b1cfc53f4df708.rlib --force-warn=unused_crate_dependencies`
+     Running `/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/rustc --crate-name validation_report_coverage --edition=2024 tests/validation_report_coverage.rs --error-format=json --json=diagnostic-rendered-ansi,artifacts,future-incompat,unused-externs-silent --emit=dep-info,link -C embed-bitcode=no -C debuginfo=2 --deny=rust_2018_idioms '--deny=clippy::pedantic' '--deny=clippy::all' '--deny=clippy::unwrap_used' --deny=unused_qualifications --deny=unsafe_op_in_unsafe_fn --deny=unreachable_pub '--deny=clippy::unreachable' '--deny=clippy::unimplemented' '--deny=clippy::undocumented_unsafe_blocks' --deny=trivial_numeric_casts --deny=trivial_casts '--deny=clippy::todo' '--deny=clippy::std_instead_of_core' '--deny=clippy::print_stdout' '--deny=clippy::print_stderr' '--deny=clippy::panic' '--deny=clippy::multiple_unsafe_ops_per_block' --deny=missing_docs --deny=missing_debug_implementations '--allow=clippy::many_single_char_names' '--deny=clippy::lossy_float_literal' '--deny=clippy::indexing_slicing' '--deny=clippy::float_cmp_const' '--deny=clippy::expect_used' '--deny=clippy::dbg_macro' '--deny=clippy::cognitive_complexity' '--deny=clippy::allow_attributes_without_reason' '--deny=clippy::allow_attributes' --test --cfg 'feature="default"' --cfg 'feature="std"' --check-cfg 'cfg(docsrs,test)' --check-cfg 'cfg(feature, values("default", "std"))' -C metadata=d6a7aa76ac9aed0e -C extra-filename=-35c41ef564e284d7 --out-dir /tmp/cargo-mutants-work-jwWbyz.tmp/target/debug/build/ricemath-combinatorics/35c41ef564e284d7/out -C incremental=/tmp/cargo-mutants-work-jwWbyz.tmp/target/debug/incremental --extern ricemath_combinatorics=/tmp/cargo-mutants-work-jwWbyz.tmp/target/debug/build/ricemath-combinatorics/d6b1cfc53f4df708/out/libricemath_combinatorics-d6b1cfc53f4df708.rlib --force-warn=unused_crate_dependencies`
+     Running `/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/rustc --crate-name gate_cobol_compiler --edition=2024 tests/gate_cobol_compiler.rs --error-format=json --json=diagnostic-rendered-ansi,artifacts,future-incompat,unused-externs-silent --emit=dep-info,link -C embed-bitcode=no -C debuginfo=2 --deny=rust_2018_idioms '--deny=clippy::pedantic' '--deny=clippy::all' '--deny=clippy::unwrap_used' --deny=unused_qualifications --deny=unsafe_op_in_unsafe_fn --deny=unreachable_pub '--deny=clippy::unreachable' '--deny=clippy::unimplemented' '--deny=clippy::undocumented_unsafe_blocks' --deny=trivial_numeric_casts --deny=trivial_casts '--deny=clippy::todo' '--deny=clippy::std_instead_of_core' '--deny=clippy::print_stdout' '--deny=clippy::print_stderr' '--deny=clippy::panic' '--deny=clippy::multiple_unsafe_ops_per_block' --deny=missing_docs --deny=missing_debug_implementations '--allow=clippy::many_single_char_names' '--deny=clippy::lossy_float_literal' '--deny=clippy::indexing_slicing' '--deny=clippy::float_cmp_const' '--deny=clippy::expect_used' '--deny=clippy::dbg_macro' '--deny=clippy::cognitive_complexity' '--deny=clippy::allow_attributes_without_reason' '--deny=clippy::allow_attributes' --test --cfg 'feature="default"' --cfg 'feature="std"' --check-cfg 'cfg(docsrs,test)' --check-cfg 'cfg(feature, values("default", "std"))' -C metadata=e4faff293e1d97c0 -C extra-filename=-2b980859ed695157 --out-dir /tmp/cargo-mutants-work-jwWbyz.tmp/target/debug/build/ricemath-combinatorics/2b980859ed695157/out -C incremental=/tmp/cargo-mutants-work-jwWbyz.tmp/target/debug/incremental --extern ricemath_combinatorics=/tmp/cargo-mutants-work-jwWbyz.tmp/target/debug/build/ricemath-combinatorics/d6b1cfc53f4df708/out/libricemath_combinatorics-d6b1cfc53f4df708.rlib --force-warn=unused_crate_dependencies`
+     Running `/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/rustc --crate-name tree --edition=2024 tests/tree.rs --error-format=json --json=diagnostic-rendered-ansi,artifacts,future-incompat,unused-externs-silent --emit=dep-info,link -C embed-bitcode=no -C debuginfo=2 --deny=rust_2018_idioms '--deny=clippy::pedantic' '--deny=clippy::all' '--deny=clippy::unwrap_used' --deny=unused_qualifications --deny=unsafe_op_in_unsafe_fn --deny=unreachable_pub '--deny=clippy::unreachable' '--deny=clippy::unimplemented' '--deny=clippy::undocumented_unsafe_blocks' --deny=trivial_numeric_casts --deny=trivial_casts '--deny=clippy::todo' '--deny=clippy::std_instead_of_core' '--deny=clippy::print_stdout' '--deny=clippy::print_stderr' '--deny=clippy::panic' '--deny=clippy::multiple_unsafe_ops_per_block' --deny=missing_docs --deny=missing_debug_implementations '--allow=clippy::many_single_char_names' '--deny=clippy::lossy_float_literal' '--deny=clippy::indexing_slicing' '--deny=clippy::float_cmp_const' '--deny=clippy::expect_used' '--deny=clippy::dbg_macro' '--deny=clippy::cognitive_complexity' '--deny=clippy::allow_attributes_without_reason' '--deny=clippy::allow_attributes' --test --cfg 'feature="default"' --cfg 'feature="std"' --check-cfg 'cfg(docsrs,test)' --check-cfg 'cfg(feature, values("default", "std"))' -C metadata=0ef2c2bb209d3015 -C extra-filename=-ecbe1cbb12d52fa8 --out-dir /tmp/cargo-mutants-work-jwWbyz.tmp/target/debug/build/ricemath-combinatorics/ecbe1cbb12d52fa8/out -C incremental=/tmp/cargo-mutants-work-jwWbyz.tmp/target/debug/incremental --extern ricemath_combinatorics=/tmp/cargo-mutants-work-jwWbyz.tmp/target/debug/build/ricemath-combinatorics/d6b1cfc53f4df708/out/libricemath_combinatorics-d6b1cfc53f4df708.rlib --force-warn=unused_crate_dependencies`
+     Running `/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/rustc --crate-name validation_report --edition=2024 examples/validation_report.rs --error-format=json --json=diagnostic-rendered-ansi,artifacts,future-incompat,unused-externs-silent --crate-type bin --emit=dep-info,link -C embed-bitcode=no -C debuginfo=2 --deny=rust_2018_idioms '--deny=clippy::pedantic' '--deny=clippy::all' '--deny=clippy::unwrap_used' --deny=unused_qualifications --deny=unsafe_op_in_unsafe_fn --deny=unreachable_pub '--deny=clippy::unreachable' '--deny=clippy::unimplemented' '--deny=clippy::undocumented_unsafe_blocks' --deny=trivial_numeric_casts --deny=trivial_casts '--deny=clippy::todo' '--deny=clippy::std_instead_of_core' '--deny=clippy::print_stdout' '--deny=clippy::print_stderr' '--deny=clippy::panic' '--deny=clippy::multiple_unsafe_ops_per_block' --deny=missing_docs --deny=missing_debug_implementations '--allow=clippy::many_single_char_names' '--deny=clippy::lossy_float_literal' '--deny=clippy::indexing_slicing' '--deny=clippy::float_cmp_const' '--deny=clippy::expect_used' '--deny=clippy::dbg_macro' '--deny=clippy::cognitive_complexity' '--deny=clippy::allow_attributes_without_reason' '--deny=clippy::allow_attributes' --cfg 'feature="default"' --cfg 'feature="std"' --check-cfg 'cfg(docsrs,test)' --check-cfg 'cfg(feature, values("default", "std"))' -C metadata=84c1185a37cbc13a --out-dir /tmp/cargo-mutants-work-jwWbyz.tmp/target/debug/build/ricemath-combinatorics/adeafe5a4d742668/out -C incremental=/tmp/cargo-mutants-work-jwWbyz.tmp/target/debug/incremental --extern ricemath_combinatorics=/tmp/cargo-mutants-work-jwWbyz.tmp/target/debug/build/ricemath-combinatorics/d6b1cfc53f4df708/out/libricemath_combinatorics-d6b1cfc53f4df708.rlib --force-warn=unused_crate_dependencies`
+     Running `/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/rustc --crate-name permutation --edition=2024 tests/permutation.rs --error-format=json --json=diagnostic-rendered-ansi,artifacts,future-incompat,unused-externs-silent --emit=dep-info,link -C embed-bitcode=no -C debuginfo=2 --deny=rust_2018_idioms '--deny=clippy::pedantic' '--deny=clippy::all' '--deny=clippy::unwrap_used' --deny=unused_qualifications --deny=unsafe_op_in_unsafe_fn --deny=unreachable_pub '--deny=clippy::unreachable' '--deny=clippy::unimplemented' '--deny=clippy::undocumented_unsafe_blocks' --deny=trivial_numeric_casts --deny=trivial_casts '--deny=clippy::todo' '--deny=clippy::std_instead_of_core' '--deny=clippy::print_stdout' '--deny=clippy::print_stderr' '--deny=clippy::panic' '--deny=clippy::multiple_unsafe_ops_per_block' --deny=missing_docs --deny=missing_debug_implementations '--allow=clippy::many_single_char_names' '--deny=clippy::lossy_float_literal' '--deny=clippy::indexing_slicing' '--deny=clippy::float_cmp_const' '--deny=clippy::expect_used' '--deny=clippy::dbg_macro' '--deny=clippy::cognitive_complexity' '--deny=clippy::allow_attributes_without_reason' '--deny=clippy::allow_attributes' --test --cfg 'feature="default"' --cfg 'feature="std"' --check-cfg 'cfg(docsrs,test)' --check-cfg 'cfg(feature, values("default", "std"))' -C metadata=b69a2641ecefb124 -C extra-filename=-32683c054b32185a --out-dir /tmp/cargo-mutants-work-jwWbyz.tmp/target/debug/build/ricemath-combinatorics/32683c054b32185a/out -C incremental=/tmp/cargo-mutants-work-jwWbyz.tmp/target/debug/incremental --extern ricemath_combinatorics=/tmp/cargo-mutants-work-jwWbyz.tmp/target/debug/build/ricemath-combinatorics/d6b1cfc53f4df708/out/libricemath_combinatorics-d6b1cfc53f4df708.rlib --force-warn=unused_crate_dependencies`
+     Running `/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/rustc --crate-name necklace --edition=2024 tests/necklace.rs --error-format=json --json=diagnostic-rendered-ansi,artifacts,future-incompat,unused-externs-silent --emit=dep-info,link -C embed-bitcode=no -C debuginfo=2 --deny=rust_2018_idioms '--deny=clippy::pedantic' '--deny=clippy::all' '--deny=clippy::unwrap_used' --deny=unused_qualifications --deny=unsafe_op_in_unsafe_fn --deny=unreachable_pub '--deny=clippy::unreachable' '--deny=clippy::unimplemented' '--deny=clippy::undocumented_unsafe_blocks' --deny=trivial_numeric_casts --deny=trivial_casts '--deny=clippy::todo' '--deny=clippy::std_instead_of_core' '--deny=clippy::print_stdout' '--deny=clippy::print_stderr' '--deny=clippy::panic' '--deny=clippy::multiple_unsafe_ops_per_block' --deny=missing_docs --deny=missing_debug_implementations '--allow=clippy::many_single_char_names' '--deny=clippy::lossy_float_literal' '--deny=clippy::indexing_slicing' '--deny=clippy::float_cmp_const' '--deny=clippy::expect_used' '--deny=clippy::dbg_macro' '--deny=clippy::cognitive_complexity' '--deny=clippy::allow_attributes_without_reason' '--deny=clippy::allow_attributes' --test --cfg 'feature="default"' --cfg 'feature="std"' --check-cfg 'cfg(docsrs,test)' --check-cfg 'cfg(feature, values("default", "std"))' -C metadata=68365a0d5ea4ff0f -C extra-filename=-22d4121081eb2449 --out-dir /tmp/cargo-mutants-work-jwWbyz.tmp/target/debug/build/ricemath-combinatorics/22d4121081eb2449/out -C incremental=/tmp/cargo-mutants-work-jwWbyz.tmp/target/debug/incremental --extern ricemath_combinatorics=/tmp/cargo-mutants-work-jwWbyz.tmp/target/debug/build/ricemath-combinatorics/d6b1cfc53f4df708/out/libricemath_combinatorics-d6b1cfc53f4df708.rlib --force-warn=unused_crate_dependencies`
+     Running `/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/rustc --crate-name sverif --edition=2024 tests/sverif.rs --error-format=json --json=diagnostic-rendered-ansi,artifacts,future-incompat,unused-externs-silent --emit=dep-info,link -C embed-bitcode=no -C debuginfo=2 --deny=rust_2018_idioms '--deny=clippy::pedantic' '--deny=clippy::all' '--deny=clippy::unwrap_used' --deny=unused_qualifications --deny=unsafe_op_in_unsafe_fn --deny=unreachable_pub '--deny=clippy::unreachable' '--deny=clippy::unimplemented' '--deny=clippy::undocumented_unsafe_blocks' --deny=trivial_numeric_casts --deny=trivial_casts '--deny=clippy::todo' '--deny=clippy::std_instead_of_core' '--deny=clippy::print_stdout' '--deny=clippy::print_stderr' '--deny=clippy::panic' '--deny=clippy::multiple_unsafe_ops_per_block' --deny=missing_docs --deny=missing_debug_implementations '--allow=clippy::many_single_char_names' '--deny=clippy::lossy_float_literal' '--deny=clippy::indexing_slicing' '--deny=clippy::float_cmp_const' '--deny=clippy::expect_used' '--deny=clippy::dbg_macro' '--deny=clippy::cognitive_complexity' '--deny=clippy::allow_attributes_without_reason' '--deny=clippy::allow_attributes' --test --cfg 'feature="default"' --cfg 'feature="std"' --check-cfg 'cfg(docsrs,test)' --check-cfg 'cfg(feature, values("default", "std"))' -C metadata=3fdffb05eaa0ab05 -C extra-filename=-8c57e9bb539baeb6 --out-dir /tmp/cargo-mutants-work-jwWbyz.tmp/target/debug/build/ricemath-combinatorics/8c57e9bb539baeb6/out -C incremental=/tmp/cargo-mutants-work-jwWbyz.tmp/target/debug/incremental --extern ricemath_combinatorics=/tmp/cargo-mutants-work-jwWbyz.tmp/target/debug/build/ricemath-combinatorics/d6b1cfc53f4df708/out/libricemath_combinatorics-d6b1cfc53f4df708.rlib --force-warn=unused_crate_dependencies`
+     Running `/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/rustc --crate-name xll_coverage --edition=2024 tests/xll_coverage.rs --error-format=json --json=diagnostic-rendered-ansi,artifacts,future-incompat,unused-externs-silent --emit=dep-info,link -C embed-bitcode=no -C debuginfo=2 --deny=rust_2018_idioms '--deny=clippy::pedantic' '--deny=clippy::all' '--deny=clippy::unwrap_used' --deny=unused_qualifications --deny=unsafe_op_in_unsafe_fn --deny=unreachable_pub '--deny=clippy::unreachable' '--deny=clippy::unimplemented' '--deny=clippy::undocumented_unsafe_blocks' --deny=trivial_numeric_casts --deny=trivial_casts '--deny=clippy::todo' '--deny=clippy::std_instead_of_core' '--deny=clippy::print_stdout' '--deny=clippy::print_stderr' '--deny=clippy::panic' '--deny=clippy::multiple_unsafe_ops_per_block' --deny=missing_docs --deny=missing_debug_implementations '--allow=clippy::many_single_char_names' '--deny=clippy::lossy_float_literal' '--deny=clippy::indexing_slicing' '--deny=clippy::float_cmp_const' '--deny=clippy::expect_used' '--deny=clippy::dbg_macro' '--deny=clippy::cognitive_complexity' '--deny=clippy::allow_attributes_without_reason' '--deny=clippy::allow_attributes' --test --cfg 'feature="default"' --cfg 'feature="std"' --check-cfg 'cfg(docsrs,test)' --check-cfg 'cfg(feature, values("default", "std"))' -C metadata=3a3ce3873b7ef3a7 -C extra-filename=-b2fd4e2a46b17b2d --out-dir /tmp/cargo-mutants-work-jwWbyz.tmp/target/debug/build/ricemath-combinatorics/b2fd4e2a46b17b2d/out -C incremental=/tmp/cargo-mutants-work-jwWbyz.tmp/target/debug/incremental --extern ricemath_combinatorics=/tmp/cargo-mutants-work-jwWbyz.tmp/target/debug/build/ricemath-combinatorics/d6b1cfc53f4df708/out/libricemath_combinatorics-d6b1cfc53f4df708.rlib --force-warn=unused_crate_dependencies`
+     Running `/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/rustc --crate-name c_release_workflow --edition=2024 tests/c_release_workflow.rs --error-format=json --json=diagnostic-rendered-ansi,artifacts,future-incompat,unused-externs-silent --emit=dep-info,link -C embed-bitcode=no -C debuginfo=2 --deny=rust_2018_idioms '--deny=clippy::pedantic' '--deny=clippy::all' '--deny=clippy::unwrap_used' --deny=unused_qualifications --deny=unsafe_op_in_unsafe_fn --deny=unreachable_pub '--deny=clippy::unreachable' '--deny=clippy::unimplemented' '--deny=clippy::undocumented_unsafe_blocks' --deny=trivial_numeric_casts --deny=trivial_casts '--deny=clippy::todo' '--deny=clippy::std_instead_of_core' '--deny=clippy::print_stdout' '--deny=clippy::print_stderr' '--deny=clippy::panic' '--deny=clippy::multiple_unsafe_ops_per_block' --deny=missing_docs --deny=missing_debug_implementations '--allow=clippy::many_single_char_names' '--deny=clippy::lossy_float_literal' '--deny=clippy::indexing_slicing' '--deny=clippy::float_cmp_const' '--deny=clippy::expect_used' '--deny=clippy::dbg_macro' '--deny=clippy::cognitive_complexity' '--deny=clippy::allow_attributes_without_reason' '--deny=clippy::allow_attributes' --test --cfg 'feature="default"' --cfg 'feature="std"' --check-cfg 'cfg(docsrs,test)' --check-cfg 'cfg(feature, values("default", "std"))' -C metadata=9d331c2877cebba5 -C extra-filename=-e8a6350f56ec5673 --out-dir /tmp/cargo-mutants-work-jwWbyz.tmp/target/debug/build/ricemath-combinatorics/e8a6350f56ec5673/out -C incremental=/tmp/cargo-mutants-work-jwWbyz.tmp/target/debug/incremental --extern ricemath_combinatorics=/tmp/cargo-mutants-work-jwWbyz.tmp/target/debug/build/ricemath-combinatorics/d6b1cfc53f4df708/out/libricemath_combinatorics-d6b1cfc53f4df708.rlib --force-warn=unused_crate_dependencies`
+     Running `/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/rustc --crate-name release_files --edition=2024 tests/release_files.rs --error-format=json --json=diagnostic-rendered-ansi,artifacts,future-incompat,unused-externs-silent --emit=dep-info,link -C embed-bitcode=no -C debuginfo=2 --deny=rust_2018_idioms '--deny=clippy::pedantic' '--deny=clippy::all' '--deny=clippy::unwrap_used' --deny=unused_qualifications --deny=unsafe_op_in_unsafe_fn --deny=unreachable_pub '--deny=clippy::unreachable' '--deny=clippy::unimplemented' '--deny=clippy::undocumented_unsafe_blocks' --deny=trivial_numeric_casts --deny=trivial_casts '--deny=clippy::todo' '--deny=clippy::std_instead_of_core' '--deny=clippy::print_stdout' '--deny=clippy::print_stderr' '--deny=clippy::panic' '--deny=clippy::multiple_unsafe_ops_per_block' --deny=missing_docs --deny=missing_debug_implementations '--allow=clippy::many_single_char_names' '--deny=clippy::lossy_float_literal' '--deny=clippy::indexing_slicing' '--deny=clippy::float_cmp_const' '--deny=clippy::expect_used' '--deny=clippy::dbg_macro' '--deny=clippy::cognitive_complexity' '--deny=clippy::allow_attributes_without_reason' '--deny=clippy::allow_attributes' --test --cfg 'feature="default"' --cfg 'feature="std"' --check-cfg 'cfg(docsrs,test)' --check-cfg 'cfg(feature, values("default", "std"))' -C metadata=fad3fb3c06fb44d6 -C extra-filename=-6c4392f16a1f48f6 --out-dir /tmp/cargo-mutants-work-jwWbyz.tmp/target/debug/build/ricemath-combinatorics/6c4392f16a1f48f6/out -C incremental=/tmp/cargo-mutants-work-jwWbyz.tmp/target/debug/incremental --extern ricemath_combinatorics=/tmp/cargo-mutants-work-jwWbyz.tmp/target/debug/build/ricemath-combinatorics/d6b1cfc53f4df708/out/libricemath_combinatorics-d6b1cfc53f4df708.rlib --force-warn=unused_crate_dependencies`
+     Running `/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/rustc --crate-name workflow_uses --edition=2024 tests/workflow_uses.rs --error-format=json --json=diagnostic-rendered-ansi,artifacts,future-incompat,unused-externs-silent --emit=dep-info,link -C embed-bitcode=no -C debuginfo=2 --deny=rust_2018_idioms '--deny=clippy::pedantic' '--deny=clippy::all' '--deny=clippy::unwrap_used' --deny=unused_qualifications --deny=unsafe_op_in_unsafe_fn --deny=unreachable_pub '--deny=clippy::unreachable' '--deny=clippy::unimplemented' '--deny=clippy::undocumented_unsafe_blocks' --deny=trivial_numeric_casts --deny=trivial_casts '--deny=clippy::todo' '--deny=clippy::std_instead_of_core' '--deny=clippy::print_stdout' '--deny=clippy::print_stderr' '--deny=clippy::panic' '--deny=clippy::multiple_unsafe_ops_per_block' --deny=missing_docs --deny=missing_debug_implementations '--allow=clippy::many_single_char_names' '--deny=clippy::lossy_float_literal' '--deny=clippy::indexing_slicing' '--deny=clippy::float_cmp_const' '--deny=clippy::expect_used' '--deny=clippy::dbg_macro' '--deny=clippy::cognitive_complexity' '--deny=clippy::allow_attributes_without_reason' '--deny=clippy::allow_attributes' --test --cfg 'feature="default"' --cfg 'feature="std"' --check-cfg 'cfg(docsrs,test)' --check-cfg 'cfg(feature, values("default", "std"))' -C metadata=78e0c6f532a87545 -C extra-filename=-2ab1301e31e7f18b --out-dir /tmp/cargo-mutants-work-jwWbyz.tmp/target/debug/build/ricemath-combinatorics/2ab1301e31e7f18b/out -C incremental=/tmp/cargo-mutants-work-jwWbyz.tmp/target/debug/incremental --extern ricemath_combinatorics=/tmp/cargo-mutants-work-jwWbyz.tmp/target/debug/build/ricemath-combinatorics/d6b1cfc53f4df708/out/libricemath_combinatorics-d6b1cfc53f4df708.rlib --force-warn=unused_crate_dependencies`
+     Running `/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/rustc --crate-name check_pages --edition=2024 tests/check_pages.rs --error-format=json --json=diagnostic-rendered-ansi,artifacts,future-incompat,unused-externs-silent --emit=dep-info,link -C embed-bitcode=no -C debuginfo=2 --deny=rust_2018_idioms '--deny=clippy::pedantic' '--deny=clippy::all' '--deny=clippy::unwrap_used' --deny=unused_qualifications --deny=unsafe_op_in_unsafe_fn --deny=unreachable_pub '--deny=clippy::unreachable' '--deny=clippy::unimplemented' '--deny=clippy::undocumented_unsafe_blocks' --deny=trivial_numeric_casts --deny=trivial_casts '--deny=clippy::todo' '--deny=clippy::std_instead_of_core' '--deny=clippy::print_stdout' '--deny=clippy::print_stderr' '--deny=clippy::panic' '--deny=clippy::multiple_unsafe_ops_per_block' --deny=missing_docs --deny=missing_debug_implementations '--allow=clippy::many_single_char_names' '--deny=clippy::lossy_float_literal' '--deny=clippy::indexing_slicing' '--deny=clippy::float_cmp_const' '--deny=clippy::expect_used' '--deny=clippy::dbg_macro' '--deny=clippy::cognitive_complexity' '--deny=clippy::allow_attributes_without_reason' '--deny=clippy::allow_attributes' --test --cfg 'feature="default"' --cfg 'feature="std"' --check-cfg 'cfg(docsrs,test)' --check-cfg 'cfg(feature, values("default", "std"))' -C metadata=9d6def823380db45 -C extra-filename=-dee9a8a5d96e5558 --out-dir /tmp/cargo-mutants-work-jwWbyz.tmp/target/debug/build/ricemath-combinatorics/dee9a8a5d96e5558/out -C incremental=/tmp/cargo-mutants-work-jwWbyz.tmp/target/debug/incremental --extern ricemath_combinatorics=/tmp/cargo-mutants-work-jwWbyz.tmp/target/debug/build/ricemath-combinatorics/d6b1cfc53f4df708/out/libricemath_combinatorics-d6b1cfc53f4df708.rlib --force-warn=unused_crate_dependencies`
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.18s
+  Executable `/tmp/cargo-mutants-work-jwWbyz.tmp/target/debug/build/ricemath-combinatorics/1be1d9b3cbf17921/out/ricemath_combinatorics-1be1d9b3cbf17921`
+  Executable `/tmp/cargo-mutants-work-jwWbyz.tmp/target/debug/build/ricemath-combinatorics/fca9fa9223f0a75a/out/arithmetic-fca9fa9223f0a75a`
+  Executable `/tmp/cargo-mutants-work-jwWbyz.tmp/target/debug/build/ricemath-combinatorics/e8a6350f56ec5673/out/c_release_workflow-e8a6350f56ec5673`
+  Executable `/tmp/cargo-mutants-work-jwWbyz.tmp/target/debug/build/ricemath-combinatorics/dee9a8a5d96e5558/out/check_pages-dee9a8a5d96e5558`
+  Executable `/tmp/cargo-mutants-work-jwWbyz.tmp/target/debug/build/ricemath-combinatorics/e12c4cbd1588b9d1/out/combination-e12c4cbd1588b9d1`
+  Executable `/tmp/cargo-mutants-work-jwWbyz.tmp/target/debug/build/ricemath-combinatorics/2b980859ed695157/out/gate_cobol_compiler-2b980859ed695157`
+  Executable `/tmp/cargo-mutants-work-jwWbyz.tmp/target/debug/build/ricemath-combinatorics/22d4121081eb2449/out/necklace-22d4121081eb2449`
+  Executable `/tmp/cargo-mutants-work-jwWbyz.tmp/target/debug/build/ricemath-combinatorics/0a5501c3a7bb72a5/out/partition-0a5501c3a7bb72a5`
+  Executable `/tmp/cargo-mutants-work-jwWbyz.tmp/target/debug/build/ricemath-combinatorics/32683c054b32185a/out/permutation-32683c054b32185a`
+  Executable `/tmp/cargo-mutants-work-jwWbyz.tmp/target/debug/build/ricemath-combinatorics/7fde62844bea7090/out/platform_tests_workflow-7fde62844bea7090`
+  Executable `/tmp/cargo-mutants-work-jwWbyz.tmp/target/debug/build/ricemath-combinatorics/6c4392f16a1f48f6/out/release_files-6c4392f16a1f48f6`
+  Executable `/tmp/cargo-mutants-work-jwWbyz.tmp/target/debug/build/ricemath-combinatorics/8c57e9bb539baeb6/out/sverif-8c57e9bb539baeb6`
+  Executable `/tmp/cargo-mutants-work-jwWbyz.tmp/target/debug/build/ricemath-combinatorics/ecbe1cbb12d52fa8/out/tree-ecbe1cbb12d52fa8`
+  Executable `/tmp/cargo-mutants-work-jwWbyz.tmp/target/debug/build/ricemath-combinatorics/35c41ef564e284d7/out/validation_report_coverage-35c41ef564e284d7`
+  Executable `/tmp/cargo-mutants-work-jwWbyz.tmp/target/debug/build/ricemath-combinatorics/2ab1301e31e7f18b/out/workflow_uses-2ab1301e31e7f18b`
+  Executable `/tmp/cargo-mutants-work-jwWbyz.tmp/target/debug/build/ricemath-combinatorics/b2fd4e2a46b17b2d/out/xll_coverage-b2fd4e2a46b17b2d`
+
+*** result: Success
+
+*** /data/cache/home-kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo test --verbose --package=ricemath-combinatorics@0.1.0
+       Fresh ricemath-combinatorics v0.1.0 (/tmp/cargo-mutants-work-jwWbyz.tmp)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.02s
+     Running `/tmp/cargo-mutants-work-jwWbyz.tmp/target/debug/build/ricemath-combinatorics/1be1d9b3cbf17921/out/ricemath_combinatorics-1be1d9b3cbf17921`
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running `/tmp/cargo-mutants-work-jwWbyz.tmp/target/debug/build/ricemath-combinatorics/fca9fa9223f0a75a/out/arithmetic-fca9fa9223f0a75a`
+
+running 5 tests
+test short_buffers_and_mismatched_permutations ... ok
+test invalid_inputs_name_arguments_and_preserve_output ... ok
+test replay_arithmetic_fixtures ... ok
+test order_checks_overflow_of_coprime_cycle_lengths ... ok
+test inverse_composes_to_identity_beyond_fixture_sizes ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.44s
+
+     Running `/tmp/cargo-mutants-work-jwWbyz.tmp/target/debug/build/ricemath-combinatorics/e8a6350f56ec5673/out/c_release_workflow-e8a6350f56ec5673`
+
+running 5 tests
+test names_match_cargo_toml ... ok
+test each_action_has_a_full_commit_id ... ok
+test ten_matrix_entries_with_levels_and_flags ... ok
+test only_a_tag_publishes ... ok
+test no_retired_runner_is_used ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running `/tmp/cargo-mutants-work-jwWbyz.tmp/target/debug/build/ricemath-combinatorics/dee9a8a5d96e5558/out/check_pages-dee9a8a5d96e5558`
+
+running 2 tests
+test the_check_names_a_page_without_the_footer ... ok
+test the_check_passes_for_this_repository ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running `/tmp/cargo-mutants-work-jwWbyz.tmp/target/debug/build/ricemath-combinatorics/e12c4cbd1588b9d1/out/combination-e12c4cbd1588b9d1`
+
+running 8 tests
+test binomial_above_the_u128_limit_overflows ... ok
+test input_rules ... ok
+test gray_neighbours_differ_in_one_bit ... ok
+test large_sizes ... ok
+test gray_replays_the_fixtures ... ok
+test rank_and_unrank_replay_the_fixtures ... ok
+test ranks_and_round_trips_near_the_u128_limit ... ok
+test next_visits_the_ranks_in_order ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running `/tmp/cargo-mutants-work-jwWbyz.tmp/target/debug/build/ricemath-combinatorics/2b980859ed695157/out/gate_cobol_compiler-2b980859ed695157`
+
+running 4 tests
+test cob_cc_defaults_to_system_gcc_only_for_cobol_steps ... ok
+test version_check_refuses_gnucobol_3_1 ... ok
+test cobol_build_lines_run_with_the_checked_compiler ... ok
+test no_gate_line_puts_usr_bin_in_front_of_path_for_a_compiler ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running `/tmp/cargo-mutants-work-jwWbyz.tmp/target/debug/build/ricemath-combinatorics/22d4121081eb2449/out/necklace-22d4121081eb2449`
+
+running 5 tests
+test invalid_inputs_and_count_boundaries ... ok
+test count_boundaries ... ok
+test empty_and_long_periodic_rotations ... ok
+test replay_every_fixture ... ok
+test rotations_and_counts_match_exhaustive_words ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running `/tmp/cargo-mutants-work-jwWbyz.tmp/target/debug/build/ricemath-combinatorics/0a5501c3a7bb72a5/out/partition-0a5501c3a7bb72a5`
+
+running 7 tests
+test bad_growth_and_ranks_name_the_argument ... ok
+test integer_input_rules_and_short_buffers_leave_inputs_unchanged ... ok
+test integer_successors_preserve_sum_and_descend ... ok
+test integer_partitions_replay_every_fixture ... ok
+test set_partitions_replay_every_fixture ... ok
+test ranks_at_the_length_limit ... ok
+test next_visits_ranks_and_unrank_recovers_each_string ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+     Running `/tmp/cargo-mutants-work-jwWbyz.tmp/target/debug/build/ricemath-combinatorics/32683c054b32185a/out/permutation-32683c054b32185a`
+
+running 3 tests
+test input_rules ... ok
+test next_visits_each_arrangement_one_time ... ok
+test rank_and_unrank_replay_the_fixtures ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running `/tmp/cargo-mutants-work-jwWbyz.tmp/target/debug/build/ricemath-combinatorics/7fde62844bea7090/out/platform_tests_workflow-7fde62844bea7090`
+
+running 2 tests
+test emulated_job_registers_binfmt_before_its_tests ... ok
+no .crate file for ricemath-combinatorics in target/package
+expected exactly one .crate file, found 2 in target/package
+test alpine_finds_exactly_one_crate_file_with_stars_expanded ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running `/tmp/cargo-mutants-work-jwWbyz.tmp/target/debug/build/ricemath-combinatorics/6c4392f16a1f48f6/out/release_files-6c4392f16a1f48f6`
+
+running 8 tests
+test each_workflow_has_the_yaml_top_keys ... ok
+test each_action_has_a_full_commit_id ... ok
+test only_the_pause_account_is_a_stored_secret ... ok
+test go_has_the_licence_files_and_the_module_path ... ok
+test the_owner_document_names_each_registry_tag_and_check ... ok
+test each_workflow_publishes_for_its_own_tag_only ... ok
+test the_package_is_public_at_version_0_1_0 ... ok
+test the_workflows_use_scripts_that_exist ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running `/tmp/cargo-mutants-work-jwWbyz.tmp/target/debug/build/ricemath-combinatorics/8c57e9bb539baeb6/out/sverif-8c57e9bb539baeb6`
+
+running 22 tests
+test d3_27_edge_calls_do_not_panic ... ok
+test combination_rank_near_the_u128_limit ... ok
+test error_variants ... ok
+test count_error_variants ... ok
+test empty_and_edge_inputs ... ok
+test combination_and_gray_points ... ok
+test length_limits ... ok
+test partition_rules ... ok
+test necklace_rules ... ok
+test permutation_points ... ok
+test arithmetic_points ... ok
+test d4_19_error_leaves_output_unchanged ... ok
+test partition_and_necklace_points ... ok
+test d7_7_next_orders_equal_oracle_orders ... ok
+test tree_rules ... ok
+test combination_rules ... ok
+test prufer_points ... ok
+test properties ... ok
+test order_overflow_and_binomial_limits ... ok
+test d4_4_to_d4_7_permutation_and_combination_properties ... ok
+test d4_14_to_d4_18_necklace_and_prufer_properties ... ok
+test header_names_the_generator_and_no_point_is_a_fixture ... ok
+
+test result: ok. 22 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.86s
+
+     Running `/tmp/cargo-mutants-work-jwWbyz.tmp/target/debug/build/ricemath-combinatorics/ecbe1cbb12d52fa8/out/tree-ecbe1cbb12d52fa8`
+
+running 4 tests
+test invalid_trees_codes_and_buffers_name_the_argument ... ok
+test short_buffers_name_the_argument_and_preserve_output ... ok
+test replay_every_fixture ... ok
+test codes_and_edge_sets_round_trip_beyond_fixtures ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running `/tmp/cargo-mutants-work-jwWbyz.tmp/target/debug/build/ricemath-combinatorics/35c41ef564e284d7/out/validation_report_coverage-35c41ef564e284d7`
+
+running 1 test
+test each_documented_function_is_in_the_report_or_listed_with_a_reason ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running `/tmp/cargo-mutants-work-jwWbyz.tmp/target/debug/build/ricemath-combinatorics/2ab1301e31e7f18b/out/workflow_uses-2ab1301e31e7f18b`
+
+running 3 tests
+test the_check_fails_for_bad_uses_values ... ok
+test wheels_keeps_the_publish_job_and_calls_its_own_file ... ok
+test no_uses_line_names_a_ricemath_repository_or_a_short_id ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running `/tmp/cargo-mutants-work-jwWbyz.tmp/target/debug/build/ricemath-combinatorics/b2fd4e2a46b17b2d/out/xll_coverage-b2fd4e2a46b17b2d`
+
+running 2 tests
+test a_copy_without_a_function_names_it ... ok
+test every_c_export_has_an_xll_udf_row ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests ricemath_combinatorics
+     Running `/home/kevin/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/rustdoc --edition=2024 --crate-type lib --color auto --crate-name ricemath_combinatorics --test src/lib.rs --test-run-directory /tmp/cargo-mutants-work-jwWbyz.tmp --deny=rust_2018_idioms '--deny=clippy::pedantic' '--deny=clippy::all' '--deny=clippy::unwrap_used' --deny=unused_qualifications --deny=unsafe_op_in_unsafe_fn --deny=unreachable_pub '--deny=clippy::unreachable' '--deny=clippy::unimplemented' '--deny=clippy::undocumented_unsafe_blocks' --deny=trivial_numeric_casts --deny=trivial_casts '--deny=clippy::todo' '--deny=clippy::std_instead_of_core' '--deny=clippy::print_stdout' '--deny=clippy::print_stderr' '--deny=clippy::panic' '--deny=clippy::multiple_unsafe_ops_per_block' --deny=missing_docs --deny=missing_debug_implementations '--allow=clippy::many_single_char_names' '--deny=clippy::lossy_float_literal' '--deny=clippy::indexing_slicing' '--deny=clippy::float_cmp_const' '--deny=clippy::expect_used' '--deny=clippy::dbg_macro' '--deny=clippy::cognitive_complexity' '--deny=clippy::allow_attributes_without_reason' '--deny=clippy::allow_attributes' --extern ricemath_combinatorics=/tmp/cargo-mutants-work-jwWbyz.tmp/target/debug/build/ricemath-combinatorics/d6b1cfc53f4df708/out/libricemath_combinatorics-d6b1cfc53f4df708.rlib -C embed-bitcode=no --cfg 'feature="default"' --cfg 'feature="std"' --check-cfg 'cfg(docsrs,test)' --check-cfg 'cfg(feature, values("default", "std"))' --error-format human`
+
+running 24 tests
+test src/arithmetic.rs - arithmetic::is_even (line 190) ... ok
+test src/gray.rs - gray::gray_encode (line 12) ... ok
+test src/combination.rs - combination::combination_rank (line 53) ... ok
+test src/arithmetic.rs - arithmetic::order (line 266) ... ok
+test src/arithmetic.rs - arithmetic::inverse (line 62) ... ok
+test src/arithmetic.rs - arithmetic::inversions (line 150) ... ok
+test src/combination.rs - combination::next_combination (line 154) ... ok
+test src/necklace.rs - necklace::bracelet_count (line 268) ... ok
+test src/gray.rs - gray::gray_decode (line 37) ... ok
+test src/necklace.rs - necklace::least_rotation (line 26) ... ok
+test src/combination.rs - combination::combination_unrank (line 96) ... ok
+test src/necklace.rs - necklace::necklace_count (line 239) ... ok
+test src/necklace.rs - necklace::next_necklace (line 85) ... ok
+test src/arithmetic.rs - arithmetic::compose (line 103) ... ok
+test src/partition.rs - partition::next_integer_partition (line 230) ... ok
+test src/arithmetic.rs - arithmetic::cycle_type (line 223) ... ok
+test src/partition.rs - partition::set_partition_unrank (line 115) ... ok
+test src/partition.rs - partition::set_partition_rank (line 70) ... ok
+test src/permutation.rs - permutation::next_permutation (line 131) ... ok
+test src/partition.rs - partition::next_set_partition (line 172) ... ok
+test src/permutation.rs - permutation::unrank (line 73) ... ok
+test src/permutation.rs - permutation::rank (line 25) ... ok
+test src/tree.rs - tree::prufer_decode (line 179) ... ok
+test src/tree.rs - tree::prufer_encode (line 91) ... ok
+
+test result: ok. 24 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+all doctests ran in 0.41s; merged doctests compilation took 0.40s
+
+*** result: Success

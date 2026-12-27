@@ -1,0 +1,4 @@
+src/arithmetic.rs:43:5: replace lengths -> impl Iterator<Item = usize>+'_ with ::std::iter::empty()
+src/arithmetic.rs:43:5: replace lengths -> impl Iterator<Item = usize>+'_ with ::std::iter::once(0)
+src/arithmetic.rs:43:5: replace lengths -> impl Iterator<Item = usize>+'_ with ::std::iter::once(1)
+src/combination.rs:33:5: replace overflow -> Error with Default::default()

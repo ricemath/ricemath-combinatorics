@@ -1,0 +1,21 @@
+--- src/necklace.rs
++++ replace < with <= in least_rotation
+@@ -34,17 +34,17 @@
+ /// - Method: `docs/methods/necklace.md#least_rotation`.
+ /// - Lexicographically least circular substrings (paper, 1980): algorithm, missing; nobody read it.
+ /// - Lexicographically minimal string rotation (web, n.d.): algorithm, missing; nobody read it.
+ /// - Status: not complete; the source is not yet read (docs/missing-citations.txt).
+ #[must_use]
+ pub fn least_rotation<T: Ord>(items: &[T]) -> usize {
+     let n = items.len();
+     let (mut i, mut j, mut offset) = (0_usize, 1_usize, 0_usize);
+-    while i < n && j < n && offset < n {
++    while i < n && j <= /* ~ changed by cargo-mutants ~ */ n && offset < n {
+         let pair = items
+             .get(rotated(i, offset, n))
+             .zip(items.get(rotated(j, offset, n)));
+         let Some((a, b)) = pair else { break };
+         match a.cmp(b) {
+             core::cmp::Ordering::Equal => offset += 1,
+             core::cmp::Ordering::Greater => {
+                 i = i.saturating_add(offset).saturating_add(1);

@@ -1,0 +1,32 @@
+--- src/arithmetic.rs
++++ replace inversions -> Result<u64, Error> with Ok(1)
+@@ -154,28 +154,17 @@
+ ///
+ /// # References
+ ///
+ /// - Kind: definition.
+ /// - Method: `docs/methods/arithmetic.md#inversions`.
+ /// - Inversion (discrete mathematics) (web, n.d.): see-also, missing; nobody read it.
+ /// - Status: complete.
+ pub fn inversions(p: &[usize]) -> Result<u64, Error> {
+-    validate(p, "p")?;
+-    let mut count = 0_u64;
+-    for (i, &value) in p.iter().enumerate() {
+-        for &later in p.iter().skip(i + 1) {
+-            if value > later {
+-                count = count.checked_add(1).ok_or(Error::Overflow {
+-                    function: "inversions",
+-                })?;
+-            }
+-        }
+-    }
+-    Ok(count)
++    Ok(1) /* ~ changed by cargo-mutants ~ */
+ }
+ 
+ /// Tells whether a permutation is even or odd. Use it when a rule depends on the sign of a permutation.
+ ///
+ /// Returns whether the number of inversions is even. The empty input is even.
+ /// Computes parity from the number of cycles, without a bounded inversion count.
+ ///
+ /// # Errors

@@ -1,0 +1,6 @@
+src/arithmetic.rs:165:39: replace + with * in inversions
+src/arithmetic.rs:166:22: replace > with >= in inversions
+src/arithmetic.rs:203:17: replace - with + in is_even
+src/necklace.rs:42:13: replace < with <= in least_rotation
+src/necklace.rs:42:22: replace < with <= in least_rotation
+src/necklace.rs:42:36: replace < with <= in least_rotation

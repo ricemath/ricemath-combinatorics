@@ -1,0 +1,21 @@
+--- src/necklace.rs
++++ replace >= with < in next_necklace
+@@ -93,17 +93,17 @@
+ ///
+ /// - Kind: algorithm.
+ /// - Method: `docs/methods/necklace.md#next_necklace`.
+ /// - unknown; the title is not in the repository (paper, unknown): algorithm, missing; nobody read it.
+ /// - Necklace (combinatorics) (web, n.d.): algorithm, missing; nobody read it.
+ /// - Status: not complete; the source is not yet read (docs/missing-citations.txt).
+ pub fn next_necklace(k: usize, items: &mut [usize]) -> Result<bool, Error> {
+     alphabet(k)?;
+-    if items.iter().any(|&x| x >= k) || least_rotation(items) != 0 {
++    if items.iter().any(|&x| x < /* ~ changed by cargo-mutants ~ */ k) || least_rotation(items) != 0 {
+         return Err(Error::InvalidInput {
+             name: "items",
+             reason: "must be a least rotation with symbols below k",
+         });
+     }
+     loop {
+         let Some(index) = items.iter().rposition(|&x| x < k - 1) else {
+             items.fill(0);

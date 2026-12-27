@@ -1,0 +1,33 @@
+--- src/combination.rs
++++ replace combination_rank -> Result<u128, Error> with Ok(1)
+@@ -58,29 +58,17 @@
+ /// # References
+ ///
+ /// - Kind: textbook.
+ /// - Method: `docs/methods/combination.md#combination_rank`.
+ /// - Combinatorial number system (web, n.d.): formula, missing; nobody read it.
+ /// - Binomial coefficient (web, n.d.): formula, missing; nobody read it.
+ /// - Status: not complete; the source is not yet read (docs/missing-citations.txt).
+ pub fn combination_rank(n: usize, items: &[usize]) -> Result<u128, Error> {
+-    if !check(n, items) {
+-        return Err(Error::InvalidInput {
+-            name: "items",
+-            reason: RULE,
+-        });
+-    }
+-    let k = items.len();
+-    let total = binomial(n, k).ok_or_else(overflow)?;
+-    let mut after = 0_u128;
+-    for (i, &c) in items.iter().enumerate() {
+-        after += binomial(n - 1 - c, k - i).ok_or_else(overflow)?;
+-    }
+-    Ok(total - 1 - after)
++    Ok(1) /* ~ changed by cargo-mutants ~ */
+ }
+ 
+ /// Builds the subset of `0..n` that sits at a given position in dictionary order. The size of the subset is the length of `out`.
+ ///
+ /// Writes the subset of `0..n` with `out.len()` items and the lexicographic rank `rank`.
+ ///
+ /// # Errors
+ /// [`Error::InvalidInput`] (argument `out`) when `out` is longer than `n`; (argument `rank`)

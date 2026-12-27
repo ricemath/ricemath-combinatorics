@@ -1,0 +1,154 @@
+src/arithmetic.rs:6:5: replace validate -> Result<(), Error> with Ok(())
+src/arithmetic.rs:7:18: replace >= with < in validate
+src/arithmetic.rs:7:29: replace || with && in validate
+src/arithmetic.rs:7:72: replace == with != in validate
+src/arithmetic.rs:18:5: replace capacity -> Result<(), Error> with Ok(())
+src/arithmetic.rs:18:18: replace < with == in capacity
+src/arithmetic.rs:18:18: replace < with <= in capacity
+src/arithmetic.rs:18:18: replace < with > in capacity
+src/arithmetic.rs:30:5: replace cycle_length -> Option<usize> with None
+src/arithmetic.rs:30:5: replace cycle_length -> Option<usize> with Some(0)
+src/arithmetic.rs:30:5: replace cycle_length -> Option<usize> with Some(1)
+src/arithmetic.rs:33:16: replace += with -= in cycle_length
+src/arithmetic.rs:33:16: replace += with *= in cycle_length
+src/arithmetic.rs:35:26: replace == with != in cycle_length
+src/arithmetic.rs:77:5: replace inverse -> Result<(), Error> with Ok(())
+src/arithmetic.rs:118:5: replace compose -> Result<(), Error> with Ok(())
+src/arithmetic.rs:119:16: replace != with == in compose
+src/arithmetic.rs:162:5: replace inversions -> Result<u64, Error> with Ok(0)
+src/arithmetic.rs:162:5: replace inversions -> Result<u64, Error> with Ok(1)
+src/arithmetic.rs:165:39: replace + with - in inversions
+src/arithmetic.rs:166:22: replace > with == in inversions
+src/arithmetic.rs:166:22: replace > with < in inversions
+src/arithmetic.rs:202:5: replace is_even -> Result<bool, Error> with Ok(true)
+src/arithmetic.rs:202:5: replace is_even -> Result<bool, Error> with Ok(false)
+src/arithmetic.rs:203:43: replace == with != in is_even
+src/arithmetic.rs:203:39: replace % with / in is_even
+src/arithmetic.rs:203:39: replace % with + in is_even
+src/arithmetic.rs:203:17: replace - with / in is_even
+src/arithmetic.rs:238:5: replace cycle_type -> Result<usize, Error> with Ok(0)
+src/arithmetic.rs:238:5: replace cycle_type -> Result<usize, Error> with Ok(1)
+src/arithmetic.rs:279:5: replace order -> Result<u128, Error> with Ok(0)
+src/arithmetic.rs:279:5: replace order -> Result<u128, Error> with Ok(1)
+src/arithmetic.rs:284:17: replace != with == in order
+src/arithmetic.rs:285:28: replace % with + in order
+src/arithmetic.rs:287:26: replace / with % in order
+src/arithmetic.rs:287:26: replace / with * in order
+src/combination.rs:9:5: replace binomial -> Option<u128> with None
+src/combination.rs:9:5: replace binomial -> Option<u128> with Some(0)
+src/combination.rs:9:5: replace binomial -> Option<u128> with Some(1)
+src/combination.rs:9:10: replace > with == in binomial
+src/combination.rs:9:10: replace > with < in binomial
+src/combination.rs:9:10: replace > with >= in binomial
+src/combination.rs:12:21: replace - with + in binomial
+src/combination.rs:12:21: replace - with / in binomial
+src/combination.rs:13:19: replace - with + in binomial
+src/combination.rs:13:19: replace - with / in binomial
+src/combination.rs:16:30: replace + with - in binomial
+src/combination.rs:16:30: replace + with * in binomial
+src/combination.rs:18:17: replace != with == in binomial
+src/combination.rs:19:28: replace % with / in binomial
+src/combination.rs:19:28: replace % with + in binomial
+src/combination.rs:23:26: replace / with % in binomial
+src/combination.rs:23:26: replace / with * in binomial
+src/combination.rs:23:31: replace / with % in binomial
+src/combination.rs:23:31: replace / with * in binomial
+src/combination.rs:23:59: replace / with % in binomial
+src/combination.rs:23:59: replace / with * in binomial
+src/combination.rs:29:5: replace check -> bool with true
+src/combination.rs:29:5: replace check -> bool with false
+src/combination.rs:29:34: replace && with || in check
+src/combination.rs:29:29: replace < with == in check
+src/combination.rs:29:29: replace < with > in check
+src/combination.rs:29:29: replace < with <= in check
+src/combination.rs:66:5: replace combination_rank -> Result<u128, Error> with Ok(0)
+src/combination.rs:66:5: replace combination_rank -> Result<u128, Error> with Ok(1)
+src/combination.rs:66:8: delete ! in combination_rank
+src/combination.rs:76:15: replace += with -= in combination_rank
+src/combination.rs:76:33: replace - with + in combination_rank
+src/combination.rs:76:15: replace += with *= in combination_rank
+src/combination.rs:76:33: replace - with / in combination_rank
+src/combination.rs:76:29: replace - with + in combination_rank
+src/combination.rs:76:29: replace - with / in combination_rank
+src/combination.rs:76:40: replace - with + in combination_rank
+src/combination.rs:76:40: replace - with / in combination_rank
+src/combination.rs:78:18: replace - with + in combination_rank
+src/combination.rs:78:18: replace - with / in combination_rank
+src/combination.rs:78:14: replace - with + in combination_rank
+src/combination.rs:78:14: replace - with / in combination_rank
+src/combination.rs:112:5: replace combination_unrank -> Result<(), Error> with Ok(())
+src/combination.rs:113:10: replace > with == in combination_unrank
+src/combination.rs:113:10: replace > with < in combination_unrank
+src/combination.rs:113:10: replace > with >= in combination_unrank
+src/combination.rs:120:13: replace >= with < in combination_unrank
+src/combination.rs:130:40: replace - with + in combination_unrank
+src/combination.rs:130:40: replace - with / in combination_unrank
+src/combination.rs:130:36: replace - with + in combination_unrank
+src/combination.rs:130:36: replace - with / in combination_unrank
+src/combination.rs:130:55: replace - with + in combination_unrank
+src/combination.rs:130:55: replace - with / in combination_unrank
+src/combination.rs:130:51: replace - with + in combination_unrank
+src/combination.rs:130:51: replace - with / in combination_unrank
+src/combination.rs:131:21: replace < with == in combination_unrank
+src/combination.rs:131:21: replace < with > in combination_unrank
+src/combination.rs:131:21: replace < with <= in combination_unrank
+src/combination.rs:134:18: replace -= with /= in combination_unrank
+src/combination.rs:134:18: replace -= with += in combination_unrank
+src/combination.rs:135:19: replace += with *= in combination_unrank
+src/combination.rs:135:19: replace += with -= in combination_unrank
+src/combination.rs:138:15: replace += with -= in combination_unrank
+src/combination.rs:138:15: replace += with *= in combination_unrank
+src/combination.rs:168:5: replace next_combination -> bool with true
+src/combination.rs:168:5: replace next_combination -> bool with false
+src/combination.rs:168:8: delete ! in next_combination
+src/combination.rs:172:63: replace < with == in next_combination
+src/combination.rs:172:63: replace < with > in next_combination
+src/combination.rs:172:63: replace < with <= in next_combination
+src/combination.rs:172:71: replace + with - in next_combination
+src/combination.rs:172:71: replace + with * in next_combination
+src/combination.rs:172:67: replace - with + in next_combination
+src/combination.rs:172:67: replace - with / in next_combination
+src/combination.rs:179:47: replace + with - in next_combination
+src/combination.rs:179:47: replace + with * in next_combination
+src/gray.rs:25:5: replace gray_encode -> u64 with 0
+src/gray.rs:25:5: replace gray_encode -> u64 with 1
+src/gray.rs:25:11: replace ^ with | in gray_encode
+src/gray.rs:25:11: replace ^ with & in gray_encode
+src/gray.rs:25:20: replace >> with << in gray_encode
+src/gray.rs:51:5: replace gray_decode -> u64 with 0
+src/gray.rs:51:5: replace gray_decode -> u64 with 1
+src/gray.rs:53:17: replace < with == in gray_decode
+src/gray.rs:53:17: replace < with > in gray_decode
+src/gray.rs:53:17: replace < with <= in gray_decode
+src/gray.rs:54:15: replace ^= with |= in gray_decode
+src/gray.rs:54:15: replace ^= with &= in gray_decode
+src/gray.rs:54:24: replace >> with << in gray_decode
+src/necklace.rs:6:5: replace rotated -> usize with 0
+src/necklace.rs:6:5: replace rotated -> usize with 1
+src/necklace.rs:6:15: replace >= with < in rotated
+src/necklace.rs:6:22: replace - with + in rotated
+src/necklace.rs:6:22: replace - with / in rotated
+src/necklace.rs:7:16: replace - with + in rotated
+src/necklace.rs:7:16: replace - with / in rotated
+src/necklace.rs:7:23: replace - with + in rotated
+src/necklace.rs:7:23: replace - with / in rotated
+src/necklace.rs:9:15: replace + with - in rotated
+src/necklace.rs:9:15: replace + with * in rotated
+src/necklace.rs:40:5: replace least_rotation -> usize with 0
+src/necklace.rs:40:5: replace least_rotation -> usize with 1
+src/necklace.rs:42:26: replace && with || in least_rotation
+src/necklace.rs:42:17: replace && with || in least_rotation
+src/necklace.rs:42:13: replace < with == in least_rotation
+src/necklace.rs:42:13: replace < with > in least_rotation
+src/necklace.rs:42:22: replace < with == in least_rotation
+src/necklace.rs:42:22: replace < with > in least_rotation
+src/necklace.rs:42:36: replace < with == in least_rotation
+src/necklace.rs:42:36: replace < with > in least_rotation
+src/necklace.rs:48:50: replace += with -= in least_rotation
+src/necklace.rs:51:22: replace <= with > in least_rotation
+src/necklace.rs:100:5: replace next_necklace -> Result<bool, Error> with Ok(false)
+src/necklace.rs:101:38: replace || with && in next_necklace
+src/necklace.rs:101:32: replace >= with < in next_necklace
+src/necklace.rs:101:63: replace != with == in next_necklace
+src/necklace.rs:108:57: replace < with == in next_necklace
+src/necklace.rs:108:57: replace < with > in next_necklace

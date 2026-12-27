@@ -1,0 +1,28 @@
+--- src/arithmetic.rs
++++ replace capacity -> Result<(), Error> with Ok(())
+@@ -10,24 +10,17 @@
+                 reason: "must hold each of 0..n one time",
+             });
+         }
+     }
+     Ok(())
+ }
+ 
+ fn capacity(out: &[usize], expected: usize) -> Result<(), Error> {
+-    if out.len() < expected {
+-        return Err(Error::Length {
+-            name: "out",
+-            expected,
+-            found: out.len(),
+-        });
+-    }
+-    Ok(())
++    Ok(()) /* ~ changed by cargo-mutants ~ */
+ }
+ 
+ // Only the smallest point of a cycle gives its length. The input is validated first.
+ fn cycle_length(p: &[usize], start: usize) -> Option<usize> {
+     let mut current = start;
+     let mut length = 0;
+     while let Some(&next) = p.get(current) {
+         length += 1;

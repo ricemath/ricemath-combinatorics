@@ -1,0 +1,21 @@
+--- src/combination.rs
++++ replace > with < in combination_unrank
+@@ -105,17 +105,17 @@
+ ///
+ /// - Kind: textbook.
+ /// - Method: `docs/methods/combination.md#combination_unrank`.
+ /// - Combinatorial number system (web, n.d.): formula, missing; nobody read it.
+ /// - Binomial coefficient (web, n.d.): formula, missing; nobody read it.
+ /// - Status: not complete; the source is not yet read (docs/missing-citations.txt).
+ pub fn combination_unrank(n: usize, rank: u128, out: &mut [usize]) -> Result<(), Error> {
+     let k = out.len();
+-    if k > n {
++    if k < /* ~ changed by cargo-mutants ~ */ n {
+         return Err(Error::InvalidInput {
+             name: "out",
+             reason: "must not have more items than n",
+         });
+     }
+     let total = binomial(n, k).ok_or_else(overflow)?;
+     if rank >= total {
+         return Err(Error::InvalidInput {

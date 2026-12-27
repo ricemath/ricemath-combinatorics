@@ -1,0 +1,21 @@
+--- src/arithmetic.rs
++++ replace > with < in inversions
+@@ -158,17 +158,17 @@
+ /// - Method: `docs/methods/arithmetic.md#inversions`.
+ /// - Inversion (discrete mathematics) (web, n.d.): see-also, missing; nobody read it.
+ /// - Status: complete.
+ pub fn inversions(p: &[usize]) -> Result<u64, Error> {
+     validate(p, "p")?;
+     let mut count = 0_u64;
+     for (i, &value) in p.iter().enumerate() {
+         for &later in p.iter().skip(i + 1) {
+-            if value > later {
++            if value < /* ~ changed by cargo-mutants ~ */ later {
+                 count = count.checked_add(1).ok_or(Error::Overflow {
+                     function: "inversions",
+                 })?;
+             }
+         }
+     }
+     Ok(count)
+ }

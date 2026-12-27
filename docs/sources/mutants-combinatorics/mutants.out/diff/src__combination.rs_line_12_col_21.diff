@@ -1,0 +1,21 @@
+--- src/combination.rs
++++ replace - with + in binomial
+@@ -4,17 +4,17 @@
+ 
+ const RULE: &str = "must rise strictly, with each item less than n";
+ 
+ /// The binomial number `C(n, k)`. `None` when the value does not fit in `u128`.
+ fn binomial(n: usize, k: usize) -> Option<u128> {
+     if k > n {
+         return Some(0);
+     }
+-    let k = k.min(n - k);
++    let k = k.min(n + /* ~ changed by cargo-mutants ~ */ k);
+     let base = (n - k) as u128;
+     let mut result = 1_u128;
+     for i in 1..=k as u128 {
+         let numerator = base + i;
+         let (mut a, mut b) = (numerator, i);
+         while b != 0 {
+             (a, b) = (b, a % b);
+         }

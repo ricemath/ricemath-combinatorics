@@ -1,0 +1,28 @@
+--- src/arithmetic.rs
++++ replace inverse -> Result<(), Error> with Ok(())
+@@ -69,24 +69,17 @@
+ ///
+ /// # References
+ ///
+ /// - Kind: definition.
+ /// - Method: `docs/methods/arithmetic.md#inverse`.
+ /// - Permutation (web, n.d.): see-also, missing; nobody read it.
+ /// - Status: complete.
+ pub fn inverse(p: &[usize], out: &mut [usize]) -> Result<(), Error> {
+-    validate(p, "p")?;
+-    capacity(out, p.len())?;
+-    for (i, &value) in p.iter().enumerate() {
+-        if let Some(slot) = out.get_mut(value) {
+-            *slot = i;
+-        }
+-    }
+-    Ok(())
++    Ok(()) /* ~ changed by cargo-mutants ~ */
+ }
+ 
+ /// Combines two permutations of the same length into one: apply `q`, then look up `p`. Use it to chain rearrangements.
+ ///
+ /// Writes the product `out[i] = p[q[i]]` for permutations of the same length.
+ /// Items after `p.len()` in `out` are unchanged. Empty inputs are valid.
+ ///
+ /// # Errors

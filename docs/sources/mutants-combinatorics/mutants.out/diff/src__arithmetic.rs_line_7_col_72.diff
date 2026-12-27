@@ -1,0 +1,19 @@
+--- src/arithmetic.rs
++++ replace == with != in validate
+@@ -1,15 +1,15 @@
+ //! Arithmetic on permutations of `0..p.len()`, with caller-owned output buffers.
+ 
+ use crate::Error;
+ 
+ fn validate(p: &[usize], name: &'static str) -> Result<(), Error> {
+     for (i, &value) in p.iter().enumerate() {
+-        if value >= p.len() || p.iter().take(i).any(|&earlier| earlier == value) {
++        if value >= p.len() || p.iter().take(i).any(|&earlier| earlier != /* ~ changed by cargo-mutants ~ */ value) {
+             return Err(Error::InvalidInput {
+                 name,
+                 reason: "must hold each of 0..n one time",
+             });
+         }
+     }
+     Ok(())
+ }
