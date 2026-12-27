@@ -76,6 +76,8 @@ fn program_linked_by_full_path_needs_only_short_name() {
     std::fs::write(&src, "int main(void) { return 0; }\n").expect("write source");
     let status = Command::new("cc")
         .arg(&src)
+        // Keep the library in NEEDED even though the program uses none of its symbols.
+        .arg("-Wl,--no-as-needed")
         .arg(&lib)
         .arg("-Wl,-rpath,/nonexistent")
         .arg("-o")
