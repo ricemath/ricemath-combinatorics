@@ -1,2 +1,3 @@
 Plan: run existing binding tests (go, node wasm replay, python, capi) for D5.3-D5.20 skipped rows; record yes/no with tool output in docs/sverif/report.md; D7.6/D7.7 get a tool reason or a test.
 - 2026-12-27T02:22:20Z launcher: no commit for 60 s; 181 s elapsed. Files changed so far: docs/sverif/report.md, docs/worker-notes/demand-ab2f74dde881430aa7495acce65d14d2.md, tests/sverif.rs, tests/sverif/generated/fresh_points.tsv, tools/sverif/fresh_points.py.
+- 2026-12-27T02:23:21Z launcher: no commit for 60 s; 242 s elapsed. Files changed so far: docs/sverif/report.md, docs/worker-notes/demand-ab2f74dde881430aa7495acce65d14d2.md, tests/sverif.rs, tests/sverif/generated/fresh_points.tsv, tools/sverif/fresh_points.py.
