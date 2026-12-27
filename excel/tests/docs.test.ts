@@ -67,7 +67,10 @@ await test('the document has the sections and no open work mark', async (): Prom
     assert.ok(doc.includes(`\n## ${title}\n`), `section ${title} is missing`);
   }
   assert.ok(doc.includes('\n### Lint and tests\n'), 'section Lint and tests is missing');
-  assert.ok(doc.includes('Do these steps by hand'), 'sideload steps are not marked as manual steps');
+  assert.ok(
+    doc.includes('Do these steps by hand'),
+    'sideload steps are not marked as manual steps',
+  );
   assert.ok(!/todo/i.test(doc), 'the document has a to-do mark');
   await Promise.resolve();
 });
