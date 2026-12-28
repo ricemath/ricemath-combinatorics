@@ -5,7 +5,7 @@ Imports System.Numerics
 Imports System.Text.RegularExpressions
 Imports RiceMath.Combinatorics
 
-Namespace RiceMath.Combinatorics.Vb.Tests
+Namespace VbTests
     Friend Module Program
         Private checks As Integer
 

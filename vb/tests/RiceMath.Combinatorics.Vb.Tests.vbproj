@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <RootNamespace>RiceMath.Combinatorics.Vb.Tests</RootNamespace>
+    <RootNamespace>VbTests</RootNamespace>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../../csharp/src/RiceMath.Combinatorics.csproj" />
