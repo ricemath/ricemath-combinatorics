@@ -1,5 +1,6 @@
 import com.ricemath.combinatorics.kotlin.Combinatorics as K
 import com.ricemath.combinatorics.kotlin.CombinatoricsException
+import com.ricemath.combinatorics.kotlin.ErrorKind
 import com.ricemath.combinatorics.kotlin.Rank
 import java.io.File
 import java.math.BigInteger
@@ -77,7 +78,7 @@ private fun replay() {
                 try {
                     eq(join(K.combinationUnrank(n, Rank.of(BigInteger(v).add(BigInteger.ONE)), p.size)), join(next))
                 } catch (e: CombinatoricsException) {
-                    if (next != null || e.kind() != CombinatoricsException.Kind.INVALID_INPUT) throw e
+                    if (next != null || e.kind() != ErrorKind.INVALID_INPUT) throw e
                 }
             }
             "gray_encode" -> {
@@ -91,7 +92,7 @@ private fun replay() {
                 try {
                     eq(join(K.setPartitionUnrank(Rank.of(BigInteger(v).add(BigInteger.ONE)), p.size)), join(next))
                 } catch (e: CombinatoricsException) {
-                    if (next != null || e.kind() != CombinatoricsException.Kind.INVALID_INPUT) throw e
+                    if (next != null || e.kind() != ErrorKind.INVALID_INPUT) throw e
                 }
             }
             "necklace_count" -> eq(K.necklaceCount(args[0].toLong(), args[1].toLong()), v)
@@ -128,7 +129,7 @@ private fun replay() {
     println("no own replay rows (checked only in a chain, or not at all): " + (if (noData.isEmpty()) "none" else noData.joinToString(", ")))
 }
 
-private fun reject(kind: CombinatoricsException.Kind, name: String, action: () -> Unit) {
+private fun reject(kind: ErrorKind, name: String, action: () -> Unit) {
     try {
         action()
         throw IllegalStateException("Expected error")
@@ -139,11 +140,11 @@ private fun reject(kind: CombinatoricsException.Kind, name: String, action: () -
 }
 
 private fun errors() {
-    val bad = CombinatoricsException.Kind.INVALID_INPUT
+    val bad = ErrorKind.INVALID_INPUT
     reject(bad, "permutation") { K.permutationRank(longArrayOf(0, 0)) }
-    reject(CombinatoricsException.Kind.LENGTH, "q") { K.compose(longArrayOf(0, 1), longArrayOf(0)) }
+    reject(ErrorKind.LENGTH, "q") { K.compose(longArrayOf(0, 1), longArrayOf(0)) }
     reject(bad, "rank") { K.permutationUnrank(Rank.of(1L), 0) }
-    reject(CombinatoricsException.Kind.OVERFLOW, "necklace_count") { K.necklaceCount(100, 100) }
+    reject(ErrorKind.OVERFLOW, "necklace_count") { K.necklaceCount(100, 100) }
     reject(bad, "rank") { Rank.of(BigInteger.ONE.shiftLeft(128)) }
     reject(bad, "rank") { Rank.of(-1L) }
     reject(bad, "size") { K.nextCombination(-1, LongArray(0)) }

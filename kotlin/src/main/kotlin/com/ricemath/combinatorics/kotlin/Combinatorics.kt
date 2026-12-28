@@ -6,6 +6,9 @@ import java.math.BigInteger
 /** The error of a rejected call. It has `kind()`, `name()` and `reason()`. */
 typealias CombinatoricsException = com.ricemath.combinatorics.CombinatoricsException
 
+/** The error kinds: INVALID_INPUT, LENGTH, OVERFLOW, NULL_POINTER and INTERNAL. */
+typealias ErrorKind = com.ricemath.combinatorics.CombinatoricsException.Kind
+
 /**
  * An exact unsigned 128-bit rank or count, as two unsigned 64-bit words.
  * The value is `high * 2^64 + low`. It has no physical unit.
