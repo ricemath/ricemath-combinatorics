@@ -82,11 +82,7 @@ foreach (array_slice($lines, 2) as $line) {
             }
             break;
         case 'gray_encode':
-            $value = (int) $a === 0 && $a !== '0' ? 0 : (int) $a;
-            if (!ctype_digit($a) || (strlen($a) >= 19 && $a > '9223372036854775807')) {
-                $value = (int) bindec(decbin(0)); // replaced below for patterns above 2^63
-                $value = unsigned_to_int($a);
-            }
+            $value = U128::from($a)->lo; // the 64-bit pattern
             $code = C::grayEncode($value);
             eq(sprintf('%u', $code), $v);
             eq(C::grayDecode($code), $value);
@@ -156,11 +152,4 @@ function bcadd1(string $text): string
         $digits[$i] = '0';
     }
     return '1' . implode('', $digits);
-}
-
-/** The signed 64-bit pattern of an unsigned decimal text. */
-function unsigned_to_int(string $text): int
-{
-    $u = U128::from($text);
-    return $u->lo;
 }

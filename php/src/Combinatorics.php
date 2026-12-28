@@ -26,7 +26,8 @@ final class Combinatorics
     public static function permutationUnrank(U128 $rank, int $n): array
     {
         $out = self::buffer('size_t', $n, 'length');
-        self::call('permutation_unrank', [self::word($rank), $out, $n]);
+        $word = self::word($rank);
+        self::call('permutation_unrank', [$word[0], $out, $n]);
         return self::toList($out, $n);
     }
 
@@ -98,7 +99,8 @@ final class Combinatorics
     {
         self::nonNegative($n, 'size');
         $out = self::buffer('size_t', $k, 'length');
-        self::call('combination_unrank', [$n, self::word($rank), $out, $k]);
+        $word = self::word($rank);
+        self::call('combination_unrank', [$n, $word[0], $out, $k]);
         return self::toList($out, $k);
     }
 
@@ -135,7 +137,8 @@ final class Combinatorics
     public static function setPartitionUnrank(U128 $rank, int $n): array
     {
         $out = self::buffer('size_t', $n, 'length');
-        self::call('set_partition_unrank', [self::word($rank), $out, $n]);
+        $word = self::word($rank);
+        self::call('set_partition_unrank', [$word[0], $out, $n]);
         return self::toList($out, $n);
     }
 
@@ -266,12 +269,13 @@ final class Combinatorics
         return $out;
     }
 
+    /** The cell that holds the value: keep it alive while the struct element is in use. */
     private static function word(U128 $rank): \FFI\CData
     {
         $cell = self::ffi()->new('rm_combinatorics_u128[1]');
         $cell[0]->lo = $rank->lo;
         $cell[0]->hi = $rank->hi;
-        return $cell[0];
+        return $cell;
     }
 
     /** @param list<mixed> $args The arguments before `out`. */
