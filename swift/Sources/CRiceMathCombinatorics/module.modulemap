@@ -1,0 +1,5 @@
+module CRiceMathCombinatorics [system] {
+    header "../../../capi/include/ricemath_combinatorics.h"
+    link "ricemath_combinatorics_capi"
+    export *
+}
