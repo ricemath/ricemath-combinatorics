@@ -11,6 +11,14 @@
 //!
 //! Most objects have three kinds of function: `rank` (object to number), `unrank` (number to object)
 //! and `next` (object to the following object). Most functions report a bad input as an [`Error`].
+//!
+//! For a system without the standard library, add this line to `Cargo.toml`:
+//!
+//! ```toml
+//! ricemath-combinatorics = { version = "0.1.0", default-features = false }
+//! ```
+//!
+//! The `std` feature is an empty compatibility feature; the crate always uses `no_std`.
 #![no_std]
 #![forbid(unsafe_code)]
 
