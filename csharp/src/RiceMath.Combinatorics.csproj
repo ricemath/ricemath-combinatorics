@@ -18,6 +18,6 @@
   <ItemGroup>
     <None Include="../README.md" Pack="true" PackagePath="/" />
     <!-- NativeDir holds one folder per platform: rid/native/file. Each file is packed as runtimes/rid/native/file. -->
-    <None Include="$(NativeDir)/**" Pack="true" PackagePath="runtimes/%(RecursiveDir)" Condition="'$(NativeDir)' != ''" />
+    <None Include="$(NativeDir)/**" Pack="true" PackagePath="runtimes/%(RecursiveDir)%(Filename)%(Extension)" Condition="'$(NativeDir)' != ''" />
   </ItemGroup>
 </Project>

@@ -43,13 +43,14 @@ expected file name. The file is `libricemath_combinatorics_capi.so` on Linux,
 
 ### From NuGet
 
-When the package is on NuGet, this command installs it:
+The package is built and tested by `csharp/pack.sh` and the workflow `nuget.yml`.
+It is not on nuget.org today. When it is there, this command installs it:
 
 ```sh
 dotnet add package RiceMath.Combinatorics
 ```
 
-The package would hold the C library in `runtimes/<rid>/native/` for these platforms:
+The package holds the C library in `runtimes/<rid>/native/` for these platforms:
 
 - `linux-x64`
 - `linux-arm64`
