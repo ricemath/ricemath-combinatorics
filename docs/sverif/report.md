@@ -155,7 +155,7 @@ test in `tests/sverif.rs` checks both an empty buffer and a nonempty buffer.
 
 [Release 0.1 scope](../release-scope.md) lists the upstream names excluded from
 this release. It uses the inventory in D1.13 and keeps its source limits.
-The missing citation locators remain open. No unread source has a new locator.
+The citation locators are filled (D6.4). No unread source has a new locator.
 The findings above record the original verification run.
 
 ## Ignored test output
@@ -167,6 +167,8 @@ test combination_rank_near_the_u128_limit ... FAILED
 assertion failed: combination_rank(130, &items).is_ok()
 test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 16 filtered out
 ```
+
+That run is historical. The current tree has no ignored test (D7.4).
 
 ## Tools that were missing
 
@@ -181,7 +183,7 @@ Every binding present on the base (capi, wasm, go, go/cgo, python) has all 24 fu
 
 ## Recheck 3
 
-Commands: `cargo test --offline --test sverif` -> 22 passed, 0 failed, 0 ignored; `cargo build --offline --locked --release --target wasm32-unknown-unknown -p ricemath-combinatorics-wasm` then `node wasm/tests/replay.mjs` -> wasm replay ok: 2181 fixture checks. The wasm target is now installed, so D5.8, D5.9, D5.17 and D5.20 are yes. F3(a) is CLOSED: no spec file holds locator "missing" (D6.4 yes). Still open: F5 (D5.6), F6 (D5.16), F7 (D7.5: spec/prufer_encode.yaml still names codes_and_edge_sets_round_trip_beyond_fixture_sizes, the test is codes_and_edge_sets_round_trip_beyond_fixtures) and D7.6 (SKIPPED: cargo-mutants run needs a tool request). No test is ignored, since no failing check exists. The code was not found wrong. No line of src/ is changed. Grade B.
+Commands: `cargo test --offline --test sverif` -> 22 passed, 0 failed, 0 ignored; `cargo build --offline --locked --release --target wasm32-unknown-unknown -p ricemath-combinatorics-wasm` then `node wasm/tests/replay.mjs` -> wasm replay ok: 2181 fixture checks. The wasm target is now installed, so D5.8, D5.9, D5.17 and D5.20 are yes. F3(a) is CLOSED: no spec file holds locator "missing" (D6.4 yes). Open at that time: F5 (D5.6), F6 (D5.16), F7 (D7.5: spec/prufer_encode.yaml then named codes_and_edge_sets_round_trip_beyond_fixture_sizes, the test is codes_and_edge_sets_round_trip_beyond_fixtures) and D7.6 (SKIPPED: cargo-mutants run needs a tool request). The next recheck closes them. No test is ignored, since no failing check exists. The code was not found wrong. No line of src/ is changed. Grade B.
 
 ## Recheck 1
 
@@ -210,6 +212,7 @@ F3(a) was closed when the locators were filled (D6.4). This paragraph records th
 Check: `cargo test --offline --test sverif` passes all 17 tests, with 0 ignored.
 
 SVERIF: B 2026-12-26 dd0f0d00b314a246ad9ad92310849ddd98b85ad3
+
 ## Recheck after the R3 fix rows
 
 Commands: `cargo test --offline --test sverif` -> 23 passed, 0 failed, 0 ignored (0.33 s). `cargo test --offline --test sverif -- --ignored` -> 0 passed, 23 filtered out. No `#[ignore]` remains in the Rust sources. `python3 -I -c 'import mpmath'` -> mpmath 1.3.0. `python3 -I -c 'import sympy'` -> sympy 1.14.0.
