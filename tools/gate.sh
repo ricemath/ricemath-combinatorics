@@ -118,10 +118,11 @@ step "C# binding (net10.0): build with no package source, format check, fixture 
 bash csharp/tools/test.sh
 step "C# package: pack for this platform, check the metadata, replay from the package"
 bash csharp/tools/pack.sh
+bash csharp/pack.sh
 if grep -E '^\s*-?\s*uses:' .github/workflows/nuget.yml | grep -Ev '@[0-9a-f]{40}( |$)'; then echo "ERROR: nuget.yml has an action without a full commit id"; exit 1; fi
 if grep -E 'uses:\s*ricemath/' .github/workflows/nuget.yml; then echo "ERROR: nuget.yml uses a workflow of another repository"; exit 1; fi
-grep -q "startsWith(github.ref, 'refs/tags/v')" .github/workflows/nuget.yml
-grep -q 'environment: nuget' .github/workflows/nuget.yml
+if grep -Ei 'publish --|nuget push|NUGET_API_KEY|secrets\.' .github/workflows/nuget.yml; then echo "ERROR: nuget.yml publishes or uses a key"; exit 1; fi
+grep -q 'name: nuget-package' .github/workflows/nuget.yml
 step "JavaScript lint v1"
 JS_FILES=$(find wasm js tools \( -name '*.js' -o -name '*.mjs' \) 2>/dev/null | sort || true)
 if [ -z "$JS_FILES" ]; then echo "SKIPPED: no JavaScript files"; fi

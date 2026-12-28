@@ -35,6 +35,7 @@
   the licence files and the changelog in `go/`, the Go module path `ricemath.com/combinatorics`, and `docs/release-first.md`.
 - Add the NuGet package `RiceMath.Combinatorics` with the C library for each built platform, and the workflow `nuget.yml`.
   The gate packs it and replays the C# tests from the package.
+- Build and test the NuGet package with `csharp/pack.sh` and the workflow `nuget.yml`: the package is built from the C library of five platforms and its fixture replay runs on each. Nothing is published.
 - Add `csharp/`: all 24 C functions as the .NET assembly `RiceMath.Combinatorics` (`net10.0`, `LibraryImport`).
   Replay exact fixtures. Check errors, four threads, strict build and format. Add the user page.
 - Add the workflow `c-release.yml`: prebuilt C library archives for Linux, macOS and Windows, published on a version tag.
