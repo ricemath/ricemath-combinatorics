@@ -243,8 +243,8 @@ public enum Combinatorics {
             total = sum
             previous = part
         }
-        var buffer = parts + [Int](repeating: 0, count: max(1, total) - parts.count + (total < parts.count ? parts.count - total : 0))
-        buffer = Array(buffer.prefix(max(1, total)))
+        var buffer = [Int](repeating: 0, count: max(1, total))
+        for (index, part) in parts.enumerated() { buffer[index] = part }
         var newLength = 0
         var more: Int32 = 0
         try run { detail in
