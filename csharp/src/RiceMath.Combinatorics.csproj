@@ -7,7 +7,7 @@
     <CargoText>$([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)../../Cargo.toml'))</CargoText>
     <Version>$([System.Text.RegularExpressions.Regex]::Match($(CargoText), '(?m)^version = "([^"]+)"').Groups[1].Value)</Version>
     <PackageId>RiceMath.Combinatorics</PackageId>
-    <Authors>RiceMath</Authors>
+    <Authors>Kevin J. Rice</Authors>
     <PackageProjectUrl>https://ricemath.com</PackageProjectUrl>
     <PackageLicenseExpression>MIT OR Apache-2.0</PackageLicenseExpression>
     <RepositoryUrl>https://github.com/ricemath/ricemath-combinatorics</RepositoryUrl>
@@ -17,7 +17,7 @@
   </PropertyGroup>
   <ItemGroup>
     <None Include="../README.md" Pack="true" PackagePath="/" />
-    <!-- NativeStage holds runtimes/&lt;rid&gt;/native/ with the C library of each built platform. -->
-    <None Include="$(NativeStage)/runtimes/**" Pack="true" PackagePath="runtimes/" Condition="'$(NativeStage)' != ''" />
+    <!-- NativeDir holds one folder per platform: rid/native/file. Each file is packed as runtimes/rid/native/file. -->
+    <None Include="$(NativeDir)/**" Pack="true" PackagePath="runtimes/%(RecursiveDir)" Condition="'$(NativeDir)' != ''" />
   </ItemGroup>
 </Project>
