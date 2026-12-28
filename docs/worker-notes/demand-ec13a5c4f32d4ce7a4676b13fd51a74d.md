@@ -5,3 +5,4 @@ Recheck every finding in docs/sverif/report.md graded below A, and every SKIPPED
 Plan: read AGENTS.md, PLAN.md, dod.md, report.md, followups.md; rerun ignored sverif tests and skipped checks; close findings whose tests pass; rewrite report grade line and followups.md; keep gate green. Do not change src/ or other Limits paths. Do not fix code if a check shows it is wrong.
 
 Next: read the report and current test ignores.
+- 2026-12-28T03:34:53Z launcher: no commit for 61 s; 93 s elapsed. Files changed so far: docs/worker-notes/demand-ec13a5c4f32d4ce7a4676b13fd51a74d.md.
