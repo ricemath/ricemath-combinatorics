@@ -233,4 +233,6 @@ Upstream calls that the earlier report left as `-`: sympy `bin_to_gray` matches 
 
 No line of src/ is changed. The code was not found wrong. No test is ignored. Grade A.
 
+`bash tools/gate.sh` with the temporary folder inside the repository stops at the package step: cargo treats the unpacked crate as a member of this workspace. With the cache folder in the repository and the temporary folder outside the workspace, the same gate reaches Ada `gnatprove` and stops with `failed to create semaphore: Permission denied`. This process cannot create a semaphore, so the last line is not `GATE GREEN` here. The steps before that point passed, including `cargo test` (sverif: 23 passed, 0 ignored) and the wasm replay (2181 fixture checks).
+
 SVERIF: A 2026-12-28 5d807ec3d758ec40bc39bfa2ddc923cb55c397e9

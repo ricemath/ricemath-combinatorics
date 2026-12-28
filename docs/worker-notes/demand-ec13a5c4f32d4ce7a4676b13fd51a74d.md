@@ -13,6 +13,7 @@ Next: write report grade A and followups, then run the gate.
 Report and followups written: grade A, no open finding, no ignored test. Next: tools/gate.sh with the task TMPDIR.
 Gate failed at wasm npm pack: the home npm cache is not writable (EACCES). Rerun with the npm cache inside target/sverif-cache. The pack destination already used the task TMPDIR.
 In-repo TMPDIR fails the package step: cargo treats the unpacked crate as a workspace member. That matches the old report. Next: gate with the cache in target/sverif-cache and the temporary folder outside the workspace, and without forced color.
+Gate reached Ada gnatprove and stopped: semaphore permission denied. This process cannot create a semaphore. Report grade A and followups are written. No src change. Stop.
 - 2026-12-28T03:34:53Z launcher: no commit for 61 s; 93 s elapsed. Files changed so far: docs/worker-notes/demand-ec13a5c4f32d4ce7a4676b13fd51a74d.md.
 - 2026-12-28T03:35:54Z launcher: no commit for 61 s; 154 s elapsed. Files changed so far: docs/worker-notes/demand-ec13a5c4f32d4ce7a4676b13fd51a74d.md.
 - 2026-12-28T03:36:56Z launcher: no commit for 60 s; 216 s elapsed. Files changed so far: docs/worker-notes/demand-ec13a5c4f32d4ce7a4676b13fd51a74d.md.
