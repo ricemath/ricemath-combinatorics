@@ -129,7 +129,7 @@ Grade C. The gate ends with GATE GREEN (run with the default temporary folder: a
 | D7.3 | yes | all comparisons are assert_eq on integers; the only word hits are tests/validation_report_coverage.rs and go/replay_test.go (not float tolerances) |
 | D7.4 | yes | no #[ignore] or skip outside tests/sverif.rs; the one ignored test there has a reason |
 | D7.5 | no | F7 (fixed): spec/prufer_encode.yaml now names codes_and_edge_sets_round_trip_beyond_fixtures, the test at tests/tree.rs:34. spec/inverse.yaml and spec/prufer_encode.yaml also hold two names in one `what`; each name exists. 28 other names exist |
-| D7.6 | SKIPPED | cargo-mutants is installed but a mutation run over src/ does not fit this session; it needs a tool request (NEEDS_INPUT, tool cargo-mutants). No result is claimed |
+| D7.6 | no | cargo-mutants 27.1.0 ran over 7 files (arithmetic, combination, gray, necklace, partition, permutation, tree; lib.rs and error.rs have no calculation), complete, 461 mutants: 429 caught, 9 missed, 13 timeout, 10 unviable. Per file caught/missed: arithmetic 36/3, combination 76/0, gray 13/0, necklace 114/3, partition 96/1, permutation 51/1, tree 43/1. Missed: permutation.rs:49 (`>>`->`<<`) and tree.rs:126 (`-`->`/`) change a result; test d7_6_missed_mutants_that_change_a_result in tests/sverif.rs kills both. The other 7 were not shown to change a result and are named as finding F6: arithmetic.rs:165 and :166 (skip(i+1) and `>` on distinct values), arithmetic.rs:203 (parity of len-cycles equals parity of len+cycles), necklace.rs:42 x3 (`<` to `<=` in the loop guard; the index then falls out of range and breaks), partition.rs:37 (`-`->`+` in take: extra slots are cut by the zip). Timeouts are counted as detected by the tool, not claimed as kills here. The mutants were not rerun after the new test |
 | D7.7 | yes | tools/sverif/fresh_points.py points_orders adds 4 next_combination and 3 next_set_partition orders from itertools; tests/sverif.rs d7_7_next_orders_equal_oracle_orders -> ok (22 passed) |
 | D7.8 | yes | `bash tools/gate.sh | tail -1` -> GATE GREEN; the new tests of tests/sverif.rs run in under 1 s (20 tests in 0.75 s) |
 
@@ -204,3 +204,5 @@ F3(a) stays open until permitted sources are read and their locators are checked
 Check: `cargo test --offline --test sverif` passes all 17 tests, with 0 ignored.
 
 SVERIF: B 2026-12-26 dd0f0d00b314a246ad9ad92310849ddd98b85ad3
+
+- F6, D7.6: 7 missed mutants are equivalent or unproven to change a result (list in the D7.6 row). Not killed by a test; a later review may check them.
