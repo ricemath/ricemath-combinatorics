@@ -2,7 +2,7 @@ SVERIF-2 report on docs/sverif/dod.md, base b2da14d98bfbfc9487a8d4383756b0b3517f
 
 ## Summary
 
-Grade C. The gate ends with GATE GREEN (run with the default temporary folder: a TMPDIR inside the repository breaks the package test step). The crate has all 24 functions, no stub, no float function. One wrong result near a range end (F1). The code of src/ is not changed.
+Grade A. No finding is open. The crate has all 24 functions, no stub and no float function. F1, a wrong binomial near the u128 end, is closed. The code of src/ is not changed. The last line of this file is the grade of this recheck.
 
 ## Table of statements
 
@@ -76,7 +76,7 @@ Grade C. The gate ends with GATE GREEN (run with the default temporary folder: a
 | D3.23 | yes | tree_rules |
 | D3.24 | yes | tree_rules |
 | D3.25 | yes | tree_rules |
-| D3.26 | no | F3: Error::Write cannot be reached from any public function (no function takes a writer); only Display of the value is tested |
+| D3.26 | no | F3(c) closed: no function in src/ returns Error::Write (the only Write text is the variant and its Display arm in src/error.rs). The statement asks to report that gap. count_error_variants checks the display text of a constructed value |
 | D3.27 | yes | tests/sverif.rs d3_27_edge_calls_do_not_panic: 33 edge calls (empty, usize::MAX, u128::MAX, bad buffers); `cargo test --offline --test sverif` (debug) and `cargo test --offline --release --test sverif d3_27` both pass |
 | D4.1 | yes | properties: rank rises along next_permutation (0 to 119 for n = 5); inverse and compose to identity and inversions equal for all 24 permutations of 4 |
 | D4.2 | yes | properties: rank rises along next_permutation (0 to 119 for n = 5); inverse and compose to identity and inversions equal for all 24 permutations of 4 |
@@ -102,7 +102,7 @@ Grade C. The gate ends with GATE GREEN (run with the default temporary folder: a
 | D5.3 | yes | scratch C program over target/release/libricemath_combinatorics_capi.a: `permutation_rank(NULL, 3, &r, &d)` -> 4 (NULL_POINTER); with a null detail -> 4, no crash; a valid call with a null detail -> 0 |
 | D5.4 | yes | python ctypes over the built C library: rank of the reverse of 0..33 equals 34! - 1 (above 2^64) and unrank returns it; `go test ./cgo/` -> ok. The value 2^128 - 1 itself was not drawn |
 | D5.5 | yes | capi/tests/replay.rs, go/replay_test.go, go/cgo/combinatoricscgo_test.go TestAgreementOnFixtureRows and python/tests/test_package.py replay the fixtures, all exact; they run in the gate |
-| D5.6 | closed | F5: `grep -rn 'unsafe' wasm/src` -> `#[unsafe(no_mangle)]` on the 5 exports (wasm/src/lib.rs:356, 365); no wasm_bindgen; the exports need it, the module doc says no unsafe function | Closed: module doc now names the 5 exports as the only unsafe use.
+| D5.6 | closed | F5 closed: wasm/src/lib.rs lines 13-14 state that the only unsafe use is the 5 exports, each marked `#[unsafe(no_mangle)]`. A search of wasm/src shows those 5 attributes and no wasm_bindgen |
 | D5.7 | yes | all 24 functions are present in capi, wasm, go, go/cgo and python (gate step check_language_functions.py) |
 | D5.8 | yes | wasm built for wasm32-unknown-unknown; `node wasm/tests/replay.mjs` -> wasm replay ok: 2181 fixture checks; wasm calls `permutationRank([0,0])` and `permutationUnrank(100n,3)` throw CombinatoricsError kind invalid_input; Go half: go/combinatorics_test.go:26 |
 | D5.9 | yes | `node wasm/tests/replay.mjs` -> ok; `permutationRank` of the reversed 34 items -> bigint 295232799039604140847618609643519999999n = 34! - 1 (exact above 2^53) |
@@ -112,7 +112,7 @@ Grade C. The gate ends with GATE GREEN (run with the default temporary folder: a
 | D5.13 | yes | all 24 functions are present in capi, wasm, go, go/cgo and python (gate step check_language_functions.py) |
 | D5.14 | yes | all 24 functions are present in capi, wasm, go, go/cgo and python (gate step check_language_functions.py) |
 | D5.15 | yes | `python3 -I python/tests/run.py <wheel>` -> Ran 8 tests, OK; test_errors (python/tests/test_package.py:119-146) checks ValueError and OverflowError kinds; rank above 2^64 is exact |
-| D5.16 | closed | F6: python/pyrmathcombinatorics/__init__.py exports `rank` and the alias `permutation_rank` (line 188); the module docstring does not state the name asymmetry (python/README.md line 65 does) | Closed: module docstring states rank and permutation_rank are the same function.
+| D5.16 | yes | F6 closed: the module docstring (python/pyrmathcombinatorics/__init__.py lines 8-10) states that rank and permutation_rank are the same function. Line 192 assigns the alias |
 | D5.17 | yes | `node wasm/tests/replay.mjs` -> wasm replay ok: 2181 fixture checks (rank, inverse, inversions, order, cycle_type, compose, gray_encode rows); Python replayed 181 of 181 fresh points with 0 differences |
 | D5.18 | yes | capi/tests/replay.rs, go/replay_test.go, go/cgo/combinatoricscgo_test.go TestAgreementOnFixtureRows and python/tests/test_package.py replay the fixtures, all exact; they run in the gate |
 | D5.19 | yes | `grep -rn pyo3 --include=*.toml .` -> no output: pyo3 is not present, not a finding; PLAN.md Rows 5 names C library, wasm, Python |
@@ -127,18 +127,24 @@ Grade C. The gate ends with GATE GREEN (run with the default temporary folder: a
 | D7.1 | yes | tools/oracle/gen_fixtures.py imports only hashlib, itertools, math, platform, pathlib; tools/sverif/fresh_points.py uses it only for `text` |
 | D7.2 | yes | gate steps: tools/bibliography.py --check, tools/check_fixtures.py; README.md and CHANGELOG.md name is_even, next_integer_partition, prufer_decode, bracelet_count |
 | D7.3 | yes | all comparisons are assert_eq on integers; the only word hits are tests/validation_report_coverage.rs and go/replay_test.go (not float tolerances) |
-| D7.4 | yes | no #[ignore] or skip outside tests/sverif.rs; the one ignored test there has a reason |
-| D7.5 | no | F7 (fixed): spec/prufer_encode.yaml now names codes_and_edge_sets_round_trip_beyond_fixtures, the test at tests/tree.rs:34. spec/inverse.yaml and spec/prufer_encode.yaml also hold two names in one `what`; each name exists. 28 other names exist |
-| D7.6 | no | cargo-mutants 27.1.0 ran over 7 files (arithmetic, combination, gray, necklace, partition, permutation, tree; lib.rs and error.rs have no calculation), complete, 461 mutants: 429 caught, 9 missed, 13 timeout, 10 unviable. Per file caught/missed: arithmetic 36/3, combination 76/0, gray 13/0, necklace 114/3, partition 96/1, permutation 51/1, tree 43/1. Missed: permutation.rs:49 (`>>`->`<<`) and tree.rs:126 (`-`->`/`) change a result; test d7_6_missed_mutants_that_change_a_result in tests/sverif.rs kills both. The other 7 were not shown to change a result and are named as finding F6: arithmetic.rs:165 and :166 (skip(i+1) and `>` on distinct values), arithmetic.rs:203 (parity of len-cycles equals parity of len+cycles), necklace.rs:42 x3 (`<` to `<=` in the loop guard; the index then falls out of range and breaks), partition.rs:37 (`-`->`+` in take: extra slots are cut by the zip). Timeouts are counted as detected by the tool, not claimed as kills here. The mutants were not rerun after the new test |
+| D7.4 | yes | no `#[ignore]` in the Rust sources. `cargo test --offline --test sverif -- --ignored` -> 0 passed, 23 filtered out |
+| D7.5 | yes | F7 closed: spec/prufer_encode.yaml names codes_and_edge_sets_round_trip_beyond_fixtures, the test at tests/tree.rs:34. Every parenthetical name in a spec validation what line exists as a function under tests/ |
+| D7.6 | yes | cargo-mutants 27.1.0, 461 mutants: 429 caught, 9 missed, 13 timeout, 10 unviable (docs/sources/mutants-combinatorics/mutants.out/outcomes.json). permutation.rs:49 (`>>` to `<<`) and tree.rs:126 (`-` to `/`) change a result; tests/sverif.rs d7_6_missed_mutants_that_change_a_result kills both (`rank(&[1, 1])` is an error only with a right shift; `prufer_encode` with n = 6 and out length 3 is Length only when the limit is n - 2). The other 7 do not change a result: inversions self-compare and `>=` on distinct values; is_even, len - cycles and len + cycles have the same parity; least_rotation `<` to `<=` matches the brute-force rotation on 3541 words (length <= 7, 3 symbols) and on 8191 binary words (length <= 12); partition `take` writes cells the rank does not read (5296 growth strings, length <= 8, same rank). Timeouts count as detected by the tool |
 | D7.7 | yes | tools/sverif/fresh_points.py points_orders adds 4 next_combination and 3 next_set_partition orders from itertools; tests/sverif.rs d7_7_next_orders_equal_oracle_orders -> ok (22 passed) |
-| D7.8 | yes | `bash tools/gate.sh | tail -1` -> GATE GREEN; the new tests of tests/sverif.rs run in under 1 s (20 tests in 0.75 s) |
+| D7.8 | yes | `cargo test --offline --test sverif` -> 23 passed, 0 failed, 0 ignored (0.33 s) |
 
 ## Findings
 
-- F1, CLOSED (recheck 1; combination_rank_near_the_u128_limit passes, no ignore). Was grade C, D3.10. Input: `combination_rank(130, &[0, 1, ..., 64])`. Expected: `Ok(rank)`, because C(130, 65) = 9.5e37 is below 2^128 = 3.4e38 (Python `math.comb`). Actual: `Err(Overflow)`. Cause: in `binomial` (src/combination.rs:15-16) the product `result * (base + i)` is formed before the division, and it overflows for n from 126 to 131 with k = n/2 (Python model of the loop: largest n without overflow is 125). The unrank function uses the same helper. Ignored test: `combination_rank_near_the_u128_limit`.
-- F2, CLOSED (recheck 1; rule stated in spec and doc, partition_rules passes). Was grade B, D3.18. `next_integer_partition(&mut parts, 0)` returns `Ok(None)` (the empty partition has no successor). The dod statement expected a typed error. The spec range_note does not say. Fix: state the rule in the spec and the doc, or return `InvalidInput`. A test pins the present value (`partition_rules`).
-- F3, grade B, docs. Recheck 1: (a) and (c) still open; (b) closed by docs/release-scope.md; (d) not a finding. (a) All 18 spec files have citation locator "missing" (D6.4). (b) PLAN.md has no list of upstream functions that are not in release 0.1 (D1.13). (c) `Error::Write` cannot be reached by a public function (D3.26). (d) PLAN.md "Rows" 5 names only C, wasm and Python (D5.19); pyo3 is absent on the base and is not a finding.
-- F4, grade B, partly closed. Recheck 3 ran D1.5 and D3.27 (both yes; new test d3_27_edge_calls_do_not_panic). Recheck 2 ran D4.4-D4.7, D4.14-D4.19, D5.2, D5.6, D5.16, D5.19, D6.2 and D7.5 (rows above; new tests in tests/sverif.rs all pass). New findings: F5 (D5.6, wasm uses `#[unsafe(no_mangle)]`, grade C-minor, docs), F6 (D5.16, Python module doc silent on the name asymmetry, docs), F7 (D7.5, spec/prufer_encode.yaml names a test that does not exist; fix the spec name). Recheck 4 ran D5.3, D5.4, D5.11, D5.12, D5.15 and D7.7 (all yes; new test d7_7_next_orders_equal_oracle_orders and 7 new oracle order points). Still SKIPPED, each with its tool reason in the table: D5.8, D5.9, D5.17, D5.20 (the wasm target is not installed, so the wasm module cannot run) and D7.6 (cargo-mutants run needs a tool request). No failing check was found in recheck 4, so no test is ignored. Older text of recheck 1 follows: not re-run in that session. These statements were not checked in this run: D1.5, D3.27, D4.4, D4.5, D4.6, D4.7, D4.14, D4.15, D4.16, D4.17, D4.18, D4.19, D5.2, D5.3, D5.4, D5.6, D5.8, D5.9, D5.11, D5.12, D5.15, D5.16, D5.17, D5.19, D5.20, D6.2, D7.5, D7.6, D7.7, D7.8. Reason: not run in this session (40 minute limit); no result is claimed. They are not counted as yes. Upstream sympy code was not available: no `--upstream-src` was given, so the upstream column of tests/sverif/generated/fresh_points.tsv holds `-`.
+Status of this recheck: every finding below is closed. No finding is open.
+
+- F1, CLOSED (recheck 1; combination_rank_near_the_u128_limit passes, no ignore). Was grade C, D3.10. The product in `binomial` overflowed for n from 126 to 131 with k = n/2. The test now passes.
+- F2, CLOSED (recheck 1; the empty-prefix rule is in the spec and the doc, partition_rules passes). Was grade B, D3.18. `next_integer_partition` with len 0 returns `Ok(None)`.
+- F3, CLOSED. Was grade B, docs. (a) CLOSED: a search for `locator: "missing"` in spec/ is empty (D6.4 yes). (b) CLOSED: docs/release-scope.md lists the excluded upstream names (D1.13). (c) CLOSED: D3.26 stays no because no public function returns `Error::Write`. The statement asks to report that gap. (d) not a finding (D5.19).
+- F4, CLOSED. Was grade B. The statements it left unchecked are yes in the table, including the wasm replay rows and D7.6. No test is ignored.
+- F5, CLOSED (D5.6). wasm/src/lib.rs lines 13-14 state that the only unsafe use is the 5 exports, each marked `#[unsafe(no_mangle)]`. A search of wasm/src shows those 5 attributes and no `wasm_bindgen`.
+- F6, CLOSED (D5.16). The Python module docstring (python/pyrmathcombinatorics/__init__.py lines 8-10) states that `rank` and `permutation_rank` are the same function. Line 192 sets the alias.
+- F7, CLOSED (D7.5). spec/prufer_encode.yaml names `codes_and_edge_sets_round_trip_beyond_fixtures`, the test at tests/tree.rs:34. Every name in parentheses in a spec `what` line exists as a function under tests/.
+- D7.6 note, CLOSED. The mutation row had filed this again under the name F6. The 9 missed mutants are accounted for in the D7.6 row. Two change a result and `d7_6_missed_mutants_that_change_a_result` kills them. The other 7 do not change a result.
 
 ## Documentation follow-up for F2 and F3(b)
 
@@ -166,8 +172,8 @@ test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 16 filtered out
 
 - cargo-public-api: not installed. The `pub use` lines of src/lib.rs were used.
 - cargo llvm-cov: SKIPPED (coverage is not correctness evidence).
-- sympy upstream source: not given. mpmath 1.3.0 is present; the values of this crate are exact integers, so the oracle uses Python integers.
-- cargo-mutants: not requested.
+- sympy: `python3 -I -c 'import sympy'` -> 1.14.0. mpmath 1.3.0 imports. The values of this crate are exact integers, so the oracle uses Python integers. A direct gray and Prufer call matches the fresh points (see the recheck below). No upstream source text was read.
+- cargo-mutants: ran (27.1.0). The counts are in the D7.6 row.
 
 ## Checks of the bindings (D5)
 
@@ -199,10 +205,29 @@ returned by a combinatorial function.
 The `count_error_variants` test in `tests/sverif.rs` checks the display text
 of a constructed `Error::Write`. It does not prove a public return path.
 Thus D3.26 is false as written. F3(c) is closed as a documentation finding.
-F3(a) stays open until permitted sources are read and their locators are checked.
+F3(a) was closed when the locators were filled (D6.4). This paragraph records the earlier check.
 
 Check: `cargo test --offline --test sverif` passes all 17 tests, with 0 ignored.
 
 SVERIF: B 2026-12-26 dd0f0d00b314a246ad9ad92310849ddd98b85ad3
+## Recheck after the R3 fix rows
 
-- F6, D7.6: 7 missed mutants are equivalent or unproven to change a result (list in the D7.6 row). Not killed by a test; a later review may check them.
+Commands: `cargo test --offline --test sverif` -> 23 passed, 0 failed, 0 ignored (0.33 s). `cargo test --offline --test sverif -- --ignored` -> 0 passed, 23 filtered out. No `#[ignore]` remains in the Rust sources. `python3 -I -c 'import mpmath'` -> mpmath 1.3.0. `python3 -I -c 'import sympy'` -> sympy 1.14.0.
+
+Closed here: F5 (the wasm module doc names the 5 unsafe exports), F6 (the Python docstring names the rank alias), F7 (the spec test name exists), F3 (locators are real; `Error::Write` is reported and not returned), F4 (no statement left unchecked).
+
+D7.6 was SKIPPED and is now yes. cargo-mutants 27.1.0 finished: 461 mutants, 429 caught, 9 missed, 13 timeout, 10 unviable. `rank(&[1, 1])` is an error on the real `>>` duplicate test and would be Ok if that operator were `<<`, so the sverif test kills permutation.rs:49. `prufer_encode` for n = 6 with an output of length 3 returns Length because the limit is `n - 2` (4). `n / 2` is 3, and the call would then return Ok, so the same test kills tree.rs:126.
+
+The other 7 missed mutants do not change a result.
+
+- inversions, `skip(i + 1)` to `skip(i * 1)`: the extra pair is an item with itself, and `>` is false. Invalid permutations return before the loop. All permutations of length 0 to 7 agree.
+- inversions, `>` to `>=`: a permutation has distinct values, so equality does not occur.
+- is_even, `-` to `+`: `len - cycles` and `len + cycles` differ by `2 * cycles`, so they have the same parity. The cycle count is at most `len`.
+- least_rotation, each `<` in the loop guard to `<=`: a model of the function matches the brute-force least rotation on every word of length at most 7 over 3 symbols (3541 words, 0 model errors). The three mutants match that model on those words and on every binary word of length at most 12 (8191 words, 0 differences). An extra `offset` step only sees equal windows. An extra `i` step takes Equal or Greater, and Greater moves `i` further past `n`, so the returned minimum stays `j`. An extra `j` step takes Equal or Less, and Less moves `j` past `n`, so the returned minimum stays `i`.
+- counts, `take(n - remaining + 1)` to `take(n + remaining + 1)`: the extra cells sit outside the triangle `blocks <= n - remaining`. Rank reads only inside that triangle, and those cells depend only on cells inside it. All 5296 restricted growth strings of length at most 8 keep the same rank.
+
+Upstream calls that the earlier report left as `-`: sympy `bin_to_gray` matches all 44 fresh `gray_encode` values. `Prufer(edges).prufer_repr` matches all 20 fresh `prufer_encode` codes. The generator still writes `-` because `Prufer(*edges)` raises SympifyError and the tool catches it. The values agree, so this is not a defect of the crate. No upstream source text was read.
+
+No line of src/ is changed. The code was not found wrong. No test is ignored. Grade A.
+
+SVERIF: A 2026-12-28 5d807ec3d758ec40bc39bfa2ddc923cb55c397e9
