@@ -694,3 +694,18 @@ fn d7_7_next_orders_equal_oracle_orders() {
         assert_eq!(seen, want);
     }
 }
+
+/// D7.6: kills the missed mutants of the `rank` duplicate check and the `prufer_encode` output limit.
+#[test]
+fn d7_6_missed_mutants_that_change_a_result() {
+    // permutation.rs: a repeated value above zero must be rejected (kills `>>` -> `<<`).
+    assert!(rank(&[1, 1]).is_err());
+    assert!(rank(&[2, 1, 1]).is_err());
+    // tree.rs: `out` needs n - 2 slots, not n / 2 (kills `-` -> `/`).
+    let (mut w, mut o) = ([0; 6], [0; 3]);
+    let path = [0, 1, 1, 2, 2, 3, 3, 4, 4, 5];
+    assert!(matches!(
+        prufer_encode(6, &path, &mut w, &mut o),
+        Err(Error::Length { .. })
+    ));
+}
