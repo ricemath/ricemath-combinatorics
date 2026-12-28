@@ -23,6 +23,14 @@ See [the function guide](docs/pages/functions.md) for each function, with plain 
 cargo add ricemath-combinatorics
 ```
 
+For a system without the standard library, add this line to `Cargo.toml`:
+
+```toml
+ricemath-combinatorics = { version = "0.1.0", default-features = false }
+```
+
+The `std` feature is an empty compatibility feature; the crate always uses `no_std`.
+
 ## Quick start
 
 ```rust

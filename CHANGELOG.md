@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Verified a no_std path dependency build for `thumbv7em-none-eabihf` with default features disabled.
 - Pages for Kotlin, PHP, Swift and Visual Basic say that the package is in preparation; the language line links to them and `tools/gate.sh` has a step for each.
 - The C shared library records its short name, so a program that links with it on Linux or macOS finds it where it is installed, not in the build folder.
 - The npm package examples run as written after `npm install`: the page imports `@ricemath/combinatorics` and reads `combinatorics.wasm` through `import.meta.resolve`. The gate runs each JavaScript example of the page against the packed package.
