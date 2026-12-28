@@ -5,6 +5,11 @@ Recheck every finding in docs/sverif/report.md graded below A, and every SKIPPED
 Plan: read AGENTS.md, PLAN.md, dod.md, report.md, followups.md; rerun ignored sverif tests and skipped checks; close findings whose tests pass; rewrite report grade line and followups.md; keep gate green. Do not change src/ or other Limits paths. Do not fix code if a check shows it is wrong.
 
 Next: read the report and current test ignores.
+Checked ignores (none), mutant outcomes (9 missed), wasm doc, Python docstring, spec test names, Error::Write, locators.
+cargo test --offline --test sverif: 23 passed. --ignored: 23 filtered out.
+Sympy gray matches 44/44 fresh points. Prufer(edges) matches 20/20. Prufer(*edges) still errors.
+Seven missed mutants do not change results (parity proof, self-compare, exhaustive least-rotation and growth strings). Two are killed by d7_6.
+Next: write report grade A and followups, then run the gate.
 - 2026-12-28T03:34:53Z launcher: no commit for 61 s; 93 s elapsed. Files changed so far: docs/worker-notes/demand-ec13a5c4f32d4ce7a4676b13fd51a74d.md.
 - 2026-12-28T03:35:54Z launcher: no commit for 61 s; 154 s elapsed. Files changed so far: docs/worker-notes/demand-ec13a5c4f32d4ce7a4676b13fd51a74d.md.
 - 2026-12-28T03:36:56Z launcher: no commit for 60 s; 216 s elapsed. Files changed so far: docs/worker-notes/demand-ec13a5c4f32d4ce7a4676b13fd51a74d.md.
