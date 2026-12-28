@@ -117,6 +117,7 @@ grep -q 'environment: maven-central' .github/workflows/maven.yml
 step "C# binding (net10.0): build with no package source, format check, fixture replay"
 bash csharp/tools/test.sh
 step "C# package: pack for this platform, check the metadata, replay from the package"
+bash csharp/tools/pack.sh
 bash csharp/pack.sh
 if grep -E '^\s*-?\s*uses:' .github/workflows/nuget.yml | grep -Ev '@[0-9a-f]{40}( |$)'; then echo "ERROR: nuget.yml has an action without a full commit id"; exit 1; fi
 if grep -E 'uses:\s*ricemath/' .github/workflows/nuget.yml; then echo "ERROR: nuget.yml uses a workflow of another repository"; exit 1; fi

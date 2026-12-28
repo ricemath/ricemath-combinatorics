@@ -18,6 +18,8 @@
   <ItemGroup>
     <None Include="../README.md" Pack="true" PackagePath="/" />
     <!-- NativeDir holds one folder per platform: rid/native/file. Each file is packed as runtimes/rid/native/file. -->
+    <!-- NativeStage holds runtimes/&lt;rid&gt;/native/ (used by csharp/tools/pack.sh). -->
+    <None Include="$(NativeStage)/runtimes/**" Pack="true" PackagePath="runtimes/" Condition="'$(NativeStage)' != ''" />
     <None Include="$(NativeDir)/**" Pack="true" PackagePath="runtimes/%(RecursiveDir)%(Filename)%(Extension)" Condition="'$(NativeDir)' != ''" />
   </ItemGroup>
 </Project>
