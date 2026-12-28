@@ -1,0 +1,15 @@
+{
+    "name": "ricemath/combinatorics",
+    "description": "Exact ranking, listing and counting of small combinatorial objects, over the ricemath-combinatorics C library with FFI.",
+    "type": "library",
+    "license": ["MIT", "Apache-2.0"],
+    "require": {
+        "php": ">=8.2",
+        "ext-ffi": "*"
+    },
+    "autoload": {
+        "psr-4": {
+            "RiceMath\\Combinatorics\\": "src/"
+        }
+    }
+}
