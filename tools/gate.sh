@@ -32,6 +32,9 @@ require_tool() {
 python3 -I tools/parts.py --write
 python3 -I tools/parts.py --check
 python3 -I tools/bibliography.py --write
+step "basics: self-test of the checker, then the checks (files, versions, workflows, links, words, package)"
+python3 -I tools/check_basics.py --self-test
+python3 -I tools/check_basics.py
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
@@ -78,6 +81,19 @@ target/release/c-smoke
 gcc -std=c99 -Wall -Wextra -Wpedantic -Werror -I capi/include capi/tests/example.c target/release/lib*_capi.a -ldl -lpthread -lm -o target/release/c-example
 target/release/c-example > target/release/c-example.out
 python3 -I tools/gen_capi.py --check-doc target/release/c-example.out
+step "parts list and pkg-config file of the C package"
+SBOM_DIR=$(mktemp -d)
+python3 -I tools/make_sbom.py ricemath-combinatorics-capi "$SBOM_DIR/capi.cdx.json"
+python3 -I -c 'import json, sys; d = json.load(open(sys.argv[1])); assert d["bomFormat"] == "CycloneDX" and d["metadata"]["component"]["name"] == "ricemath-combinatorics-capi"' "$SBOM_DIR/capi.cdx.json"
+PKG_DIR="$SBOM_DIR/pkg"
+mkdir -p "$PKG_DIR/include" "$PKG_DIR/lib"
+cp capi/include/*.h "$PKG_DIR/include/"
+cp target/release/libricemath_combinatorics_capi.so "$PKG_DIR/lib/"
+python3 -I tools/c_pkg_config.py "$PKG_DIR" ricemath_combinatorics_capi
+# shellcheck disable=SC2046
+PKG_CONFIG_PATH="$PKG_DIR/lib/pkgconfig" gcc -std=c99 $(PKG_CONFIG_PATH="$PKG_DIR/lib/pkgconfig" pkg-config --cflags ricemath_combinatorics_capi) capi/tests/example.c $(PKG_CONFIG_PATH="$PKG_DIR/lib/pkgconfig" pkg-config --libs ricemath_combinatorics_capi) -o "$PKG_DIR/example"
+LD_LIBRARY_PATH="$PKG_DIR/lib" "$PKG_DIR/example" > "$PKG_DIR/example.out"
+cmp "$PKG_DIR/example.out" target/release/c-example.out
 step "Fortran binding: strict compile, fixture replay and documented example"
 for tool in gfortran fpm; do
   command -v "$tool" >/dev/null 2>&1 || { echo "ERROR: $tool is not installed; Fortran checks are required"; exit 1; }

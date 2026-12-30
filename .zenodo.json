@@ -1,0 +1,13 @@
+{
+  "title": "ricemath-combinatorics",
+  "version": "0.1.0",
+  "upload_type": "software",
+  "description": "Combinatorial objects for Rust: rank, unrank and next for permutations, subsets and set partitions, Gray codes, integer partitions, necklaces and Pruefer codes. no_std, no allocation, exact integers.",
+  "license": "MIT",
+  "creators": [
+    {
+      "name": "Rice, Kevin J."
+    }
+  ],
+  "keywords": ["combinatorics", "permutation", "gray-code", "ranking", "no-std"]
+}
