@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Review gate: with `SKYBUILD_REVIEW_BASE` set to the base commit, `tools/gate.sh` runs only the steps of the languages that the change touches (`tools/gate_scope.py`); a failing step of that shorter gate makes the whole gate run. The merge gate runs every step.
 - Verified a no_std path dependency build for `thumbv7em-none-eabihf` with default features disabled.
 - Pages for Kotlin, PHP, Swift and Visual Basic say that the package is in preparation; the language line links to them and `tools/gate.sh` has a step for each.
 - The C shared library records its short name, so a program that links with it on Linux or macOS finds it where it is installed, not in the build folder.
