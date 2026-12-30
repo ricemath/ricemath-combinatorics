@@ -1,0 +1,1 @@
+- Go package comment moved to go/doc.go; tests/go_module_names.rs checks module and Ada fields.
