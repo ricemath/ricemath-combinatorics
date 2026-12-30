@@ -6,7 +6,8 @@ docs/bibliography/functions.toml (one table for each public function).
 See docs/bibliography/README.md.
 `--check` fails with the name and what to write. `--write` makes works.bib,
 docs/pages/bibliography.md, the `# References` part of each function's rustdoc,
-a Sources line in docs/pages/functions.md and one README line.
+and a Sources line in each function section of docs/pages/functions.md.
+works.bib and docs/pages/bibliography.md are not in git: `--check` writes them and does not compare them.
 Standard library only.
 """
 
@@ -28,7 +29,8 @@ WORDS = {
 FN = re.compile(r"^pub (?:const )?fn (\w+)", re.MULTILINE)
 GAPS = "docs/missing-citations.txt"
 FIRST = "docs/bibliography/first-gaps.txt"
-BEGIN, END = "<!-- bibliography:start -->", "<!-- bibliography:end -->"
+
+MADE_NAMES = ("works.bib", "bibliography.md")
 
 
 class Register:
@@ -297,21 +299,6 @@ def patch_page(reg: Register, text: str) -> str:
     return "".join(parts).rstrip("\n") + "\n" + (f"\n{footer}" if footer else "")
 
 
-def patch_readme(reg: Register, text: str) -> str:
-    """Write the one README line with the true counts."""
-    done = sum(reg.complete(n) for n in reg.public)
-    line = (
-        f"{BEGIN}\nSources: {done} of {len(reg.public)} public functions have a complete "
-        f"source and method; {len(reg.public) - done} are in the gap list. "
-        f"See [the bibliography](docs/pages/bibliography.md).\n{END}"
-    )
-    if BEGIN in text:
-        return re.sub(
-            re.escape(BEGIN) + r".*?" + re.escape(END), lambda _: line, text, flags=re.DOTALL
-        )
-    return text.replace("\n## Limits", f"\n{line}\n\n## Limits", 1)
-
-
 def bib(reg: Register) -> str:
     """Write works.bib."""
     types = {"paper": "article", "book": "book", "report": "techreport", "web": "online"}
@@ -388,9 +375,9 @@ def outputs(reg: Register) -> dict[Path, str]:
     for module in sorted(set(reg.public.values())):
         path = root / "src" / f"{module}.rs"
         files[path] = patch_rust(reg, path.read_text())
-    for rel, patch in (("docs/pages/functions.md", patch_page), ("README.md", patch_readme)):
-        if (root / rel).exists():
-            files[root / rel] = patch(reg, (root / rel).read_text())
+    if (root / "docs/pages/functions.md").exists():
+        path = root / "docs/pages/functions.md"
+        files[path] = patch_page(reg, path.read_text())
     return files
 
 
@@ -406,7 +393,10 @@ def main(argv: list[str]) -> int:
         return 0
     errors = problems(reg)
     for path, text in outputs(reg).items():
-        if not path.exists() or path.read_text() != text:
+        if path.name in MADE_NAMES:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(text)
+        elif not path.exists() or path.read_text() != text:
             errors.append(
                 f"{path.relative_to(root)}: differs from the output of --write; "
                 "run python3 -I tools/bibliography.py --write"

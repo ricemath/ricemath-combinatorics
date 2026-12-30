@@ -489,6 +489,12 @@ else
 fi
 echo "MATLAB steps took $((SECONDS - MATLAB_T0)) seconds"
 
+# A step of a task is a file of its own: tools/gate.d/NN-WRITER.sh, in the order of the numbers. It runs in a shell of its own.
+for part in tools/gate.d/[0-9][0-9]-*.sh; do
+    [ -f "$part" ] || continue
+    (. "./$part")
+done
+
 step "User pages: self test"
 python3 -I tools/check_pages.py --self-test
 
@@ -507,9 +513,4 @@ if [ -f swift/gate.sh ]; then bash swift/gate.sh; else echo "Swift: no swift/gat
 step "Visual Basic package tests"
 if [ -f vb/gate.sh ]; then bash vb/gate.sh; else echo "Visual Basic: no vb/gate.sh, the package is in preparation"; fi
 
-# A step of a task is a file of its own: tools/gate.d/NN-WRITER.sh, in the order of the numbers. It runs in a shell of its own.
-for part in tools/gate.d/[0-9][0-9]-*.sh; do
-    [ -f "$part" ] || continue
-    (. "./$part")
-done
 printf '\nGATE GREEN\n'
