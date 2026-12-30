@@ -126,14 +126,22 @@ pub fn combination_unrank(n: usize, rank: u128, out: &mut [usize]) -> Result<(),
     let mut rest = rank;
     let mut value = 0_usize;
     for (i, slot) in out.iter_mut().enumerate() {
-        loop {
-            let block = binomial(n - 1 - value, k - 1 - i).ok_or_else(overflow)?;
-            if rest < block {
-                break;
+        // The subsets that start with `value + d` follow the sum of the blocks before it. The sum of
+        // the blocks is a difference of two binomials, so a binary search finds the first item.
+        let j = k - i;
+        let whole = binomial(n - value, j).ok_or_else(overflow)?;
+        let (mut low, mut high) = (value, n - j);
+        while low < high {
+            let middle = low + (high - low).div_ceil(2);
+            let before = whole - binomial(n - middle, j).ok_or_else(overflow)?;
+            if before <= rest {
+                low = middle;
+            } else {
+                high = middle - 1;
             }
-            rest -= block;
-            value += 1;
         }
+        rest -= whole - binomial(n - low, j).ok_or_else(overflow)?;
+        value = low;
         *slot = value;
         value += 1;
     }
