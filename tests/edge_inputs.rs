@@ -123,8 +123,12 @@ fn combinations() {
 
 #[test]
 fn gray_codes() {
-    plain("gray_encode", [5], |[x]| gray_encode(u64::try_from(x).unwrap_or(u64::MAX)));
-    plain("gray_decode", [5], |[x]| gray_decode(u64::try_from(x).unwrap_or(u64::MAX)));
+    plain("gray_encode", [5], |[x]| {
+        gray_encode(u64::try_from(x).unwrap_or(u64::MAX))
+    });
+    plain("gray_decode", [5], |[x]| {
+        gray_decode(u64::try_from(x).unwrap_or(u64::MAX))
+    });
 }
 
 #[test]
@@ -147,7 +151,9 @@ fn partitions() {
 
 #[test]
 fn necklaces() {
-    plain("least_rotation", [1, 0, 2], |[a, b, c]| least_rotation(&[size(a), size(b), size(c)]));
+    plain("least_rotation", [1, 0, 2], |[a, b, c]| {
+        least_rotation(&[size(a), size(b), size(c)])
+    });
     sweeps! {
         next_necklace(k = 3, a = 0, b = 1) => {
             let mut items = [size(a), size(b)];
@@ -184,8 +190,16 @@ fn empty_lists_and_wrong_lengths_give_errors() {
     assert!(prufer_encode(4, &[], &mut out, &mut [0; 4]).is_err());
     assert!(combination_unrank(4, 0, &mut []).is_ok());
     for list in [&[][..], &[0][..], &[0, 1, 2, 3, 4][..]] {
-        let _ = (inversions(list), is_even(list), order(list), set_partition_rank(list));
+        let _ = (
+            inversions(list),
+            is_even(list),
+            order(list),
+            set_partition_rank(list),
+        );
         let _ = (combination_rank(4, list), necklace_count(list.len(), 2));
-        let _ = (least_rotation(list), next_combination(5, &mut list.to_vec()));
+        let _ = (
+            least_rotation(list),
+            next_combination(5, &mut list.to_vec()),
+        );
     }
 }
