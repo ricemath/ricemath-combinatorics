@@ -92,7 +92,7 @@ fn permutations() {
         };
         compose(a = 1, b = 2, c = 0, d = 2) => {
             let mut out = [0; 3];
-            compose(&[size(a), size(b), size(c)], &[size(d), size(b), size(a)], &mut out).map(|()| out)
+            compose(&[size(a), size(b), size(c)], &[size(d), size(a), size(c)], &mut out).map(|()| out)
         };
         inversions(a = 2, b = 0, c = 1) => inversions(&[size(a), size(b), size(c)]);
         is_even(a = 2, b = 0, c = 1) => is_even(&[size(a), size(b), size(c)]);
@@ -136,7 +136,7 @@ fn partitions() {
             set_partition_unrank(r, &mut out).map(|()| out)
         };
         next_integer_partition(a = 2, b = 1, len = 2) => {
-            let mut parts = [size(a), size(b)];
+            let mut parts = [size(a), size(b), 0, 0];
             next_integer_partition(&mut parts, size(len)).map(|x| (x, parts))
         };
     }
