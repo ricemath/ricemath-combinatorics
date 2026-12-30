@@ -7,7 +7,8 @@ See docs/bibliography/README.md.
 `--check` fails with the name and what to write. `--write` makes works.bib,
 docs/pages/bibliography.md, the `# References` part of each function's rustdoc,
 and a Sources line in each function section of docs/pages/functions.md.
-works.bib and docs/pages/bibliography.md are not in git: `--check` writes them and does not compare them.
+works.bib and docs/pages/bibliography.md are not in git: `--check` writes them,
+and does not compare them.
 Standard library only.
 """
 
