@@ -1,7 +1,7 @@
 //! The examples in `docs/pages/examples.md` run here. Each code block is the text of a file in
 //! `tests/examples_page/`, and each output block is what that code prints.
 
-use std::fmt::Write as _;
+use core::fmt::Write as _;
 use std::fs;
 
 fn read(path: &str) -> String {
@@ -22,9 +22,18 @@ fn check(file: &str, heading: &str, out: &str) {
     let source = read(&format!("tests/{file}"));
     let inner = source.trim().trim_start_matches('{').trim_end_matches('}');
     let strip = |s: &str| {
-        s.lines().map(|l| l.trim_start()).collect::<Vec<_>>().join("\n").trim().to_string()
+        s.lines()
+            .map(str::trim_start)
+            .collect::<Vec<_>>()
+            .join("\n")
+            .trim()
+            .to_string()
     };
-    assert_eq!(strip(&block(&page, heading, "rust")), strip(inner), "code of {heading}");
+    assert_eq!(
+        strip(&block(&page, heading, "rust")),
+        strip(inner),
+        "code of {heading}"
+    );
     assert_eq!(block(&page, heading, "text"), out, "output of {heading}");
 }
 
@@ -37,7 +46,11 @@ fn lottery_example() {
         };
     }
     include!("examples_page/lottery.rs");
-    check("examples_page/lottery.rs", "## Number a lottery ticket", &out);
+    check(
+        "examples_page/lottery.rs",
+        "## Number a lottery ticket",
+        &out,
+    );
 }
 
 #[test]
@@ -49,7 +62,11 @@ fn roster_example() {
         };
     }
     include!("examples_page/roster.rs");
-    check("examples_page/roster.rs", "## Plan a night-shift roster", &out);
+    check(
+        "examples_page/roster.rs",
+        "## Plan a night-shift roster",
+        &out,
+    );
 }
 
 #[test]
