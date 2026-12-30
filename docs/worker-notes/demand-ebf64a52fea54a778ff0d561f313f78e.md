@@ -1,2 +1,3 @@
 Plan: read go/ and ada/ fields, add doc/README, add a Rust test with CARGO_MANIFEST_DIR guard, run tools/gate.sh.
 - moved package comment to go/doc.go; next: Rust guard test tests/go_module_names.rs
+- 2026-12-30T21:23:57Z launcher: no commit for 60 s; 121 s elapsed. Files changed so far: docs/worker-notes/demand-ebf64a52fea54a778ff0d561f313f78e.md, go/combinatorics.go, go/doc.go, tests/go_module_names.rs.
