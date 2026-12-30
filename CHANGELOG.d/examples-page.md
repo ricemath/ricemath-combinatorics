@@ -1,0 +1,1 @@
+- Add `docs/pages/examples.md` with three daily-work examples; `tests/examples_page.rs` runs them and compares the output.
