@@ -1,0 +1,1 @@
+Merge already resolved in HEAD (no markers in CHANGELOG.d/_frame.md). Lint failure was only a missing generated baseline.txt; tools/parts.py --write regenerates it and check_lints passes. No code change needed.
