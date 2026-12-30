@@ -1,4 +1,0 @@
-- Task: resolve conflict in CHANGELOG.d/_frame.md.
-- Found: no conflict markers, no unmerged index entries; working tree clean.
-- Checked: every non-empty line of base CHANGELOG.md is present in CHANGELOG.d/*.md, so both sides' intent is kept.
-- No edit needed. Done.
