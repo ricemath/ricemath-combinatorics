@@ -5,8 +5,8 @@ A complete program is a ```c block with `int main`. The block `Output:` after it
 The check fails when the page has no complete program.
 """
 
+import asyncio
 import re
-import subprocess
 import sys
 import tempfile
 from pathlib import Path
@@ -14,6 +14,14 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 PAGE = ROOT / "docs" / "c-api.md"
 BLOCK = re.compile(r"```c\n(.*?)```(?:\s*Output:\s*```text\n(.*?)```)?", re.DOTALL)
+
+
+async def run(program: str, *args: str) -> tuple[int, str, str]:
+    """Run a program; return its exit code, its output and its error text."""
+    pipe = asyncio.subprocess.PIPE
+    done = await asyncio.create_subprocess_exec(program, *args, stdout=pipe, stderr=pipe)
+    out, err = await done.communicate()
+    return done.returncode or 0, out.decode(), err.decode()
 
 
 def main() -> None:
@@ -25,23 +33,24 @@ def main() -> None:
         sys.exit("docs/c-api.md has no complete C program")
     errors = []
     with tempfile.TemporaryDirectory() as folder:
-        for number, (code, expected) in enumerate(programs, 1):
+        for number, (text_c, expected) in enumerate(programs, 1):
             source, binary = Path(folder, f"page{number}.c"), Path(folder, f"page{number}")
-            source.write_text(code, encoding="utf-8")
-            compile_command = [
-                "cc", "-std=c99", "-Wall", "-Wextra", "-Werror", "-pedantic",
-                "-I", str(ROOT / "capi" / "include"), str(source), library,
-                "-ldl", "-lpthread", "-lm", "-o", str(binary),
-            ]  # fmt: skip
-            built = subprocess.run(compile_command, capture_output=True, text=True, check=False)
-            if built.returncode:
-                errors.append(f"program {number} does not compile:\n{built.stderr}")
+            source.write_text(text_c, encoding="utf-8")
+            code, _, err = asyncio.run(
+                run(
+                    *("cc", "-std=c99", "-Wall", "-Wextra", "-Werror", "-pedantic"),
+                    *("-I", str(ROOT / "capi" / "include"), str(source), library),
+                    *("-ldl", "-lpthread", "-lm", "-o", str(binary)),
+                )
+            )
+            if code:
+                errors.append(f"program {number} does not compile:\n{err}")
                 continue
-            done = subprocess.run([str(binary)], capture_output=True, text=True, check=False)
+            code, out, _ = asyncio.run(run(str(binary)))
             if not expected:
                 errors.append(f"program {number} has no output block")
-            elif done.returncode or done.stdout != expected:
-                errors.append(f"program {number} output differs:\n{done.stdout}")
+            elif code or out != expected:
+                errors.append(f"program {number} output differs:\n{out}")
     if errors:
         sys.exit("\n".join(errors))
     print(f"c pages: good, {len(programs)} programs")

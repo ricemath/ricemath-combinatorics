@@ -8,8 +8,8 @@ This list only becomes shorter: --write takes lines away, and makes the file whe
 --exports compares the header with the names in the compiled C library.
 """
 
+import asyncio
 import re
-import subprocess
 import sys
 from collections import Counter
 from fnmatch import fnmatch
@@ -50,6 +50,14 @@ BAD_REASON = re.compile(
     r"not written|to ?do|tbd|later|missing|not done|under construction", re.IGNORECASE
 )
 Row = tuple[str, str, str]
+
+
+async def run(program: str, *args: str) -> tuple[int, str, str]:
+    """Run a program; return its exit code, its output and its error text."""
+    pipe = asyncio.subprocess.PIPE
+    done = await asyncio.create_subprocess_exec(program, *args, stdout=pipe, stderr=pipe)
+    out, err = await done.communicate()
+    return done.returncode or 0, out.decode(), err.decode()
 
 
 def plain(name: str) -> str:
@@ -170,9 +178,12 @@ def self_test(all_names: list[str], have: dict[str, set[str]]) -> list[str]:
 
 def exports(root: Path, library: str) -> list[str]:
     """Compare the names in the header with the names in the compiled library."""
-    command = ["nm", "--dynamic", "--defined-only", "--format=posix", library]
-    done = subprocess.run(command, capture_output=True, text=True, check=True)
-    there = {x.split()[0] for x in done.stdout.splitlines() if x.startswith("rm_")}
+    code, out, err = asyncio.run(
+        run("nm", "--dynamic", "--defined-only", "--format=posix", library)
+    )
+    if code:
+        return [f"nm failed: {err}"]
+    there = {x.split()[0] for x in out.splitlines() if x.startswith("rm_")}
     want = c_names(root)
     out = [f"{n} is in the header and not in the library" for n in sorted(want - there)]
     return out + [f"{n} is in the library and not in the header" for n in sorted(there - want)]
