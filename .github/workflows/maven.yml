@@ -89,6 +89,11 @@ jobs:
           for p in linux-x86_64/libricemath_combinatorics_capi.so linux-aarch64/libricemath_combinatorics_capi.so macos-x86_64/libricemath_combinatorics_capi.dylib macos-aarch64/libricemath_combinatorics_capi.dylib windows-x86_64/ricemath_combinatorics_capi.dll; do
             test -s "target/java-native/native/$p"
           done
+      - name: Set up Java
+        uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '25'
       - name: Build the jar
         run: bash java/tools/jar.sh target/java-native target/ricemath-combinatorics.jar
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -113,6 +118,11 @@ jobs:
         with:
           name: jar
           path: jar
+      - name: Set up Java
+        uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '25'
       - name: Replay from the jar with no library property or path
         env:
           SEP: ${{ runner.os == 'Windows' && ';' || ':' }}
@@ -133,6 +143,11 @@ jobs:
       GPG_PASSPHRASE: ${{ secrets.MAVEN_GPG_PASSPHRASE }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Set up Java
+        uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '25'
       - name: Stop when the secrets are not set
         run: |
           for name in MAVEN_USERNAME MAVEN_PASSWORD GPG_PRIVATE_KEY GPG_PASSPHRASE; do
