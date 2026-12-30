@@ -72,7 +72,9 @@ fn job_problems(job: &str, lines: &[String]) -> Vec<String> {
     let first_call = |word: &str| {
         find(&|l: &str| {
             let t = l.trim_start();
-            !t.starts_with("- name:")
+            !t.contains("pip install")
+                && !t.contains("install -y")
+                && !t.starts_with("- name:")
                 && !t.starts_with("name:")
                 && l.split(|c: char| !c.is_alphanumeric() && c != '-' && c != '_')
                     .any(|w| w == word)
@@ -139,7 +141,7 @@ fn every_workflow_installs_what_it_calls() {
             all.extend(workflow_problems(&name, &text));
         }
     }
-    assert!(all.is_empty(), "{all:#?}");
+    assert_eq!(all.len(), 0, "{all:#?}");
 }
 
 #[test]
@@ -153,7 +155,7 @@ fn a_job_with_cpanm_and_no_install_fails() {
     let text = "jobs:\n  a:\n    steps:\n      - run: cpanm Foo\n";
     assert_eq!(workflow_problems("x.yml", text).len(), 1);
     let ok = "jobs:\n  a:\n    steps:\n      - run: |\n          sudo apt-get install -y cpanminus\n          echo \"PERL5LIB=$HOME/p\" >> \"$GITHUB_ENV\"\n      - run: cpanm Foo\n";
-    assert!(workflow_problems("x.yml", ok).is_empty());
+    assert_eq!(workflow_problems("x.yml", ok).len(), 0);
 }
 
 #[test]
@@ -161,5 +163,5 @@ fn a_java_job_without_setup_java_fails() {
     let text = "jobs:\n  a:\n    steps:\n      - run: javac A.java\n";
     assert_eq!(workflow_problems("x.yml", text).len(), 1);
     let ok = "jobs:\n  a:\n    steps:\n      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5\n      - run: javac A.java\n";
-    assert!(workflow_problems("x.yml", ok).is_empty());
+    assert_eq!(workflow_problems("x.yml", ok).len(), 0);
 }
