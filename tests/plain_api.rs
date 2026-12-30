@@ -1,7 +1,7 @@
 //! The plain calls and their results do not change: `tests/data/plain_api.tsv` has each call and its result.
 //! The crate has whole numbers only, so each result is exact on each processor. The gate runs this test on
 //! each processor that it uses. After a wanted change run it with `WRITE_PINS=1`.
-//! The names of the C header: permutation_rank is `rank`, permutation_unrank is `unrank`.
+//! The names of the C header: `permutation_rank` is `rank`, `permutation_unrank` is `unrank`.
 
 use core::fmt::Debug;
 use ricemath_combinatorics::permutation::{next_permutation, rank, unrank};
@@ -54,9 +54,9 @@ fn permutation_calls() -> Vec<(&'static str, String)> {
         with(&[9; 5], |out| unrank(37, out));
         with(&[9; 5], |out| unrank(120, out));
         with(&[9; 20], |out| unrank(2_432_902_008_176_639_999, out));
-        with(&[0; 3], |out| next_permutation(out));
-        with(&[2, 1, 0], |out| next_permutation(out));
-        with(&[1, 3, 3, 2], |out| next_permutation(out));
+        with(&[0; 3], next_permutation);
+        with(&[2, 1, 0], next_permutation);
+        with(&[1, 3, 3, 2], next_permutation);
         with(&[9; 5], |out| inverse(&[3, 0, 4, 1, 2], out));
         with(&[9; 5], |out| inverse(&[3, 0, 4, 1, 1], out));
         with(&[9; 4], |out| compose(&[1, 2, 3, 0], &[3, 2, 0, 1], out));
@@ -90,8 +90,8 @@ fn other_calls() -> Vec<(&'static str, String)> {
         set_partition_rank(&[0, 2, 1]);
         with(&[9; 6], |out| set_partition_unrank(150, out));
         with(&[9; 6], |out| set_partition_unrank(203, out));
-        with(&[0, 1, 0, 2, 1, 3], |out| next_set_partition(out));
-        with(&[0, 1, 2, 3], |out| next_set_partition(out));
+        with(&[0, 1, 0, 2, 1, 3], next_set_partition);
+        with(&[0, 1, 2, 3], next_set_partition);
         with(&[7, 0, 0, 0, 0, 0, 0], |out| next_integer_partition(out, 1));
         with(&[4, 3, 2, 1, 1, 0, 0, 0, 0, 0, 0], |out| next_integer_partition(out, 5));
         with(&[1, 1, 1], |out| next_integer_partition(out, 3));

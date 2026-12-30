@@ -2,7 +2,7 @@
 //! The result is an error or a value, never a panic. The message of an error is not empty.
 //! This crate has no floating-point argument: there is no NaN, no infinity and no -0.0, so there is no second
 //! form of `run` for a function that permits NaN.
-//! The names of the C header: permutation_rank is `rank`, permutation_unrank is `unrank`.
+//! The names of the C header: `permutation_rank` is `rank`, `permutation_unrank` is `unrank`.
 
 use core::fmt::{Debug, Display};
 use core::panic::AssertUnwindSafe;
