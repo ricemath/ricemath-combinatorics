@@ -128,16 +128,30 @@ def test_direct_ref_without_locator_fails() -> None:
     fails("needs a locator", funcs=FUNCS.replace('"p. 1"', '"missing"'))
 
 
-def test_written_file_that_differs_fails() -> None:
-    """A written file that was changed by hand fails the check."""
+def test_made_file_is_written_not_compared() -> None:
+    """works.bib is not in git: --check writes it again and does not compare it."""
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
         build(root, {})
         run(root, "--write")
+        good = (root / "docs/bibliography/works.bib").read_text()
         (root / "docs/bibliography/works.bib").write_text("changed\n")
         code, text = run(root, "--check")
+        assert code == 0, text
+        assert (root / "docs/bibliography/works.bib").read_text() == good
+
+
+def test_rust_doc_that_differs_fails() -> None:
+    """A rustdoc References part that was changed by hand fails the check."""
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        build(root, {})
+        run(root, "--write")
+        path = root / "src/m.rs"
+        path.write_text(path.read_text().replace("/// # References", "/// # Changed"))
+        code, text = run(root, "--check")
         assert code == 1
-        assert "works.bib: differs" in text
+        assert "differs" in text
 
 
 def test_spec_read_above_register_fails() -> None:

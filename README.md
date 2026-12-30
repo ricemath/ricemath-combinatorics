@@ -86,9 +86,7 @@ See [the Python guide](python/README.md).
 
 `java/` calls all 24 C functions with the Java 22 Foreign Function and Memory API.
 See [the Java guide](java/README.md) for build steps, errors and examples.
-<!-- bibliography:start -->
-Sources: 7 of 24 public functions have a complete source and method; 17 are in the gap list. See [the bibliography](docs/pages/bibliography.md).
-<!-- bibliography:end -->
+The [bibliography](https://github.com/ricemath/ricemath-combinatorics/blob/main/docs/pages/bibliography.md) names the source of each function.
 
 ## Limits
 
