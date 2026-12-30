@@ -1,0 +1,1 @@
+- Language check: the tool names each absent function, compares the header with the library, and the gate compiles the C programs of docs/c-api.md.

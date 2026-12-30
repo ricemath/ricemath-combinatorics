@@ -81,6 +81,8 @@ target/release/c-smoke
 gcc -std=c99 -Wall -Wextra -Wpedantic -Werror -I capi/include capi/tests/example.c target/release/lib*_capi.a -ldl -lpthread -lm -o target/release/c-example
 target/release/c-example > target/release/c-example.out
 python3 -I tools/gen_capi.py --check-doc target/release/c-example.out
+python3 -I tools/check_language_functions.py --exports target/release/libricemath_combinatorics_capi.so
+python3 -I tools/check_c_pages.py target/release/libricemath_combinatorics_capi.a
 step "parts list and pkg-config file of the C package"
 SBOM_DIR=$(mktemp -d)
 python3 -I tools/make_sbom.py ricemath-combinatorics-capi "$SBOM_DIR/capi.cdx.json"
