@@ -1,0 +1,1 @@
+- Repository checks: `tools/check_basics.py` checks the needed files, one version, the workflows, the links and the words of the user pages. The release workflows add a parts list (SBOM) and a build proof for the crate file and the C archives, and the C archives get a pkg-config file. `wheels.yml` has a job `publish` for the tags `py-v*`. The Rust version is one exact version.
