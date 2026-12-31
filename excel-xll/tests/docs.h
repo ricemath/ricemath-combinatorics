@@ -1,3 +1,6 @@
+#ifndef RM_XLL_TEST_DOCS_H
+#define RM_XLL_TEST_DOCS_H
+
 /* The check of docs/excel-xll.md. The harness includes this file.
  * It prints the example lines through the exported UDFs and compares them with the text block after the
  * marker line of the document. It also checks that the document names every registered Excel name. */
@@ -125,3 +128,5 @@ static void docs_run(HMODULE xll)
         check(named, "the document names every registered Excel name");
     }
 }
+
+#endif /* RM_XLL_TEST_DOCS_H */

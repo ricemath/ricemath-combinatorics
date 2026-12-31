@@ -1,0 +1,1 @@
+- Remove XLL macro and harness include lint exceptions. Use a fallible fixture reader for the validation report.

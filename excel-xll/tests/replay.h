@@ -1,3 +1,6 @@
+#ifndef RM_XLL_TEST_REPLAY_H
+#define RM_XLL_TEST_REPLAY_H
+
 /* Replay of the results file through the UDFs of the XLL. The harness includes this file.
  * Each `R` line of a registered UDF is called through its GetProcAddress pointer: status 0 gives an
  * xltypeNum with the same bits (or a one-row xltypeMulti), a status of an error gives the mapped
@@ -370,3 +373,5 @@ static int replay_run(HMODULE xll, const char *path)
                  c.skipped[RP_SKIP_BIG], c.skipped[RP_SKIP_EMPTY], c.skipped[RP_SKIP_SHAPE], c.failed, not_r);
     return (c.failed == 0U) ? 0 : 1;
 }
+
+#endif /* RM_XLL_TEST_REPLAY_H */
