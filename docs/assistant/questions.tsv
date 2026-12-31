@@ -12,7 +12,7 @@ How do I chain two shuffles into one?	compose
 How many pairs are out of order in this arrangement?	inversions
 Does this shuffle have even parity?	is_even
 How long are the separate loops in this shuffle?	cycle_type
-How many repeats of this shuffle restore the original order?	order
+How many repeats of this shuffle restore the original positions?	order
 What is the dictionary position of this subset?	combination_rank
 Which subset of two labels sits at a given position?	combination_unrank
 What is the next selection of the same size?	next_combination

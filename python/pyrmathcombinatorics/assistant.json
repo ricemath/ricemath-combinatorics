@@ -1,0 +1,1336 @@
+{
+ "library": "pyrmathcombinatorics",
+ "groups": [
+  {
+   "id": "permutations",
+   "title": "Orderings"
+  },
+  {
+   "id": "arithmetic",
+   "title": "Shuffle arithmetic"
+  },
+  {
+   "id": "subsets",
+   "title": "Fixed-size subsets"
+  },
+  {
+   "id": "gray",
+   "title": "One-bit-change codes"
+  },
+  {
+   "id": "set_partitions",
+   "title": "Splits of a set into groups"
+  },
+  {
+   "id": "integer_partitions",
+   "title": "Positive sums of a number"
+  },
+  {
+   "id": "rings",
+   "title": "Bead rings"
+  },
+  {
+   "id": "trees",
+   "title": "Labelled trees"
+  }
+ ],
+ "functions": [
+  {
+   "function": "bracelet_count",
+   "summary": "Number of bead rings when turning or flipping gives the same ring",
+   "other_names": [
+    "bracelets",
+    "bead rings with flips",
+    "reflection classes"
+   ],
+   "group": "rings",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "n",
+     "unit": "1",
+     "meaning": "Number of beads in the ring; zero gives the empty ring."
+    },
+    {
+     "name": "k",
+     "unit": "1",
+     "meaning": "Number of available symbols or colours; at least one."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "Number of rings up to rotations and reflections."
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "n": 3,
+     "k": 2
+    },
+    "result": 4
+   },
+   "source": "wp-burnside"
+  },
+  {
+   "function": "combination_rank",
+   "summary": "Position of a fixed-size subset in dictionary order, counted from zero",
+   "other_names": [
+    "subset index",
+    "combination position",
+    "selection rank"
+   ],
+   "group": "subsets",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "n",
+     "unit": "1",
+     "meaning": "Number of labels in the underlying set."
+    },
+    {
+     "name": "items",
+     "unit": "1",
+     "meaning": "Strictly increasing labels below n; their count fixes the subset size."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "Zero-based lexicographic rank among subsets of the same size."
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "n": 4,
+     "items": [
+      0,
+      2
+     ]
+    },
+    "result": 1
+   },
+   "source": "wp-combinatorial-number-system"
+  },
+  {
+   "function": "combination_unrank",
+   "summary": "Subset of a fixed size at a given position in dictionary order",
+   "other_names": [
+    "subset from index",
+    "selection at position",
+    "combination decoding"
+   ],
+   "group": "subsets",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "n",
+     "unit": "1",
+     "meaning": "Number of labels in the underlying set."
+    },
+    {
+     "name": "rank",
+     "unit": "1",
+     "meaning": "Zero-based position in the dictionary order of objects of the requested size."
+    },
+    {
+     "name": "k",
+     "unit": "1",
+     "meaning": "Number of selected labels."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "Increasing list of k distinct labels below n at the requested rank."
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "n": 4,
+     "rank": 1,
+     "k": 2
+    },
+    "result": [
+     0,
+     2
+    ]
+   },
+   "source": "wp-combinatorial-number-system"
+  },
+  {
+   "function": "combinations",
+   "summary": "Subsets from the supplied start onward in dictionary order",
+   "other_names": [
+    "list subsets",
+    "enumerate selections",
+    "all combinations"
+   ],
+   "group": "subsets",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "n",
+     "unit": "1",
+     "meaning": "Number of labels in the underlying set."
+    },
+    {
+     "name": "items",
+     "unit": "1",
+     "meaning": "Strictly increasing labels below n; their count fixes the subset size."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "Iterator of independent lists, including the start and all later subsets."
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "n": 3,
+     "items": [
+      0,
+      1
+     ]
+    },
+    "result": [
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      2
+     ],
+     [
+      1,
+      2
+     ]
+    ]
+   },
+   "source": "definition"
+  },
+  {
+   "function": "compose",
+   "summary": "Combined rearrangement from applying q and then looking up p",
+   "other_names": [
+    "chain shuffles",
+    "permutation product",
+    "combine rearrangements"
+   ],
+   "group": "arithmetic",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "p",
+     "unit": "1",
+     "meaning": "Permutation of labels 0 through len(p) minus one."
+    },
+    {
+     "name": "q",
+     "unit": "1",
+     "meaning": "Permutation of the same labels as p; result[i] is p[q[i]]."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "Permutation with result[i] equal to p[q[i]]."
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "p": [
+      1,
+      0
+     ],
+     "q": [
+      1,
+      0
+     ]
+    },
+    "result": [
+     0,
+     1
+    ]
+   },
+   "source": "definition"
+  },
+  {
+   "function": "cycle_type",
+   "summary": "Lengths of the separate loops in a rearrangement, longest first",
+   "other_names": [
+    "cycle lengths",
+    "shuffle loops",
+    "permutation shape"
+   ],
+   "group": "arithmetic",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "p",
+     "unit": "1",
+     "meaning": "Permutation of labels 0 through len(p) minus one."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "Cycle lengths in descending order, including fixed points of length one."
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "p": [
+      1,
+      0,
+      2
+     ]
+    },
+    "result": [
+     2,
+     1
+    ]
+   },
+   "source": "definition"
+  },
+  {
+   "function": "gray_decode",
+   "summary": "Ordinary unsigned integer represented by a one-bit-change binary code",
+   "other_names": [
+    "Gray code to binary",
+    "read encoder value",
+    "reflected binary decoding"
+   ],
+   "group": "gray",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "code",
+     "unit": "1",
+     "meaning": "Unsigned 64-bit reflected binary Gray code."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "Unsigned 64-bit integer whose Gray code equals code."
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "code": 2
+    },
+    "result": 3
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "gray_encode",
+   "summary": "One-bit-change binary code for an unsigned integer",
+   "other_names": [
+    "binary to Gray code",
+    "rotary encoder code",
+    "reflected binary encoding"
+   ],
+   "group": "gray",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "Unsigned 64-bit integer to encode."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "Unsigned 64-bit reflected binary Gray code of the input."
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "value": 3
+    },
+    "result": 2
+   },
+   "source": "definition"
+  },
+  {
+   "function": "integer_partitions",
+   "summary": "Ways to write a number as positive sums from the supplied start onward",
+   "other_names": [
+    "list positive sums",
+    "enumerate number splits",
+    "all integer partitions"
+   ],
+   "group": "integer_partitions",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "parts",
+     "unit": "1",
+     "meaning": "Positive integer parts in non-increasing order; the full list is active."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "Iterator of independent descending partitions, including the start and all later sums."
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "parts": [
+      3
+     ]
+    },
+    "result": [
+     [
+      3
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      1,
+      1,
+      1
+     ]
+    ]
+   },
+   "source": "definition"
+  },
+  {
+   "function": "inverse",
+   "summary": "Rearrangement that undoes a given permutation",
+   "other_names": [
+    "undo shuffle",
+    "reverse mapping",
+    "inverse permutation"
+   ],
+   "group": "arithmetic",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "p",
+     "unit": "1",
+     "meaning": "Permutation of labels 0 through len(p) minus one."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "Permutation with result[p[i]] equal to i."
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "p": [
+      2,
+      0,
+      1
+     ]
+    },
+    "result": [
+     1,
+     2,
+     0
+    ]
+   },
+   "source": "definition"
+  },
+  {
+   "function": "inversions",
+   "summary": "Number of pairs in the wrong order in a permutation",
+   "other_names": [
+    "out of order pairs",
+    "inversion count",
+    "distance from sorted"
+   ],
+   "group": "arithmetic",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "p",
+     "unit": "1",
+     "meaning": "Permutation of labels 0 through len(p) minus one."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "Number of pairs i < j with p[i] > p[j]."
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "p": [
+      2,
+      0,
+      1
+     ]
+    },
+    "result": 2
+   },
+   "source": "definition"
+  },
+  {
+   "function": "is_even",
+   "summary": "Whether a rearrangement has an even number of pairs in the wrong order",
+   "other_names": [
+    "permutation parity",
+    "even shuffle",
+    "sign of permutation"
+   ],
+   "group": "arithmetic",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "p",
+     "unit": "1",
+     "meaning": "Permutation of labels 0 through len(p) minus one."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "True for an even inversion count, false for an odd count."
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "p": [
+      2,
+      0,
+      1
+     ]
+    },
+    "result": true
+   },
+   "source": "wp-parity-of-a-permutation"
+  },
+  {
+   "function": "least_rotation",
+   "summary": "Starting position of the smallest rotation of a circular list",
+   "other_names": [
+    "minimum circular shift",
+    "canonical ring start",
+    "smallest rotation"
+   ],
+   "group": "rings",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "items",
+     "unit": "1",
+     "meaning": "List of unsigned 64-bit labels; empty is valid."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "Zero-based start of the least rotation; zero for an empty list."
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "items": [
+      2,
+      0,
+      1
+     ]
+    },
+    "result": 1
+   },
+   "source": "booth1980"
+  },
+  {
+   "function": "necklace_count",
+   "summary": "Number of bead rings when turning gives the same ring",
+   "other_names": [
+    "necklaces",
+    "bead rings without flips",
+    "rotation classes"
+   ],
+   "group": "rings",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "n",
+     "unit": "1",
+     "meaning": "Number of beads in the ring; zero gives the empty ring."
+    },
+    {
+     "name": "k",
+     "unit": "1",
+     "meaning": "Number of available symbols or colours; at least one."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "Number of rings up to rotations only."
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "n": 3,
+     "k": 2
+    },
+    "result": 4
+   },
+   "source": "wp-burnside"
+  },
+  {
+   "function": "necklaces",
+   "summary": "Bead rings from the supplied start onward, with rotations treated as the same ring",
+   "other_names": [
+    "list bead rings",
+    "enumerate circular words",
+    "all necklaces"
+   ],
+   "group": "rings",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "k",
+     "unit": "1",
+     "meaning": "Number of available symbols or colours; at least one."
+    },
+    {
+     "name": "items",
+     "unit": "1",
+     "meaning": "Ring symbols below k, in the smallest rotation."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "Iterator of independent lists, including the start and all later rings."
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "k": 2,
+     "items": [
+      0,
+      0
+     ]
+    },
+    "result": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      1
+     ]
+    ]
+   },
+   "source": "definition"
+  },
+  {
+   "function": "next_combination",
+   "summary": "Next subset of the same size in dictionary order",
+   "other_names": [
+    "successor subset",
+    "next selection",
+    "next fixed size subset"
+   ],
+   "group": "subsets",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "n",
+     "unit": "1",
+     "meaning": "Number of labels in the underlying set."
+    },
+    {
+     "name": "items",
+     "unit": "1",
+     "meaning": "Strictly increasing labels below n; their count fixes the subset size."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "Next increasing subset as a new list, or null at the end."
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "n": 4,
+     "items": [
+      0,
+      1
+     ]
+    },
+    "result": [
+     0,
+     2
+    ]
+   },
+   "source": "wp-combination"
+  },
+  {
+   "function": "next_integer_partition",
+   "summary": "Next sum of positive parts in descending dictionary order",
+   "other_names": [
+    "next number split",
+    "successor integer partition",
+    "next additive partition"
+   ],
+   "group": "integer_partitions",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "parts",
+     "unit": "1",
+     "meaning": "Positive integer parts in non-increasing order; the full list is active."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "Next descending list of positive parts, or null at the end."
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "parts": [
+      4
+     ]
+    },
+    "result": [
+     3,
+     1
+    ]
+   },
+   "source": "wp-integer-partition"
+  },
+  {
+   "function": "next_necklace",
+   "summary": "Next bead ring in dictionary order, with rotations treated as the same ring",
+   "other_names": [
+    "next bead ring",
+    "successor necklace",
+    "next circular word"
+   ],
+   "group": "rings",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "k",
+     "unit": "1",
+     "meaning": "Number of available symbols or colours; at least one."
+    },
+    {
+     "name": "items",
+     "unit": "1",
+     "meaning": "Ring symbols below k, in the smallest rotation."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "Next ring in its smallest rotation, or null at the end."
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "k": 2,
+     "items": [
+      0,
+      0,
+      0
+     ]
+    },
+    "result": [
+     0,
+     0,
+     1
+    ]
+   },
+   "source": "fredricksen-kessler-maiorana"
+  },
+  {
+   "function": "next_permutation",
+   "summary": "Next arrangement in dictionary order, including lists with repeated items",
+   "other_names": [
+    "successor arrangement",
+    "next ordering",
+    "lexicographic successor"
+   ],
+   "group": "permutations",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "items",
+     "unit": "1",
+     "meaning": "Unsigned 64-bit labels in the starting order; repeats are allowed."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "Next arrangement as a new list, or null at the end."
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "items": [
+      0,
+      1,
+      2
+     ]
+    },
+    "result": [
+     0,
+     2,
+     1
+    ]
+   },
+   "source": "wp-permutation"
+  },
+  {
+   "function": "next_set_partition",
+   "summary": "Next split of a set into groups in dictionary order",
+   "other_names": [
+    "successor grouping",
+    "next set split",
+    "next restricted growth string"
+   ],
+   "group": "set_partitions",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "growth",
+     "unit": "1",
+     "meaning": "Group number per item: first is zero, each next is at most one above the largest so far."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "Next restricted growth string as a new list, or null at the end."
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "growth": [
+      0,
+      0,
+      0
+     ]
+    },
+    "result": [
+     0,
+     0,
+     1
+    ]
+   },
+   "source": "wp-set-partition"
+  },
+  {
+   "function": "order",
+   "summary": "Number of repeats of a shuffle needed to restore the original ordering",
+   "other_names": [
+    "shuffle period",
+    "permutation order",
+    "return to identity"
+   ],
+   "group": "arithmetic",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "p",
+     "unit": "1",
+     "meaning": "Permutation of labels 0 through len(p) minus one."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "Least positive power of the permutation that is the identity."
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "p": [
+      1,
+      0,
+      2
+     ]
+    },
+    "result": 2
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "permutation_rank",
+   "summary": "Position of an ordering of distinct labels in dictionary order, counted from zero",
+   "other_names": [
+    "permutation index",
+    "arrangement position",
+    "Lehmer rank"
+   ],
+   "group": "permutations",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "permutation",
+     "unit": "1",
+     "meaning": "Each label 0 through n minus one exactly once; n is at most 34."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "Zero-based lexicographic rank of the permutation."
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "permutation": [
+      2,
+      0,
+      1
+     ]
+    },
+    "result": 4
+   },
+   "source": "wp-lehmer-code"
+  },
+  {
+   "function": "permutation_unrank",
+   "summary": "Arrangement that sits at a given position in dictionary order",
+   "other_names": [
+    "permutation from index",
+    "arrangement at position",
+    "factoradic decoding"
+   ],
+   "group": "permutations",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "rank",
+     "unit": "1",
+     "meaning": "Zero-based position in the dictionary order of objects of the requested size."
+    },
+    {
+     "name": "n",
+     "unit": "1",
+     "meaning": "Number of labels in the underlying set."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "Permutation of labels 0 through n minus one at the requested rank."
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "rank": 4,
+     "n": 3
+    },
+    "result": [
+     2,
+     0,
+     1
+    ]
+   },
+   "source": "wp-factorial-number-system"
+  },
+  {
+   "function": "permutations",
+   "summary": "Arrangements from the supplied start onward in dictionary order",
+   "other_names": [
+    "list arrangements",
+    "enumerate orderings",
+    "all permutations"
+   ],
+   "group": "permutations",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "items",
+     "unit": "1",
+     "meaning": "Unsigned 64-bit labels in the starting order; repeats are allowed."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "Iterator of independent lists, including the start and all later arrangements."
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "items": [
+      0,
+      1
+     ]
+    },
+    "result": [
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      0
+     ]
+    ]
+   },
+   "source": "definition"
+  },
+  {
+   "function": "prufer_decode",
+   "summary": "Edges of the labelled tree represented by a short list of vertex labels",
+   "other_names": [
+    "Pruefer sequence to tree",
+    "restore tree edges",
+    "labelled tree decoding"
+   ],
+   "group": "trees",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "code",
+     "unit": "1",
+     "meaning": "Pruefer code of m labels, each in 0 through m plus one."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "Flat endpoint pairs for the tree with len(code) plus two vertices."
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "code": [
+      1
+     ]
+    },
+    "result": [
+     0,
+     1,
+     1,
+     2
+    ]
+   },
+   "source": "wp-prufer"
+  },
+  {
+   "function": "prufer_encode",
+   "summary": "Short list of vertex labels that represents a labelled tree",
+   "other_names": [
+    "tree to Pruefer sequence",
+    "store tree as numbers",
+    "labelled tree encoding"
+   ],
+   "group": "trees",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "n",
+     "unit": "1",
+     "meaning": "Number of vertices; at least two."
+    },
+    {
+     "name": "edges",
+     "unit": "1",
+     "meaning": "Flat endpoint pairs of the n minus one edges; vertex labels are 0 through n minus one."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "Pruefer code of n minus two labels obtained by removing the smallest leaf."
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "n": 3,
+     "edges": [
+      0,
+      1,
+      1,
+      2
+     ]
+    },
+    "result": [
+     1
+    ]
+   },
+   "source": "wp-prufer"
+  },
+  {
+   "function": "rank",
+   "summary": "Position of an ordering of distinct labels in dictionary order, counted from zero",
+   "other_names": [
+    "permutation index",
+    "arrangement position",
+    "Lehmer rank"
+   ],
+   "group": "permutations",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "permutation",
+     "unit": "1",
+     "meaning": "Each label 0 through n minus one exactly once; n is at most 34."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "Zero-based lexicographic rank of the permutation."
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "permutation": [
+      2,
+      0,
+      1
+     ]
+    },
+    "result": 4
+   },
+   "source": "wp-lehmer-code"
+  },
+  {
+   "function": "set_partition_rank",
+   "summary": "Position of a split of a set into groups in dictionary order, counted from zero",
+   "other_names": [
+    "grouping index",
+    "restricted growth rank",
+    "set split position"
+   ],
+   "group": "set_partitions",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "growth",
+     "unit": "1",
+     "meaning": "Group number per item: first is zero, each next is at most one above the largest so far."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "Zero-based rank of the restricted growth string."
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "growth": [
+      0,
+      0,
+      1
+     ]
+    },
+    "result": 1
+   },
+   "source": "wp-bell-number"
+  },
+  {
+   "function": "set_partition_unrank",
+   "summary": "Split of a set into groups at a given position in dictionary order",
+   "other_names": [
+    "grouping from index",
+    "restricted growth decoding",
+    "set split at position"
+   ],
+   "group": "set_partitions",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "rank",
+     "unit": "1",
+     "meaning": "Zero-based position in the dictionary order of objects of the requested size."
+    },
+    {
+     "name": "n",
+     "unit": "1",
+     "meaning": "Number of labels in the underlying set."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "Restricted growth string at the requested rank."
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "rank": 1,
+     "n": 3
+    },
+    "result": [
+     0,
+     0,
+     1
+    ]
+   },
+   "source": "wp-bell-number"
+  },
+  {
+   "function": "set_partitions",
+   "summary": "Splits of a set into groups from the supplied start onward in dictionary order",
+   "other_names": [
+    "list groupings",
+    "enumerate set splits",
+    "all set partitions"
+   ],
+   "group": "set_partitions",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "growth",
+     "unit": "1",
+     "meaning": "Group number per item: first is zero, each next is at most one above the largest so far."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "Iterator of independent growth strings, including the start and all later splits."
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "growth": [
+      0,
+      0
+     ]
+    },
+    "result": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      1
+     ]
+    ]
+   },
+   "source": "definition"
+  },
+  {
+   "function": "unrank",
+   "summary": "Arrangement that sits at a given position in dictionary order",
+   "other_names": [
+    "permutation from index",
+    "arrangement at position",
+    "factoradic decoding"
+   ],
+   "group": "permutations",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "rank",
+     "unit": "1",
+     "meaning": "Zero-based position in the dictionary order of objects of the requested size."
+    },
+    {
+     "name": "n",
+     "unit": "1",
+     "meaning": "Number of labels in the underlying set."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "Permutation of labels 0 through n minus one at the requested rank."
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "rank": 4,
+     "n": 3
+    },
+    "result": [
+     2,
+     0,
+     1
+    ]
+   },
+   "source": "wp-factorial-number-system"
+  }
+ ]
+}

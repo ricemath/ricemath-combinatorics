@@ -70,7 +70,7 @@
      "n": 3,
      "k": 2
     },
-    "result": null
+    "result": 4
    },
    "source": "wp-burnside"
   },
@@ -112,7 +112,7 @@
       2
      ]
     },
-    "result": null
+    "result": 1
    },
    "source": "wp-combinatorial-number-system"
   },
@@ -157,7 +157,10 @@
      "rank": 1,
      "k": 2
     },
-    "result": null
+    "result": [
+     0,
+     2
+    ]
    },
    "source": "wp-combinatorial-number-system"
   },
@@ -199,7 +202,20 @@
       1
      ]
     },
-    "result": null
+    "result": [
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      2
+     ],
+     [
+      1,
+      2
+     ]
+    ]
    },
    "source": "definition"
   },
@@ -244,7 +260,10 @@
       0
      ]
     },
-    "result": null
+    "result": [
+     0,
+     1
+    ]
    },
    "source": "definition"
   },
@@ -281,7 +300,10 @@
       2
      ]
     },
-    "result": null
+    "result": [
+     2,
+     1
+    ]
    },
    "source": "definition"
   },
@@ -314,7 +336,7 @@
     "arguments": {
      "code": 2
     },
-    "result": null
+    "result": 3
    },
    "source": "derivation"
   },
@@ -347,7 +369,7 @@
     "arguments": {
      "value": 3
     },
-    "result": null
+    "result": 2
    },
    "source": "definition"
   },
@@ -382,7 +404,20 @@
       3
      ]
     },
-    "result": null
+    "result": [
+     [
+      3
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      1,
+      1,
+      1
+     ]
+    ]
    },
    "source": "definition"
   },
@@ -419,7 +454,11 @@
       1
      ]
     },
-    "result": null
+    "result": [
+     1,
+     2,
+     0
+    ]
    },
    "source": "definition"
   },
@@ -456,7 +495,7 @@
       1
      ]
     },
-    "result": null
+    "result": 2
    },
    "source": "definition"
   },
@@ -493,7 +532,7 @@
       1
      ]
     },
-    "result": null
+    "result": true
    },
    "source": "wp-parity-of-a-permutation"
   },
@@ -530,7 +569,7 @@
       1
      ]
     },
-    "result": null
+    "result": 1
    },
    "source": "booth1980"
   },
@@ -569,7 +608,7 @@
      "n": 3,
      "k": 2
     },
-    "result": null
+    "result": 4
    },
    "source": "wp-burnside"
   },
@@ -611,7 +650,20 @@
       0
      ]
     },
-    "result": null
+    "result": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      1
+     ]
+    ]
    },
    "source": "definition"
   },
@@ -653,7 +705,10 @@
       1
      ]
     },
-    "result": null
+    "result": [
+     0,
+     2
+    ]
    },
    "source": "wp-combination"
   },
@@ -688,7 +743,10 @@
       4
      ]
     },
-    "result": null
+    "result": [
+     3,
+     1
+    ]
    },
    "source": "wp-integer-partition"
   },
@@ -731,7 +789,11 @@
       0
      ]
     },
-    "result": null
+    "result": [
+     0,
+     0,
+     1
+    ]
    },
    "source": "fredricksen-kessler-maiorana"
   },
@@ -768,7 +830,11 @@
       2
      ]
     },
-    "result": null
+    "result": [
+     0,
+     2,
+     1
+    ]
    },
    "source": "wp-permutation"
   },
@@ -805,7 +871,11 @@
       0
      ]
     },
-    "result": null
+    "result": [
+     0,
+     0,
+     1
+    ]
    },
    "source": "wp-set-partition"
   },
@@ -842,7 +912,7 @@
       2
      ]
     },
-    "result": null
+    "result": 2
    },
    "source": "derivation"
   },
@@ -879,13 +949,13 @@
       1
      ]
     },
-    "result": null
+    "result": 4
    },
    "source": "wp-lehmer-code"
   },
   {
    "function": "permutation_unrank",
-   "summary": "Ordering of distinct labels at a given position in dictionary order",
+   "summary": "Arrangement that sits at a given position in dictionary order",
    "other_names": [
     "permutation from index",
     "arrangement at position",
@@ -918,7 +988,11 @@
      "rank": 4,
      "n": 3
     },
-    "result": null
+    "result": [
+     2,
+     0,
+     1
+    ]
    },
    "source": "wp-factorial-number-system"
   },
@@ -954,7 +1028,16 @@
       1
      ]
     },
-    "result": null
+    "result": [
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      0
+     ]
+    ]
    },
    "source": "definition"
   },
@@ -989,7 +1072,12 @@
       1
      ]
     },
-    "result": null
+    "result": [
+     0,
+     1,
+     1,
+     2
+    ]
    },
    "source": "wp-prufer"
   },
@@ -1033,7 +1121,9 @@
       2
      ]
     },
-    "result": null
+    "result": [
+     1
+    ]
    },
    "source": "wp-prufer"
   },
@@ -1070,7 +1160,7 @@
       1
      ]
     },
-    "result": null
+    "result": 4
    },
    "source": "wp-lehmer-code"
   },
@@ -1107,7 +1197,7 @@
       1
      ]
     },
-    "result": null
+    "result": 1
    },
    "source": "wp-bell-number"
   },
@@ -1146,7 +1236,11 @@
      "rank": 1,
      "n": 3
     },
-    "result": null
+    "result": [
+     0,
+     0,
+     1
+    ]
    },
    "source": "wp-bell-number"
   },
@@ -1182,13 +1276,22 @@
       0
      ]
     },
-    "result": null
+    "result": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      1
+     ]
+    ]
    },
    "source": "definition"
   },
   {
    "function": "unrank",
-   "summary": "Ordering of distinct labels at a given position in dictionary order",
+   "summary": "Arrangement that sits at a given position in dictionary order",
    "other_names": [
     "permutation from index",
     "arrangement at position",
@@ -1221,7 +1324,11 @@
      "rank": 4,
      "n": 3
     },
-    "result": null
+    "result": [
+     2,
+     0,
+     1
+    ]
    },
    "source": "wp-factorial-number-system"
   }
