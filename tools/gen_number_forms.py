@@ -84,7 +84,7 @@ def expected_list(module: str) -> str:
     return HEAD + "".join(notes) + "".join(rows(module))
 
 
-def check(complete: bool) -> None:
+def check(*, complete: bool) -> None:
     """Check module lists and the joined list, allowing no lists by default."""
     listed = (
         sorted(
@@ -150,7 +150,7 @@ def main() -> None:
             encoding="utf-8",
         )
     elif args and set(args) <= {"--check", "--complete"}:
-        check("--complete" in args)
+        check(complete="--complete" in args)
     else:
         sys.exit(__doc__)
 
