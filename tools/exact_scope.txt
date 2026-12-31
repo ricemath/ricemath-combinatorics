@@ -1,0 +1,10 @@
+src/arithmetic.rs
+src/combination.rs
+src/error.rs
+src/gray.rs
+src/lib.rs
+src/necklace.rs
+src/number.rs
+src/partition.rs
+src/permutation.rs
+src/tree.rs
