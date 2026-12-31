@@ -1,0 +1,1 @@
+- Add a Python assistant catalogue for all 31 public function names. Check its examples, 32 search questions and wheel resource in the gate.

@@ -11,3 +11,6 @@ readme = "README.md"
 requires-python = ">=3.10"
 license = "MIT OR Apache-2.0"
 dependencies = []
+
+[tool.build_backend]
+package-data = ["py.typed", "assistant.json"]

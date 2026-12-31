@@ -4,6 +4,7 @@ Run from the repository: python3 python/build_backend.py target/python-dist
 The PEP 517 frontend can also call build_wheel with no build dependencies.
 """
 
+import ast
 import base64
 import csv
 import hashlib
@@ -49,9 +50,14 @@ def build_wheel(
     suffix = ".dll" if sys.platform == "win32" else ".dylib" if sys.platform == "darwin" else ".so"
     prefix = "" if sys.platform == "win32" else "lib"
     library = f"{prefix}ricemath_combinatorics_capi{suffix}"
+    config = (HERE / "pyproject.toml").read_text(encoding="utf-8")
+    package_data = re.search(r"^package-data = (\[.*\])$", config, re.MULTILINE)
+    if package_data is None:
+        msg = "pyproject.toml has no package-data"
+        raise ValueError(msg)
     files = {
         f"pyrmathcombinatorics/{name}": (HERE / "pyrmathcombinatorics" / name).read_bytes()
-        for name in ("__init__.py", "py.typed")
+        for name in ["__init__.py", *ast.literal_eval(package_data.group(1))]
     }
     files[f"pyrmathcombinatorics/{library}"] = library_file(library).read_bytes()
     metadata = (
