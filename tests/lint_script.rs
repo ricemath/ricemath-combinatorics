@@ -1,6 +1,7 @@
 //! tools/lint.sh in a temporary git repository with two language folders and a false linter on its own PATH.
 //! The crate package has no tools/ folder: then each test prints a message and passes.
 use std::fs;
+use std::os::unix::fs::PermissionsExt;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
 
@@ -51,7 +52,6 @@ impl Fixture {
         for tool in fakes {
             let file = bin.join(tool);
             fs::write(&file, fake).expect("fake linter");
-            use std::os::unix::fs::PermissionsExt;
             fs::set_permissions(&file, fs::Permissions::from_mode(0o755)).expect("mode");
         }
         let repo = root.join("repo");
