@@ -28,22 +28,25 @@ fn strip(s: &str) -> String {
 
 /// Compare one guide with its source file and the captured output.
 fn check(name: &str, out: &str) {
-    std::println!("OUT {name}\n{out}");
     let guide = root().join("docs/guide");
     if !guide.is_dir() {
         std::println!("no docs/guide/ folder here: guide check skipped");
         return;
     }
     let page = fs::read_to_string(guide.join(format!("{name}.md"))).expect(name);
-    let source = fs::read_to_string(root().join(format!("tests/guide_examples/{name}.rs")))
-        .expect(name);
+    let source =
+        fs::read_to_string(root().join(format!("tests/guide_examples/{name}.rs"))).expect(name);
     let inner = source.trim().trim_start_matches('{').trim_end_matches('}');
     assert_eq!(
         strip(&block(&page, "rust").expect("rust block")),
         strip(inner),
         "code of {name}"
     );
-    assert_eq!(block(&page, "text").expect("text block"), out, "output of {name}");
+    assert_eq!(
+        block(&page, "text").expect("text block"),
+        out,
+        "output of {name}"
+    );
     for part in [
         "\n## Inputs",
         "\n## Errors",
@@ -58,7 +61,10 @@ fn check(name: &str, out: &str) {
     if let Ok(api) = fs::read_to_string(api) {
         for call in py.split("rc.").skip(1) {
             let func = call.split('(').next().unwrap_or("");
-            assert!(api.contains(&format!("def {func}(")), "{name}: no {func} in Python");
+            assert!(
+                api.contains(&format!("def {func}(")),
+                "{name}: no {func} in Python"
+            );
         }
     }
 }
@@ -69,10 +75,10 @@ macro_rules! guide {
         fn $test() {
             let mut out = String::new();
             macro_rules! println {
-                ($d($d arg:tt)*) => {
-                    writeln!(out, $d($d arg)*).unwrap()
-                };
-            }
+                                ($d($d arg:tt)*) => {
+                                    writeln!(out, $d($d arg)*).unwrap()
+                                };
+                            }
             include!(concat!("guide_examples/", $name, ".rs"));
             check($name, &out);
         }
@@ -96,8 +102,12 @@ fn index_links_the_guides() {
     let index = fs::read_to_string(guide.join("index.md")).expect("index.md");
     let mut found = 0;
     for entry in fs::read_dir(&guide).expect("docs/guide") {
-        let name = entry.expect("entry").file_name().to_string_lossy().into_owned();
-        if name != "index.md" && name.ends_with(".md") {
+        let name = entry
+            .expect("entry")
+            .file_name()
+            .to_string_lossy()
+            .into_owned();
+        if name != "index.md" && name.rsplit_once('.').is_some_and(|(_, e)| e == "md") {
             assert!(index.contains(&format!("({name})")), "index lacks {name}");
             found += 1;
         }
