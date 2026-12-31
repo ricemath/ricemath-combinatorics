@@ -116,9 +116,7 @@ def check(complete: bool) -> None:
         joined = (
             "module\t"
             + HEAD
-            + "".join(
-                f"{module}\t{line}" for module in listed for line in rows(module)
-            ).splitlines(keepends=True)
+            + "".join(f"{module}\t{line}" for module in listed for line in rows(module))
         )
         if lines != joined.splitlines():
             faults.append(
