@@ -28,6 +28,7 @@ fn strip(s: &str) -> String {
 
 /// Compare one guide with its source file and the captured output.
 fn check(name: &str, out: &str) {
+    std::println!("OUT {name}\n{out}");
     let guide = root().join("docs/guide");
     if !guide.is_dir() {
         std::println!("no docs/guide/ folder here: guide check skipped");
@@ -63,13 +64,13 @@ fn check(name: &str, out: &str) {
 }
 
 macro_rules! guide {
-    ($test:ident, $name:literal) => {
+    ($d:tt $test:ident, $name:literal) => {
         #[test]
         fn $test() {
             let mut out = String::new();
             macro_rules! println {
-                ($($arg:tt)*) => {
-                    writeln!(out, $($arg)*).unwrap()
+                ($d($d arg:tt)*) => {
+                    writeln!(out, $d($d arg)*).unwrap()
                 };
             }
             include!(concat!("guide_examples/", $name, ".rs"));
@@ -78,12 +79,12 @@ macro_rules! guide {
     };
 }
 
-guide!(permutation_rank, "rank-and-unrank-a-permutation");
-guide!(permutation_list, "list-every-ordering-of-items");
-guide!(subset_rank, "number-the-subsets-of-a-set");
-guide!(ring_count, "count-rings-of-beads");
-guide!(gray_code, "convert-a-number-to-a-gray-code");
-guide!(tree_code, "store-a-tree-as-a-short-code");
+guide!($ permutation_rank, "rank-and-unrank-a-permutation");
+guide!($ permutation_list, "list-every-ordering-of-items");
+guide!($ subset_rank, "number-the-subsets-of-a-set");
+guide!($ ring_count, "count-rings-of-beads");
+guide!($ gray_code, "convert-a-number-to-a-gray-code");
+guide!($ tree_code, "store-a-tree-as-a-short-code");
 
 #[test]
 fn index_links_the_guides() {
