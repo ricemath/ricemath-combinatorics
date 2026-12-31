@@ -104,6 +104,9 @@ lint_cobol() {
 
 lint_perl() {
     need perlcritic podchecker || return 1
+    if grep -rnE '## no critic' perl --include='*.pm' --include='*.t' --include='*.pl' --include=Makefile.PL | grep -vE '## no critic \([A-Za-z:]+\) -- .+'; then
+        echo "A '## no critic' line needs a policy name and a reason"; return 1
+    fi
     # shellcheck disable=SC2046
     perlcritic --profile perl/.perlcriticrc $(files perl '*.pm' '*.t' '*.pl' 'Makefile.PL') || return 1
     for f in $(files perl '*.pm'); do
@@ -119,7 +122,11 @@ lint_matlab() {
 
 lint_excel() {
     need tsc eslint prettier || return 1
+    if grep -rnE 'eslint-disable' excel/src excel/tests 2>/dev/null | grep -vE 'eslint-disable-next-line [@a-z/-]+ -- .+'; then
+        echo "An eslint-disable needs a rule and ' -- <reason>'"; return 1
+    fi
     tsc -p excel/tsconfig.json --noEmit || return 1
+    tsc --noEmit --strict --erasableSyntaxOnly --allowImportingTsExtensions --verbatimModuleSyntax --noUncheckedIndexedAccess --skipLibCheck --target ES2022 --module ESNext --moduleResolution Bundler --types node --typeRoots "$JS/@types" excel/src/*.ts excel/tests/*.ts || return 1
     eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests || return 1
     prettier --config excel/package.json --check excel
 }

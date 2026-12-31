@@ -153,9 +153,6 @@ if grep -E '^\s*-?\s*uses:' .github/workflows/nuget.yml | grep -Ev '@[0-9a-f]{40
 if grep -E 'uses:\s*ricemath/' .github/workflows/nuget.yml; then echo "ERROR: nuget.yml uses a workflow of another repository"; exit 1; fi
 if grep -Ei 'publish --|nuget push|NUGET_API_KEY|secrets\.' .github/workflows/nuget.yml; then echo "ERROR: nuget.yml publishes or uses a key"; exit 1; fi
 grep -q 'name: nuget-package' .github/workflows/nuget.yml
-step "JavaScript lint v1"
-JS_FILES=$(find wasm js tools \( -name '*.js' -o -name '*.mjs' \) 2>/dev/null | sort || true)
-if [ -z "$JS_FILES" ]; then echo "SKIPPED: no JavaScript files"; fi
 step "WebAssembly package: build the module, check the types, replay the fixtures under Node"
 if rustup target list --installed 2>/dev/null | grep -qx wasm32-unknown-unknown; then
   cargo build --offline --locked $J --release --target wasm32-unknown-unknown -p ricemath-combinatorics-wasm
@@ -245,26 +242,6 @@ fi
 JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"; PATH="$JS_TOOLS/node_modules/.bin:$PATH"
 step "Excel: functions.json matches the JSDoc"
 if [ -f excel/tools/addin.mjs ] && have node; then node excel/tools/addin.mjs functions-json --check; else echo "SKIPPED: excel/tools/addin.mjs does not exist yet"; fi
-step "Excel: tsc --strict --noEmit"
-if have tsc; then
-  tsc -p excel/tsconfig.json --noEmit
-  if [ -d "$JS_TOOLS/node_modules/@types/node" ]; then
-    tsc --noEmit --strict --erasableSyntaxOnly --allowImportingTsExtensions --verbatimModuleSyntax --noUncheckedIndexedAccess --skipLibCheck --target ES2022 --module ESNext --moduleResolution Bundler --types node --typeRoots "$JS_TOOLS/node_modules/@types" excel/src/*.ts excel/tests/*.ts
-  fi
-fi
-step "Excel: eslint (typescript-eslint strict) and prettier --check"
-if grep -rnE 'eslint-disable' excel/src excel/tests 2>/dev/null | grep -vE 'eslint-disable-next-line [@a-z/-]+ -- .+'; then
-  echo "ERROR: an eslint-disable needs a rule and ' -- <reason>'"; exit 1
-fi
-if have eslint && [ -d "$JS_TOOLS/node_modules/typescript-eslint" ]; then
-  ESLINT_TARGETS="excel/src"
-  if [ -d "$JS_TOOLS/node_modules/@types/node" ]; then ESLINT_TARGETS="excel/src excel/tests"
-  else echo "SKIPPED: @types/node is not installed under $JS_TOOLS, so excel/tests is not linted"; fi
-  eslint --config excel/eslint.config.mjs --max-warnings 0 $ESLINT_TARGETS
-else
-  echo "SKIPPED: typescript-eslint is not installed under $JS_TOOLS"
-fi
-if have prettier; then prettier --config excel/package.json --check excel; fi
 step "Excel: manifest check"
 if [ -f excel/manifest.xml ] && have node; then node excel/tools/addin.mjs check-manifest; else echo "SKIPPED: excel/manifest.xml does not exist yet"; fi
 step "Excel: custom functions under Node over the wasm module"
@@ -285,11 +262,11 @@ have_go() {
   fi
 }
 
-step "Go: build, vet, standard library only (go/)"
+step "Go: build, standard library only (go/)"
 if have_go "no Go build or vet"; then
   test ! -e go/go.sum
   ! grep -q '^require' go/go.mod
-  (cd go && go build ./... && go vet ./...)
+  (cd go && go build ./...)
 fi
 
 step "Go: gofumpt -l and goimports -l print nothing"
@@ -306,20 +283,6 @@ if have_go "no Go format check"; then
       echo "SKIPPED: $tool is not installed"
     fi
   done
-fi
-
-step "Go: staticcheck and golangci-lint"
-if have_go "no Go lint"; then
-  if command -v staticcheck >/dev/null 2>&1; then
-    (cd go && staticcheck ./...)
-  else
-    echo "SKIPPED: staticcheck is not installed"
-  fi
-  if command -v golangci-lint >/dev/null 2>&1; then
-    (cd go && golangci-lint run ./...)
-  else
-    echo "SKIPPED: golangci-lint is not installed"
-  fi
 fi
 
 step "Go: tests with the race detector, benchmarks once"
@@ -356,25 +319,6 @@ gprbuild -q -P ada/ricemath_combinatorics.gpr -XADA_BUILD_DIR="$ADA_OUT"
 step "Ada: gnatformat --check"
 gnatformat --check -P ada/ricemath_combinatorics.gpr -XADA_BUILD_DIR="$ADA_OUT"
 
-step "Ada: gnatcheck"
-GNATCHECK_OUT="$ADA_OUT/check/gnatcheck.out"
-rm -f "$GNATCHECK_OUT"
-if ! gnatcheck_text=$(cd ada && gnatcheck -P ricemath_combinatorics.gpr -XADA_BUILD_DIR="$ADA_OUT" --subdirs=check -rules -from=gnatcheck.rules 2>&1); then
-  echo "GATE FAILED: gnatcheck found rule violations. Findings (file:line:column: rule text):" >&2
-  findings=""
-  if [ -f "$GNATCHECK_OUT" ]; then
-    findings=$(grep -E '^[^[:space:]].*:[0-9]+:[0-9]+' "$GNATCHECK_OUT" || true)
-  fi
-  if [ -n "$findings" ]; then
-    printf '%s\n' "$findings" >&2
-  else
-    echo "No finding line was found in $GNATCHECK_OUT. The output of gnatcheck follows:" >&2
-    printf '%s\n' "$gnatcheck_text" >&2
-    echo "The step looked for: $GNATCHECK_OUT" >&2
-  fi
-  exit 1
-fi
-
 step "Ada: gnatprove level 2, silver"
 gnatprove -P ada/ricemath_combinatorics.gpr -XADA_BUILD_DIR="$ADA_OUT" --level=2 --mode=silver -j2 --warnings=error
 
@@ -384,30 +328,10 @@ gprbuild -q -P ada/tests/ricemath_tests.gpr -XADA_BUILD_DIR="$ADA_OUT"
 
 PATH="$PATH:$HOME/perl5/bin"; export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 PERL_FILES=$(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort)
-PERL_PM=$(find perl -type f -name '*.pm' | sort)
 
-step "Perl: perl -c and podchecker (perl/)"
+step "Perl: perl -c (perl/)"
 if have perl; then
   for f in $PERL_FILES; do perl -Iperl/lib -c "$f"; done
-  if have podchecker; then
-    for f in $PERL_PM; do
-      pod_out=$(podchecker -warnings -warnings "$f" 2>&1) || { echo "$pod_out"; exit 1; }
-      if printf '%s\n' "$pod_out" | grep -q '^\*\*\* \(ERROR\|WARNING\)'; then
-        echo "$pod_out"; exit 1
-      fi
-    done
-  fi
-fi
-
-step "Perl: perlcritic severity 3 with perl/.perlcriticrc"
-if [ -n "$(grep -rnE '## no critic' perl --include='*.pm' --include='*.t' --include='*.pl' --include=Makefile.PL | grep -vE '## no critic \([A-Za-z:]+\) -- .+' || true)" ]; then
-  echo "A '## no critic' line needs a policy name and a reason:"
-  grep -rnE '## no critic' perl --include='*.pm' --include='*.t' --include='*.pl' --include=Makefile.PL | grep -vE '## no critic \([A-Za-z:]+\) -- .+' || true
-  exit 1
-fi
-if have perlcritic; then
-  # shellcheck disable=SC2086
-  perlcritic --profile perl/.perlcriticrc $PERL_FILES
 fi
 
 step "Perl: perltidy -st shows no change"
@@ -486,8 +410,6 @@ MATLAB_T0=$SECONDS
 if grep -rnE 'mh:ignore_style *$|mh:ignore_style *--? *$|pragma Justify *\([^,)]*\) *;|pragma Justify *\([^,)]*, *"[^"]*" *\) *;' matlab --include='*.m' | grep -v 'matlab/generated/' ; then
   echo "ERROR: a MATLAB lint exception has no reason"; exit 1
 fi
-  if have "$mh"; then (cd matlab && "$mh" $([ "$mh" = mh_metric ] && echo --ci || echo --brief) .); else echo "SKIPPED: $mh is not installed"; fi
-done
 step "MATLAB: MEX gateway C lint"
 if ! have mkoctfile; then echo "SKIPPED: mkoctfile is not installed"
 else
