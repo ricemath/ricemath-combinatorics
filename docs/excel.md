@@ -8,7 +8,9 @@ namespace `COMBINATORICS`. You type a formula in a cell, for example
 
 ## Install
 
-Nothing is published. The add-in is not in AppSource and no npm package exists. A native XLL add-in is not available yet. Today you build the add-in yourself and load it with the steps below.
+Install the WebAssembly package with `npm install @ricemath/combinatorics`.
+
+If the registry does not have this version, build it from the source. A native XLL add-in is not available yet. Build the add-in yourself and load it with the steps below.
 
 Do these steps by hand on your computer.
 

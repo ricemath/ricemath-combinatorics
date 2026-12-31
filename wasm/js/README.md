@@ -4,11 +4,13 @@
 
 Rank, unrank and next for permutations, subsets and set partitions. Also Gray codes, integer
 partitions, necklaces, bracelets and Pruefer codes. The code is Rust, built to WebAssembly. It has no
-dependency and works in web pages and in Node. The package is not published yet.
+dependency and works in web pages and in Node.
 
 ## Install
 
-Build `combinatorics.wasm` and put it next to `index.js`:
+Install the npm package with `npm install @ricemath/combinatorics`.
+
+If the registry does not have this version, build it from the source. Build `combinatorics.wasm` and put it next to `index.js`:
 
 ```sh
 cargo build --release --target wasm32-unknown-unknown -p ricemath-combinatorics-wasm

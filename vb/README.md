@@ -12,8 +12,9 @@ VBA in Office is not covered. For Excel, see the
 
 ## Install
 
-The package is not on a package index. Build it from the full source checkout.
-Install the .NET 10 SDK, Rust and Cargo. These commands need no network.
+Install the .NET 10 SDK, Rust and Cargo. Add the C# package with `dotnet add package RiceMath.Combinatorics`.
+
+If the registry does not have this version, build it from the full source checkout. These commands need no network.
 
 ```sh
 cargo build --offline --locked --release -p ricemath-combinatorics-capi

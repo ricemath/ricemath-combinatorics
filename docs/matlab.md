@@ -6,7 +6,7 @@ This library numbers, lists and counts small collections of objects, such as ord
 
 ## Install
 
-The package is not published. You build it from this repository.
+If the package registry does not have this version, build it from this repository.
 
 **Build with Octave** (Octave 8 or later, with `mkoctfile`). Run these commands in the repository folder:
 

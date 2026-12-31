@@ -11,7 +11,9 @@ later. It does not run on Android.
 
 ## Install
 
-The package is not on a package index. Build it from the source folder. Use the
+Add the Java package with Maven dependency `com.ricemath:ricemath-combinatorics:0.1.0` or Gradle dependency `com.ricemath:ricemath-combinatorics:0.1.0`.
+
+If the registry does not have this version, build it from the source folder. Use the
 full source checkout. Install a JDK 22 or later with `javac` and `java`, the
 Kotlin compiler `kotlinc`, plus Rust and Cargo. These commands need no network.
 
