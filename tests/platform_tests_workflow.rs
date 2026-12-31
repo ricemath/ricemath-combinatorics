@@ -74,3 +74,24 @@ fn emulated_job_registers_binfmt_before_its_tests() {
     );
     assert!(WORKFLOW.contains("docker run --rm --privileged tonistiigi/binfmt --version"));
 }
+
+#[test]
+fn native_and_musl_jobs_build_c_library_before_workspace_tests() {
+    let native = WORKFLOW.split("\n  musl:").next().expect("native job");
+    let native_build = native
+        .find("name: Build C library")
+        .expect("native C library build");
+    let native_test = native
+        .find("name: Test host workspace")
+        .expect("native workspace test");
+    assert!(native_build < native_test);
+
+    let musl = WORKFLOW.split("\n  musl:").nth(1).expect("musl job");
+    let musl_build = musl
+        .find("cargo build --release --locked -j 2 -p \"$C_LIBRARY_PACKAGE\"")
+        .expect("musl C library build");
+    let musl_test = musl
+        .find("cargo test --release --locked -j 2 --workspace")
+        .expect("musl workspace test");
+    assert!(musl_build < musl_test);
+}

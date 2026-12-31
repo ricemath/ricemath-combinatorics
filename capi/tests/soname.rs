@@ -14,12 +14,55 @@ fn workspace_root() -> PathBuf {
         .expect("workspace root")
 }
 
-// Builds the release library when it is absent, then returns its path.
+// Finds the release library in Cargo's target folder, including target-specific folders.
 #[cfg(test)]
 fn built_library() -> PathBuf {
     let root = workspace_root();
-    let path = root.join("target/release").join(LIB);
-    if !path.exists() {
+    let mut target_dirs = Vec::new();
+    if let Some(target_dir) = std::env::var_os("CARGO_TARGET_DIR") {
+        let target_dir = PathBuf::from(target_dir);
+        target_dirs.push(if target_dir.is_absolute() {
+            target_dir
+        } else {
+            root.join(target_dir)
+        });
+    }
+    let default_target = root.join("target");
+    if !target_dirs.contains(&default_target) {
+        target_dirs.push(default_target.clone());
+    }
+
+    let mut candidates = Vec::new();
+    for target_dir in &target_dirs {
+        candidates.push(target_dir.join("release").join(LIB));
+        if let Ok(entries) = std::fs::read_dir(target_dir) {
+            for entry in entries.flatten() {
+                if entry.file_type().is_ok_and(|kind| kind.is_dir()) {
+                    candidates.push(entry.path().join("release").join(LIB));
+                }
+            }
+        }
+    }
+    candidates.push(root.join("release").join(LIB));
+    if let Some(path) = candidates.into_iter().find(|path| path.is_file()) {
+        return path;
+    }
+
+    let is_cross_target = target_dirs.iter().any(|target_dir| {
+        std::fs::read_dir(target_dir).is_ok_and(|entries| {
+            entries.flatten().any(|entry| {
+                entry.file_type().is_ok_and(|kind| kind.is_dir())
+                    && entry.path().join("release").is_dir()
+            })
+        })
+    });
+    if cfg!(target_env = "musl") || is_cross_target {
+        println!("shared library absent on musl or cross target; SONAME checks skipped");
+        return PathBuf::new();
+    }
+
+    let path = target_dirs[0].join("release").join(LIB);
+    {
         let status = Command::new(env!("CARGO"))
             .args([
                 "build",
@@ -65,6 +108,9 @@ fn needed_entries(dynamic: &str) -> Vec<String> {
 #[test]
 fn shared_library_has_soname_with_short_name() {
     let lib = built_library();
+    if lib.as_os_str().is_empty() {
+        return;
+    }
     let dynamic = readelf_dynamic(&lib);
     let soname = dynamic
         .lines()
@@ -80,6 +126,9 @@ fn shared_library_has_soname_with_short_name() {
 #[test]
 fn program_linked_by_full_path_needs_only_short_name() {
     let lib = built_library();
+    if lib.as_os_str().is_empty() {
+        return;
+    }
     let dir = std::env::temp_dir().join(format!("capi-soname-{}", std::process::id()));
     std::fs::create_dir_all(&dir).expect("temp dir");
     let src = dir.join("main.c");

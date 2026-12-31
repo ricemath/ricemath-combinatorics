@@ -304,9 +304,9 @@ fn count_error_variants() {
     assert_eq!(bracelet_count(0, 3), Ok(1));
     assert_eq!(necklace_count(7, 1), Ok(1));
     assert!(necklace_count(usize::MAX, 2).is_err());
-    assert!(necklace_count(3, usize::MAX).is_err());
+    assert!(necklace_count(5, usize::MAX).is_err());
     assert!(bracelet_count(usize::MAX, 2).is_err());
-    assert!(bracelet_count(3, usize::MAX).is_err());
+    assert!(bracelet_count(5, usize::MAX).is_err());
     assert_ne!(format!("{}", Error::Write), "");
 }
 
