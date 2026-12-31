@@ -11,11 +11,17 @@ import sys
 import tempfile
 from pathlib import Path
 
-from check_language_functions import run
-
 ROOT = Path(__file__).resolve().parent.parent
 PAGE = ROOT / "docs" / "c-api.md"
 BLOCK = re.compile(r"```c\n(.*?)```(?:\s*Output:\s*```text\n(.*?)```)?", re.DOTALL)
+
+
+async def run(program: str, *args: str) -> tuple[int, str, str]:
+    """Run a program; return its exit code, its output and its error text."""
+    pipe = asyncio.subprocess.PIPE
+    done = await asyncio.create_subprocess_exec(program, *args, stdout=pipe, stderr=pipe)
+    out, err = await done.communicate()
+    return done.returncode or 0, out.decode(), err.decode()
 
 
 def main() -> None:
