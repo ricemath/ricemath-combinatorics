@@ -166,3 +166,18 @@ fn missing_tool_is_an_error() {
     assert!(text.contains("required tool javac is missing"), "{text}");
     assert!(text.contains("lint: java has findings"), "{text}");
 }
+
+#[test]
+fn gate_keeps_the_excel_eslint_check() {
+    let Some(script) = script() else {
+        return;
+    };
+    let gate = fs::read_to_string(script.with_file_name("gate.sh")).expect("tools/gate.sh");
+    assert!(
+        gate.lines().any(|line| {
+            line.trim()
+                == "eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests"
+        }),
+        "the gate must keep the Excel ESLint command and its options"
+    );
+}

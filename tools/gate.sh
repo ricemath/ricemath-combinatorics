@@ -240,6 +240,9 @@ else
 fi
 
 JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"; PATH="$JS_TOOLS/node_modules/.bin:$PATH"
+step "Excel: ESLint"
+require_tool eslint
+eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests
 step "Excel: functions.json matches the JSDoc"
 if [ -f excel/tools/addin.mjs ] && have node; then node excel/tools/addin.mjs functions-json --check; else echo "SKIPPED: excel/tools/addin.mjs does not exist yet"; fi
 step "Excel: manifest check"
