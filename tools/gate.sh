@@ -21,7 +21,8 @@ $value
       r-module:*) Rscript -e "quit(status = !requireNamespace('$value', quietly = TRUE))" >/dev/null 2>&1 && continue ;;
       js-module:*) [ -d "$JS_TOOLS/node_modules/$value" ] && continue ;;
       aunit:*)
-        for installed in /usr/share/gpr "$HOME/.local/share/gpr" ${GPR_PROJECT_PATH//:/ }; do
+        local project_path=${GPR_PROJECT_PATH:-}
+        for installed in /usr/share/gpr "$HOME/.local/share/gpr" ${project_path//:/ }; do
           [ ! -f "$installed/aunit.gpr" ] || break
         done
         [ -f "$installed/aunit.gpr" ] && continue
@@ -69,7 +70,6 @@ export CARGO_NET_OFFLINE=true
 J="-j 2"
 
 step() { printf '\n== %s\n' "$*"; }
-
 
 python3 -I tools/parts.py --write
 python3 -I tools/parts.py --check
