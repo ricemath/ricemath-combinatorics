@@ -39,17 +39,17 @@ fn check_tools(setup: &str, tools: &[&str], code: i32, missing: &[&str]) {
 }
 
 #[test]
-fn missing_commands_are_reported_together() {
+fn gate_tools_missing_commands_are_reported_together() {
     check_tools("", &["cargo", "python3"], 1, &["cargo", "python3"]);
 }
 
 #[test]
-fn installed_commands_pass() {
+fn gate_tools_installed_commands_pass() {
     check_tools("", &["printf", "test"], 0, &[]);
 }
 
 #[test]
-fn missing_targets_and_modules_fail() {
+fn gate_tools_missing_targets_and_modules_fail() {
     check_tools(
         "rustup() { printf '%s\\n' wasm32-unknown-unknown; }\nperl() { return 1; }\nRscript() { return 1; }\nJS_TOOLS=/nonexistent-gate-js",
         &[
@@ -69,7 +69,7 @@ fn missing_targets_and_modules_fail() {
 }
 
 #[test]
-fn installed_targets_and_modules_pass() {
+fn gate_tools_installed_targets_and_modules_pass() {
     check_tools(
         "rustup() { printf '%s\\n' wasm32-unknown-unknown; }\nperl() { return 0; }\nRscript() { return 0; }",
         &[
@@ -83,7 +83,7 @@ fn installed_targets_and_modules_pass() {
 }
 
 #[test]
-fn gate_stops_at_preflight_on_an_empty_path() {
+fn gate_tools_gate_stops_at_preflight_on_an_empty_path() {
     let Some(gate) = gate_text() else { return };
     let prefix = gate
         .split_once("\n# A review")
@@ -104,7 +104,7 @@ fn gate_stops_at_preflight_on_an_empty_path() {
 }
 
 #[test]
-fn gate_scripts_do_not_skip_missing_tools() {
+fn gate_tools_gate_scripts_do_not_skip_missing_tools() {
     let Some(gate) = gate_text() else { return };
     assert!(!gate.contains("SKIPPED:"));
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));

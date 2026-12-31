@@ -162,7 +162,7 @@ def ruff_pairs(root: Path) -> set[tuple[str, str]]:
     ]
     executable = shutil.which("ruff")
     if executable is None:
-        return set()
+        raise OSError("MISSING TOOL: ruff")
     # Execute the resolved Ruff binary with source paths as arguments, without a shell.
     result = subprocess.run(
         [
@@ -300,7 +300,7 @@ def check_python(root: Path) -> list[str]:
         for path, codes in baseline.get("lint", {}).get("extend-per-file-ignores", {}).items()
         for code in codes
     }
-    if shutil.which("ruff") and pairs != ruff_pairs(root):
+    if pairs != ruff_pairs(root):
         faults.append(f"check_lints: {name}: Python (file, code) pairs differ from ruff")
     return faults
 

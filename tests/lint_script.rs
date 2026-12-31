@@ -8,6 +8,11 @@ use std::process::{Command, Output};
 fn script() -> Option<PathBuf> {
     let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("tools");
     if !path.is_dir() {
+        assert_ne!(
+            std::env::var("RICEMATH_REPO_TESTS").as_deref(),
+            Ok("1"),
+            "repository gate requires tools/"
+        );
         println!("no tools/ folder (unpacked package): test skipped");
         return None;
     }
@@ -31,7 +36,14 @@ struct Fixture {
 impl Fixture {
     fn new(name: &str, with_javac: bool) -> Option<Fixture> {
         let script = script()?;
-        which("git")?;
+        if which("git").is_none() {
+            assert_ne!(
+                std::env::var("RICEMATH_REPO_TESTS").as_deref(),
+                Ok("1"),
+                "MISSING TOOL: git"
+            );
+            return None;
+        }
         let root = std::env::temp_dir().join(format!("lint_script_{}_{name}", std::process::id()));
         let _ = fs::remove_dir_all(&root);
         let bin = root.join("bin");
