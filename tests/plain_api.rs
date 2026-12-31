@@ -126,11 +126,13 @@ fn calls() -> String {
 
 #[test]
 fn the_plain_calls_and_their_bits_are_unchanged() {
-    let path = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/data/plain_api.tsv");
+    let root =
+        std::env::var("CARGO_MANIFEST_DIR").unwrap_or_else(|_| env!("CARGO_MANIFEST_DIR").into());
+    let path = format!("{root}/tests/data/plain_api.tsv");
     if std::env::var_os("WRITE_PINS").is_some() {
-        std::fs::write(path, calls()).unwrap();
+        std::fs::write(&path, calls()).unwrap();
     }
-    let changed = changes(&std::fs::read_to_string(path).unwrap(), &calls());
+    let changed = changes(&std::fs::read_to_string(&path).unwrap(), &calls());
     assert!(changed.is_empty(), "{}", changed.join("\n"));
 }
 
