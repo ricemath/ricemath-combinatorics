@@ -1,0 +1,32 @@
+How many coloured bead rings are different if I can turn them over?	bracelet_count
+How many coloured bead rings are different if I can only turn them?	necklace_count
+Where does the smallest circular shift start?	least_rotation
+What is the next bead ring after this one?	next_necklace
+Can I list all bead rings starting here?	necklaces
+What is the dictionary position of this arrangement?	rank
+Which arrangement sits at position four in dictionary order?	unrank
+What is the next ordering of these repeated labels?	next_permutation
+Can I list all arrangements starting with these items?	permutations
+Which shuffle will undo this rearrangement?	inverse
+How do I chain two shuffles into one?	compose
+How many pairs are out of order in this arrangement?	inversions
+Does this shuffle have even parity?	is_even
+How long are the separate loops in this shuffle?	cycle_type
+How many repeats of this shuffle restore the original order?	order
+What is the dictionary position of this subset?	combination_rank
+Which subset of two labels sits at a given position?	combination_unrank
+What is the next selection of the same size?	next_combination
+Can I list all subsets starting with this selection?	combinations
+How do I turn a number into a one bit change code for a rotary encoder?	gray_encode
+How do I read an ordinary number back from a rotary encoder code?	gray_decode
+What is the position of this split of a set into groups?	set_partition_rank
+Which split of a set into groups sits at a given position?	set_partition_unrank
+What is the next way to split this set into groups?	next_set_partition
+Can I list all groupings of these items starting here?	set_partitions
+What is the next way to split this number into positive parts?	next_integer_partition
+Can I list all positive sums of this number?	integer_partitions
+How do I store a labelled tree as a short list of numbers?	prufer_encode
+How do I restore tree edges from a short sequence of vertex labels?	prufer_decode
+How many rings count flips as the same?	bracelet_count
+How many rings count rotations only?	necklace_count
+What is the reverse mapping of this shuffle?	inverse
