@@ -74,11 +74,7 @@ macro_rules! guide {
         #[test]
         fn $test() {
             let mut out = String::new();
-            macro_rules! println {
-                                ($d($d arg:tt)*) => {
-                                    writeln!(out, $d($d arg)*).unwrap()
-                                };
-                            }
+            macro_rules! println { ($d($d arg:tt)*) => { writeln!(out, $d($d arg)*).unwrap() }; }
             include!(concat!("guide_examples/", $name, ".rs"));
             check($name, &out);
         }
