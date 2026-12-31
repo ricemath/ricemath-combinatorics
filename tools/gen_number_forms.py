@@ -116,7 +116,7 @@ def kind_of(type_: str) -> str:
         return "out"
     if type_ in WHOLE:
         return "whole"
-    if type_.startswith("&[") or type_.startswith("&mut ["):
+    if type_.startswith(("&[", "&mut [")):
         inner = type_.removeprefix("&mut ").removeprefix("&[").removesuffix("]")
         if inner in WHOLE:
             return "same"
@@ -415,11 +415,13 @@ def form_text(function: Function, form: str) -> str:
             lines.append(f"    let mut {param.name}_f64 = [0.0; {param.name}.len()];")
             if form == "f32":
                 lines.append(
-                    f"    for (out, &input) in {param.name}_f64.iter_mut().zip({param.name}) {{ *out = f64::from(input); }}"
+                    f"    for (out, &input) in {param.name}_f64.iter_mut().zip({param.name}) {{"
+                    f" *out = f64::from(input); }}"
                 )
             else:
                 lines.append(
-                    f'    for (out, &input) in {param.name}_f64.iter_mut().zip({param.name}) {{ *out = number::real(input, "{param.name}")?; }}'
+                    f"    for (out, &input) in {param.name}_f64.iter_mut().zip({param.name}) {{"
+                    f' *out = number::real(input, "{param.name}")?; }}'
                 )
             args.append(f"&{param.name}_f64")
         else:
@@ -437,14 +439,13 @@ def form_text(function: Function, form: str) -> str:
     )
     if form == "f32" and function.result == "f64":
         lines.append("    number::single(value)")
-    elif form == "ratio":
-        lines.append("    Ok(value)")
-    elif function.result.startswith("Result"):
+    elif form == "ratio" or function.result.startswith("Result"):
         lines.append("    Ok(value)")
     else:
         lines.append("    value")
     return (
-        f"/// [`{function.name}`](super::{function.name}) with `{form}` numbers.\npub fn {function.name}_{form}({', '.join(params)}) -> {result} {{\n"
+        f"/// [`{function.name}`](super::{function.name}) with `{form}` numbers.\n"
+        f"pub fn {function.name}_{form}({', '.join(params)}) -> {result} {{\n"
         + "\n".join(lines)
         + "\n}\n\n"
     )
