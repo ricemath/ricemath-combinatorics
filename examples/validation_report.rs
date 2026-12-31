@@ -70,7 +70,11 @@ fn permutation_rank(row: &common::Row) -> Result<(), String> {
 
 fn next_perm(row: &common::Row) -> Result<(), String> {
     let mut items: Vec<u32> = common::list(arg(row, 0)?)?;
-    let all: Vec<Vec<u32>> = row.value.split('|').map(common::list).collect::<Result<_, _>>()?;
+    let all: Vec<Vec<u32>> = row
+        .value
+        .split('|')
+        .map(common::list)
+        .collect::<Result<_, _>>()?;
     for (i, expected) in all.iter().enumerate() {
         same!(&items, expected, "arrangement")?;
         same!(next_permutation(&mut items), i + 1 < all.len(), "more")?;
@@ -160,7 +164,11 @@ fn bracelet_count_row(row: &common::Row) -> Result<(), String> {
 fn necklaces_row(row: &common::Row) -> Result<(), String> {
     let n: usize = num(arg(row, 0)?)?;
     let k: usize = num(arg(row, 1)?)?;
-    let expected: Vec<Vec<usize>> = row.value.split('|').map(common::list).collect::<Result<_, _>>()?;
+    let expected: Vec<Vec<usize>> = row
+        .value
+        .split('|')
+        .map(common::list)
+        .collect::<Result<_, _>>()?;
     let mut items = vec![0; n];
     let mut found = vec![items.clone()];
     while next_necklace(k, &mut items).map_err(fail)? {
@@ -187,7 +195,11 @@ fn set_partition_row(row: &common::Row) -> Result<(), String> {
 
 fn integer_partitions_row(row: &common::Row) -> Result<(), String> {
     let n: usize = num(arg(row, 0)?)?;
-    let expected: Vec<Vec<usize>> = row.value.split('|').map(common::list).collect::<Result<_, _>>()?;
+    let expected: Vec<Vec<usize>> = row
+        .value
+        .split('|')
+        .map(common::list)
+        .collect::<Result<_, _>>()?;
     let mut parts = vec![0; n];
     if let Some(first) = parts.first_mut() {
         *first = n;

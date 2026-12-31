@@ -10,7 +10,10 @@ pub(super) struct Row {
 
 pub(super) fn rows(function: &str) -> Result<Vec<Row>, String> {
     let mut found = Vec::new();
-    for line in include_str!("../../tests/fixtures/values.tsv").lines().skip(2) {
+    for line in include_str!("../../tests/fixtures/values.tsv")
+        .lines()
+        .skip(2)
+    {
         let mut columns = line.split('\t');
         if columns.next() != Some(function) {
             continue;
@@ -23,7 +26,10 @@ pub(super) fn rows(function: &str) -> Result<Vec<Row>, String> {
         if (!error.is_empty() && !value.is_empty()) || scale.contains(';') {
             return Err(format!("invalid fixture row for {function}"));
         }
-        found.push(Row { args: args.split(';').collect(), value });
+        found.push(Row {
+            args: args.split(';').collect(),
+            value,
+        });
     }
     if found.is_empty() {
         return Err(format!("no fixture rows for {function}"));
