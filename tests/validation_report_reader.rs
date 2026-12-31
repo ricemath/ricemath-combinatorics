@@ -15,7 +15,7 @@ fn report_reader_returns_errors_for_unknown_groups_and_invalid_numbers() {
 
 #[test]
 fn report_reader_preserves_empty_lists_and_integer_bounds() -> Result<(), String> {
-    assert!(fixtures::list::<u8>("")?.is_empty());
+    assert_eq!(fixtures::list::<u8>("")?, Vec::<u8>::new());
     let text = format!("{},{}", u8::MIN, u8::MAX);
     assert_eq!(fixtures::list::<u8>(&text)?, vec![u8::MIN, u8::MAX]);
     Ok(())
@@ -26,7 +26,7 @@ fn report_reader_keeps_fixture_arguments_and_values() -> Result<(), String> {
     let rows = fixtures::rows("permutation_rank")?;
     assert!(!rows.is_empty());
     for row in rows {
-        assert!(!row.args.is_empty());
+        assert_ne!(row.args, Vec::<&str>::new());
         let value: u128 = row.value.parse().map_err(|error| format!("{error}"))?;
         assert_eq!(value.to_string(), row.value);
     }
