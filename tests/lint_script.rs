@@ -5,6 +5,7 @@ use std::os::unix::fs::PermissionsExt;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
 
+#[cfg(test)]
 fn script() -> Option<PathBuf> {
     let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("tools");
     if !path.is_dir() {
@@ -21,6 +22,7 @@ fn script() -> Option<PathBuf> {
     Some(file)
 }
 
+#[cfg(test)]
 fn which(tool: &str) -> Option<PathBuf> {
     let path = std::env::var_os("PATH")?;
     std::env::split_paths(&path)
@@ -50,7 +52,7 @@ impl Fixture {
         fs::create_dir_all(&bin).expect("bin folder");
         for tool in [
             "sh", "git", "dirname", "mktemp", "sort", "cut", "grep", "printf", "cat", "rm",
-            "touch", "tee", "uniq", "sed", "tr", "env", "head", "mkdir", "expr", "test",
+            "touch", "tee", "uniq", "sed", "tr", "env", "head", "mkdir", "expr", "test", "python3",
         ] {
             if let Some(real) = which(tool) {
                 std::os::unix::fs::symlink(real, bin.join(tool)).expect("symlink");
