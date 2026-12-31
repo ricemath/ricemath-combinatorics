@@ -1,8 +1,15 @@
-"""Check and maintain the number-form lists for Rust modules.
+"""Write the number forms of each public function: `name_f32` and `name_ratio`, and their list.
 
-Usage: python3 -I tools/gen_number_forms.py --check [--complete]
-       python3 -I tools/gen_number_forms.py --write MODULE...
-       python3 -I tools/gen_number_forms.py --join
+usage, always with `python3 -I tools/gen_number_forms.py`:
+  --write MODULE...     write the files of these modules (`sizes` is src/sizes.rs)
+  --check [--complete]  compare the files with the code (complete: each module has a list)
+  --join                write docs/number-forms.tsv from the lists of the modules
+
+A person edits only docs/number-forms/MODULE.tsv, and there only these columns:
+  formula  exact formula, when the function has only + - * / and whole powers.
+  example  arguments of the plain function that give a result. `()` means no arguments.
+  reason   why a form is missing. A `?` needs a person.
+The tool writes src/generated/MODULE.rs and the other columns.
 """
 
 from __future__ import annotations
