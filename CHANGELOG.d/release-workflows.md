@@ -1,0 +1,1 @@
+- Added setup-java/cpanm steps and tests/workflow_programs.rs; release.yml, npm.yml, wheels.yml, nuget.yml: no fault found.
