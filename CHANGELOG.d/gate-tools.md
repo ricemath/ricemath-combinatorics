@@ -1,0 +1,1 @@
+- Fail the gate early and list each missing tool, Rust target and required module. Called package gates also fail when their tool is absent.

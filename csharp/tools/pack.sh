@@ -2,7 +2,7 @@
 # Pack the NuGet package for this platform into target/nupkg, then replay the C# tests against the package
 # from that folder only, with no library variable set. Run from the repository root.
 set -euo pipefail
-command -v dotnet >/dev/null 2>&1 || { echo "ERROR: dotnet is not installed; C# checks are required"; exit 1; }
+command -v dotnet >/dev/null 2>&1 || { echo "MISSING TOOL: dotnet" >&2; exit 1; }
 export DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1 DOTNET_SKIP_FIRST_TIME_EXPERIENCE=1
 # Arguments: [library file] [runtime id] [stage folder with runtimes/<rid>/native/, for a multi-platform pack]
 NAME=$(python3 -I -c 'import sys; print("ricemath_combinatorics_capi.dll" if sys.platform == "win32" else "libricemath_combinatorics_capi.dylib" if sys.platform == "darwin" else "libricemath_combinatorics_capi.so")')

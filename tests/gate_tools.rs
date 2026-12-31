@@ -15,7 +15,10 @@ fn gate_text() -> Option<String> {
 #[cfg(test)]
 fn check_tools(setup: &str, tools: &[&str], code: i32, missing: &[&str]) {
     let Some(gate) = gate_text() else { return };
-    let function = gate.split_once("require_tools() {").expect("preflight function").1;
+    let function = gate
+        .split_once("require_tools() {")
+        .expect("preflight function")
+        .1;
     let body = function.split_once("\n}\n").expect("function end").0;
     let script = format!("set -eu\nrequire_tools() {{{body}\n}}\n{setup}\nrequire_tools \"$@\"\n");
     let output = Command::new("/bin/bash")
@@ -30,7 +33,9 @@ fn check_tools(setup: &str, tools: &[&str], code: i32, missing: &[&str]) {
     for name in missing {
         assert!(text.contains(&format!("MISSING TOOL: {name}\n")), "{text}");
     }
-    if missing.is_empty() { assert!(text.is_empty(), "{text}"); }
+    if missing.is_empty() {
+        assert!(text.is_empty(), "{text}");
+    }
 }
 
 #[test]
@@ -47,9 +52,19 @@ fn installed_commands_pass() {
 fn missing_targets_and_modules_fail() {
     check_tools(
         "rustup() { printf '%s\\n' wasm32-unknown-unknown; }\nperl() { return 1; }\nRscript() { return 1; }\nJS_TOOLS=/nonexistent-gate-js",
-        &["rust-target:thumbv7em-none-eabihf", "perl-module:Test2::V0", "r-module:testthat", "js-module:@types/node"],
+        &[
+            "rust-target:thumbv7em-none-eabihf",
+            "perl-module:Test2::V0",
+            "r-module:testthat",
+            "js-module:@types/node",
+        ],
         1,
-        &["rust-target:thumbv7em-none-eabihf", "perl-module:Test2::V0", "r-module:testthat", "js-module:@types/node"],
+        &[
+            "rust-target:thumbv7em-none-eabihf",
+            "perl-module:Test2::V0",
+            "r-module:testthat",
+            "js-module:@types/node",
+        ],
     );
 }
 
@@ -57,7 +72,11 @@ fn missing_targets_and_modules_fail() {
 fn installed_targets_and_modules_pass() {
     check_tools(
         "rustup() { printf '%s\\n' wasm32-unknown-unknown; }\nperl() { return 0; }\nRscript() { return 0; }",
-        &["rust-target:wasm32-unknown-unknown", "perl-module:Test2::V0", "r-module:testthat"],
+        &[
+            "rust-target:wasm32-unknown-unknown",
+            "perl-module:Test2::V0",
+            "r-module:testthat",
+        ],
         0,
         &[],
     );
@@ -66,7 +85,10 @@ fn installed_targets_and_modules_pass() {
 #[test]
 fn gate_stops_at_preflight_on_an_empty_path() {
     let Some(gate) = gate_text() else { return };
-    let prefix = gate.split_once("\n# A review").expect("preflight before review").0;
+    let prefix = gate
+        .split_once("\n# A review")
+        .expect("preflight before review")
+        .0;
     let output = Command::new("/bin/bash")
         .args(["-c", prefix])
         .env_clear()
@@ -86,7 +108,12 @@ fn gate_scripts_do_not_skip_missing_tools() {
     let Some(gate) = gate_text() else { return };
     assert!(!gate.contains("SKIPPED:"));
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
-    for path in ["kotlin/gate.sh", "php/gate.sh", "swift/gate.sh", "vb/gate.sh"] {
+    for path in [
+        "kotlin/gate.sh",
+        "php/gate.sh",
+        "swift/gate.sh",
+        "vb/gate.sh",
+    ] {
         let text = fs::read_to_string(root.join(path)).expect("called gate script");
         assert!(!text.contains("SKIPPED:"), "{path}");
         assert!(text.contains("MISSING TOOL:"), "{path}");

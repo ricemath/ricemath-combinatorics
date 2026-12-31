@@ -163,7 +163,7 @@ fn missing_tool_is_an_error() {
     };
     let (out, text) = fixture.run(&["java"]);
     assert_eq!(out.status.code(), Some(1), "{text}");
-    assert!(text.contains("required tool javac is missing"), "{text}");
+    assert!(text.contains("MISSING TOOL: javac"), "{text}");
     assert!(text.contains("lint: java has findings"), "{text}");
 }
 
