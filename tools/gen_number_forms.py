@@ -81,6 +81,7 @@ class Function(NamedTuple):
     docs: str
 
     def reals(self) -> list[Param]:
+        """Return parameters that take real numbers."""
         return [p for p in self.params if p.kind in ("real", "list")]
 
 
@@ -303,7 +304,8 @@ def check(*, complete: bool) -> None:
             current = path.read_text(encoding="utf-8") if path.is_file() else ""
             if current != text:
                 bad.append(
-                    f"{path.relative_to(ROOT)}: is old; run tools/gen_number_forms.py --write {module}"
+                    f"{path.relative_to(ROOT)}: is old; run "
+                    f"tools/gen_number_forms.py --write {module}"
                 )
             if path.suffix == ".tsv":
                 bad.extend(
@@ -373,6 +375,7 @@ def render(
     notes: list[str],
 ) -> str:
     """Render generated forms and their tests."""
+    del module, notes
     forms = []
     for f, row in zip(functions, rows_, strict=True):
         for form, result in (
