@@ -5,12 +5,18 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 
 /// A small tree with the tool; `None` in a package without tools/ or on a computer without Python.
+#[cfg(test)]
 fn tree(name: &str, files: &[(&str, &str)]) -> Option<PathBuf> {
     let tool = Path::new(env!("CARGO_MANIFEST_DIR")).join("tools/parts.py");
     let repository = Path::new(env!("CARGO_MANIFEST_DIR")).join(".git").exists();
     assert!(tool.is_file() || !repository, "tools/parts.py is missing");
     let python = Command::new("python3").arg("--version").output();
     if !tool.is_file() || python.is_err() {
+        assert_ne!(
+            std::env::var("RICEMATH_REPO_TESTS").as_deref(),
+            Ok("1"),
+            "MISSING TOOL: python3 or tools/parts.py"
+        );
         return None;
     }
     let root = std::env::temp_dir().join(format!("rm_parts_{name}_{}", std::process::id()));
@@ -25,6 +31,7 @@ fn tree(name: &str, files: &[(&str, &str)]) -> Option<PathBuf> {
     Some(root)
 }
 
+#[cfg(test)]
 fn run(root: &Path, words: &[&str]) -> (bool, String) {
     let out = Command::new("python3")
         .arg("-I")

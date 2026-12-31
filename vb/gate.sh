@@ -2,8 +2,8 @@
 # Build and test the Visual Basic example and tests over the C# assembly. Works in a new clone.
 set -euo pipefail
 cd "$(dirname "$(readlink -f "$0")")/.."
-command -v dotnet >/dev/null 2>&1 || { echo "SKIPPED: Visual Basic: dotnet is not installed, nothing was tested"; exit 0; }
-command -v python3 >/dev/null 2>&1 || { echo "ERROR: python3 is not installed; Visual Basic checks are required"; exit 1; }
+command -v dotnet >/dev/null 2>&1 || { echo "MISSING TOOL: dotnet" >&2; exit 1; }
+command -v python3 >/dev/null 2>&1 || { echo "MISSING TOOL: python3" >&2; exit 1; }
 
 cargo build --release --offline --locked -p ricemath-combinatorics-capi
 LIB=$(python3 -I -c 'import pathlib, sys; name = "ricemath_combinatorics_capi.dll" if sys.platform == "win32" else "libricemath_combinatorics_capi.dylib" if sys.platform == "darwin" else "libricemath_combinatorics_capi.so"; print(pathlib.Path("target/release", name).resolve())')

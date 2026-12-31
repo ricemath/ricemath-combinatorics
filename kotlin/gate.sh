@@ -2,9 +2,9 @@
 # Build and test the Kotlin package. Run from anywhere; it works in a new clone.
 set -euo pipefail
 cd "$(dirname "$(readlink -f "$0")")/.."
-command -v kotlinc >/dev/null 2>&1 || { echo "SKIPPED: Kotlin: kotlinc is not installed, nothing was tested"; exit 0; }
+command -v kotlinc >/dev/null 2>&1 || { echo "MISSING TOOL: kotlinc" >&2; exit 1; }
 for tool in javac java python3; do
-  command -v "$tool" >/dev/null 2>&1 || { echo "ERROR: $tool is not installed; Kotlin checks are required"; exit 1; }
+  command -v "$tool" >/dev/null 2>&1 || { echo "MISSING TOOL: $tool" >&2; exit 1; }
 done
 KOTLIN_HOME=$(dirname "$(dirname "$(readlink -f "$(command -v kotlinc)")")")
 STDLIB="$KOTLIN_HOME/lib/kotlin-stdlib.jar"

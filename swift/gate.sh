@@ -2,9 +2,9 @@
 # Build and test the Swift package. Run from anywhere; it works in a new clone.
 set -euo pipefail
 cd "$(dirname "$(readlink -f "$0")")/.."
-command -v swift >/dev/null 2>&1 || { echo "SKIPPED: Swift: swift is not installed, nothing was tested"; exit 0; }
+command -v swift >/dev/null 2>&1 || { echo "MISSING TOOL: swift" >&2; exit 1; }
 for tool in cargo python3; do
-  command -v "$tool" >/dev/null 2>&1 || { echo "ERROR: $tool is not installed; Swift checks are required"; exit 1; }
+  command -v "$tool" >/dev/null 2>&1 || { echo "MISSING TOOL: $tool" >&2; exit 1; }
 done
 
 cargo build --release --offline --locked -p ricemath-combinatorics-capi

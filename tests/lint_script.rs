@@ -5,9 +5,15 @@ use std::os::unix::fs::PermissionsExt;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
 
+#[cfg(test)]
 fn script() -> Option<PathBuf> {
     let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("tools");
     if !path.is_dir() {
+        assert_ne!(
+            std::env::var("RICEMATH_REPO_TESTS").as_deref(),
+            Ok("1"),
+            "repository gate requires tools/"
+        );
         println!("no tools/ folder (unpacked package): test skipped");
         return None;
     }
@@ -16,6 +22,7 @@ fn script() -> Option<PathBuf> {
     Some(file)
 }
 
+#[cfg(test)]
 fn which(tool: &str) -> Option<PathBuf> {
     let path = std::env::var_os("PATH")?;
     std::env::split_paths(&path)
@@ -31,14 +38,21 @@ struct Fixture {
 impl Fixture {
     fn new(name: &str, with_javac: bool) -> Option<Fixture> {
         let script = script()?;
-        which("git")?;
+        if which("git").is_none() {
+            assert_ne!(
+                std::env::var("RICEMATH_REPO_TESTS").as_deref(),
+                Ok("1"),
+                "MISSING TOOL: git"
+            );
+            return None;
+        }
         let root = std::env::temp_dir().join(format!("lint_script_{}_{name}", std::process::id()));
         let _ = fs::remove_dir_all(&root);
         let bin = root.join("bin");
         fs::create_dir_all(&bin).expect("bin folder");
         for tool in [
             "sh", "git", "dirname", "mktemp", "sort", "cut", "grep", "printf", "cat", "rm",
-            "touch", "tee", "uniq", "sed", "tr", "env", "head", "mkdir", "expr", "test",
+            "touch", "tee", "uniq", "sed", "tr", "env", "head", "mkdir", "expr", "test", "python3",
         ] {
             if let Some(real) = which(tool) {
                 std::os::unix::fs::symlink(real, bin.join(tool)).expect("symlink");
@@ -163,7 +177,7 @@ fn missing_tool_is_an_error() {
     };
     let (out, text) = fixture.run(&["java"]);
     assert_eq!(out.status.code(), Some(1), "{text}");
-    assert!(text.contains("required tool javac is missing"), "{text}");
+    assert!(text.contains("MISSING TOOL: javac"), "{text}");
     assert!(text.contains("lint: java has findings"), "{text}");
 }
 
