@@ -52,10 +52,7 @@ WHOLE = {
     "i128",
     "isize",
 }
-KNOWN = {"Result", "Option", "Error", "Some", "None", "Self"}
 EXACT = {ast.Add: add, ast.Sub: sub, ast.Mult: mul, ast.Div: truediv}
-BIG = "9_007_199_254_740_993_i64"
-WIDTH = 100
 FORM = re.compile(r"_(u|propagate|budget|f32|ratio)$")
 # Keep closure bounds balanced so callback-taking functions are found as well.
 FUNCTION = re.compile(
@@ -270,21 +267,6 @@ def source_modules() -> list[str]:
         and p.parent.name != "generated"
         and read_module(p.relative_to(ROOT / "src").with_suffix("").as_posix())
     ]
-
-
-def expected_list(module: str) -> str:
-    """Return the canonical list header and rows."""
-    path = LISTS / f"{module}.tsv"
-    notes = (
-        [
-            line + "\n"
-            for line in path.read_text(encoding="utf-8").splitlines()[1:]
-            if line.startswith("#")
-        ]
-        if path.is_file()
-        else []
-    )
-    return HEAD + "".join(notes) + "".join(rows(module))
 
 
 def check(*, complete: bool) -> None:
