@@ -176,7 +176,7 @@ fn gate_keeps_the_excel_eslint_check() {
     assert!(
         gate.lines().any(|line| {
             line.trim()
-                == "eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests"
+                == "eslint --config excel/eslint.config.mjs --max-warnings 0 $ESLINT_TARGETS"
         }),
         "the gate must keep the Excel ESLint command and its options"
     );
