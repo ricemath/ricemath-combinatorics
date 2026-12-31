@@ -507,42 +507,26 @@ static XLOPER12 *run_prufer_dec(PruferDecFn fn, XLOPER12 *code_arg, double work_
 
 /* ---- the UDFs: one X-macro row each ---- */
 
-// NOLINTNEXTLINE(bugprone-macro-parentheses): name is pasted into an identifier
-#define RM_SIG_unary_slice(name) XLL_EXPORT XLOPER12 *xll_##name(XLOPER12 *p)
-// NOLINTNEXTLINE(bugprone-macro-parentheses): name is pasted into an identifier
-#define RM_SIG_binary_slice(name) XLL_EXPORT XLOPER12 *xll_##name(XLOPER12 *p, XLOPER12 *q)
-// NOLINTNEXTLINE(bugprone-macro-parentheses): name is pasted into an identifier
-#define RM_SIG_unary_u64(name) XLL_EXPORT XLOPER12 *xll_##name(XLOPER12 *p)
-// NOLINTNEXTLINE(bugprone-macro-parentheses): name is pasted into an identifier
-#define RM_SIG_unary_i32(name) XLL_EXPORT XLOPER12 *xll_##name(XLOPER12 *p)
-// NOLINTNEXTLINE(bugprone-macro-parentheses): name is pasted into an identifier
-#define RM_SIG_slice_count_row(name) XLL_EXPORT XLOPER12 *xll_##name(XLOPER12 *p, double out_size)
-// NOLINTNEXTLINE(bugprone-macro-parentheses): name is pasted into an identifier
-#define RM_SIG_slice_u128(name) XLL_EXPORT XLOPER12 *xll_##name(XLOPER12 *p)
-// NOLINTNEXTLINE(bugprone-macro-parentheses): name is pasted into an identifier
-#define RM_SIG_n_slice_u128(name) XLL_EXPORT XLOPER12 *xll_##name(double n, XLOPER12 *items)
-// NOLINTNEXTLINE(bugprone-macro-parentheses): name is pasted into an identifier
-#define RM_SIG_n_rank_row(name) XLL_EXPORT XLOPER12 *xll_##name(double n, double rank, double out_size)
-// NOLINTNEXTLINE(bugprone-macro-parentheses): name is pasted into an identifier
-#define RM_SIG_n_slice_next(name) XLL_EXPORT XLOPER12 *xll_##name(double n, XLOPER12 *items)
-// NOLINTNEXTLINE(bugprone-macro-parentheses): name is pasted into an identifier
-#define RM_SIG_u64_u64(name) XLL_EXPORT XLOPER12 *xll_##name(double value)
-// NOLINTNEXTLINE(bugprone-macro-parentheses): name is pasted into an identifier
-#define RM_SIG_slice_index(name) XLL_EXPORT XLOPER12 *xll_##name(XLOPER12 *p)
-// NOLINTNEXTLINE(bugprone-macro-parentheses): name is pasted into an identifier
-#define RM_SIG_nk_u128(name) XLL_EXPORT XLOPER12 *xll_##name(double n, double k)
-// NOLINTNEXTLINE(bugprone-macro-parentheses): name is pasted into an identifier
-#define RM_SIG_rank_row(name) XLL_EXPORT XLOPER12 *xll_##name(double rank, double out_size)
-// NOLINTNEXTLINE(bugprone-macro-parentheses): name is pasted into an identifier
-#define RM_SIG_next_u64(name) XLL_EXPORT XLOPER12 *xll_##name(XLOPER12 *p)
-// NOLINTNEXTLINE(bugprone-macro-parentheses): name is pasted into an identifier
-#define RM_SIG_next_size(name) XLL_EXPORT XLOPER12 *xll_##name(XLOPER12 *p)
-// NOLINTNEXTLINE(bugprone-macro-parentheses): name is pasted into an identifier
-#define RM_SIG_next_int_part(name) XLL_EXPORT XLOPER12 *xll_##name(XLOPER12 *p, double len)
-// NOLINTNEXTLINE(bugprone-macro-parentheses): name is pasted into an identifier
-#define RM_SIG_prufer_enc(name) XLL_EXPORT XLOPER12 *xll_##name(double n, XLOPER12 *edges, double work_size, double out_size)
-// NOLINTNEXTLINE(bugprone-macro-parentheses): name is pasted into an identifier
-#define RM_SIG_prufer_dec(name) XLL_EXPORT XLOPER12 *xll_##name(XLOPER12 *code, double work_size, double out_size)
+typedef XLOPER12 *XllResult;
+
+#define RM_SIG_unary_slice(name) XLL_EXPORT XllResult xll_##name(XLOPER12 *p)
+#define RM_SIG_binary_slice(name) XLL_EXPORT XllResult xll_##name(XLOPER12 *p, XLOPER12 *q)
+#define RM_SIG_unary_u64(name) XLL_EXPORT XllResult xll_##name(XLOPER12 *p)
+#define RM_SIG_unary_i32(name) XLL_EXPORT XllResult xll_##name(XLOPER12 *p)
+#define RM_SIG_slice_count_row(name) XLL_EXPORT XllResult xll_##name(XLOPER12 *p, double out_size)
+#define RM_SIG_slice_u128(name) XLL_EXPORT XllResult xll_##name(XLOPER12 *p)
+#define RM_SIG_n_slice_u128(name) XLL_EXPORT XllResult xll_##name(double n, XLOPER12 *items)
+#define RM_SIG_n_rank_row(name) XLL_EXPORT XllResult xll_##name(double n, double rank, double out_size)
+#define RM_SIG_n_slice_next(name) XLL_EXPORT XllResult xll_##name(double n, XLOPER12 *items)
+#define RM_SIG_u64_u64(name) XLL_EXPORT XllResult xll_##name(double value)
+#define RM_SIG_slice_index(name) XLL_EXPORT XllResult xll_##name(XLOPER12 *p)
+#define RM_SIG_nk_u128(name) XLL_EXPORT XllResult xll_##name(double n, double k)
+#define RM_SIG_rank_row(name) XLL_EXPORT XllResult xll_##name(double rank, double out_size)
+#define RM_SIG_next_u64(name) XLL_EXPORT XllResult xll_##name(XLOPER12 *p)
+#define RM_SIG_next_size(name) XLL_EXPORT XllResult xll_##name(XLOPER12 *p)
+#define RM_SIG_next_int_part(name) XLL_EXPORT XllResult xll_##name(XLOPER12 *p, double len)
+#define RM_SIG_prufer_enc(name) XLL_EXPORT XllResult xll_##name(double n, XLOPER12 *edges, double work_size, double out_size)
+#define RM_SIG_prufer_dec(name) XLL_EXPORT XllResult xll_##name(XLOPER12 *code, double work_size, double out_size)
 #define RM_CALL_unary_slice(name) return run_unary_slice(rm_combinatorics_##name, p)
 #define RM_CALL_binary_slice(name) return run_binary_slice(rm_combinatorics_##name, p, q)
 #define RM_CALL_unary_u64(name) return run_unary_u64(rm_combinatorics_##name, p)

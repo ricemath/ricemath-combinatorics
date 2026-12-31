@@ -173,8 +173,7 @@ static int row_matches(const XLOPER12 *r, const size_t *want, size_t n)
     return 1;
 }
 
-// NOLINTNEXTLINE(bugprone-suspicious-include): the replay is one unit with the harness
-#include "replay.c"
+#include "replay.h"
 
 /* Every C export of ricemath_combinatorics.h (none takes a callback). Each one has a UDF row with the same name. */
 static const char *const k_exports[] = {
@@ -414,8 +413,7 @@ static void check_new_udfs(HMODULE xll)
     check_prufer(xll);
 }
 
-// NOLINTNEXTLINE(bugprone-suspicious-include): the document check is one unit with the harness
-#include "docs.c"
+#include "docs.h"
 
 static void check_registration(void)
 {

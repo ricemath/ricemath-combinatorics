@@ -19,12 +19,7 @@ use ricemath_combinatorics::{
     next_set_partition, prufer_decode, prufer_encode, set_partition_rank, set_partition_unrank,
 };
 
-#[expect(
-    clippy::unwrap_used,
-    clippy::indexing_slicing,
-    reason = "the fixture reader is shared with the tests, which may unwrap, index and panic"
-)]
-#[path = "../tests/common/mod.rs"]
+#[path = "validation_report/fixtures.rs"]
 mod common;
 
 type Check = fn(&common::Row) -> Result<(), String>;
@@ -65,7 +60,7 @@ fn edge_set(edges: &[usize]) -> Vec<(usize, usize)> {
 }
 
 fn permutation_rank(row: &common::Row) -> Result<(), String> {
-    let p: Vec<usize> = common::list(arg(row, 0)?);
+    let p: Vec<usize> = common::list(arg(row, 0)?)?;
     let place: u128 = num(row.value)?;
     same!(rank(&p), Ok(place), "rank")?;
     let mut out = vec![0; p.len()];
@@ -74,8 +69,12 @@ fn permutation_rank(row: &common::Row) -> Result<(), String> {
 }
 
 fn next_perm(row: &common::Row) -> Result<(), String> {
-    let mut items: Vec<u32> = common::list(arg(row, 0)?);
-    let all: Vec<Vec<u32>> = row.value.split('|').map(common::list).collect();
+    let mut items: Vec<u32> = common::list(arg(row, 0)?)?;
+    let all: Vec<Vec<u32>> = row
+        .value
+        .split('|')
+        .map(common::list)
+        .collect::<Result<_, _>>()?;
     for (i, expected) in all.iter().enumerate() {
         same!(&items, expected, "arrangement")?;
         same!(next_permutation(&mut items), i + 1 < all.len(), "more")?;
@@ -84,43 +83,43 @@ fn next_perm(row: &common::Row) -> Result<(), String> {
 }
 
 fn inverse_row(row: &common::Row) -> Result<(), String> {
-    let p: Vec<usize> = common::list(arg(row, 0)?);
+    let p: Vec<usize> = common::list(arg(row, 0)?)?;
     let mut out = vec![0; p.len()];
     inverse(&p, &mut out).map_err(fail)?;
-    same!(out, common::list::<usize>(row.value), "inverse")
+    same!(out, common::list::<usize>(row.value)?, "inverse")
 }
 
 fn compose_row(row: &common::Row) -> Result<(), String> {
-    let p: Vec<usize> = common::list(arg(row, 0)?);
-    let q: Vec<usize> = common::list(arg(row, 1)?);
+    let p: Vec<usize> = common::list(arg(row, 0)?)?;
+    let q: Vec<usize> = common::list(arg(row, 1)?)?;
     let mut out = vec![0; p.len()];
     compose(&p, &q, &mut out).map_err(fail)?;
-    same!(out, common::list::<usize>(row.value), "compose")
+    same!(out, common::list::<usize>(row.value)?, "compose")
 }
 
 fn cycle_type_row(row: &common::Row) -> Result<(), String> {
-    let p: Vec<usize> = common::list(arg(row, 0)?);
+    let p: Vec<usize> = common::list(arg(row, 0)?)?;
     let mut out = vec![0; p.len()];
     let count = cycle_type(&p, &mut out).map_err(fail)?;
     out.truncate(count);
-    same!(out, common::list::<usize>(row.value), "cycle_type")
+    same!(out, common::list::<usize>(row.value)?, "cycle_type")
 }
 
 fn inversions_row(row: &common::Row) -> Result<(), String> {
-    let p: Vec<usize> = common::list(arg(row, 0)?);
+    let p: Vec<usize> = common::list(arg(row, 0)?)?;
     let expected: u64 = num(row.value)?;
     same!(inversions(&p), Ok(expected), "inversions")?;
     same!(is_even(&p), Ok(expected % 2 == 0), "is_even")
 }
 
 fn order_row(row: &common::Row) -> Result<(), String> {
-    let p: Vec<usize> = common::list(arg(row, 0)?);
+    let p: Vec<usize> = common::list(arg(row, 0)?)?;
     same!(order(&p), Ok(num::<u128>(row.value)?), "order")
 }
 
 fn combination_row(row: &common::Row) -> Result<(), String> {
     let n: usize = num(arg(row, 0)?)?;
-    let items: Vec<usize> = common::list(arg(row, 1)?);
+    let items: Vec<usize> = common::list(arg(row, 1)?)?;
     let place: u128 = num(row.value)?;
     same!(combination_rank(n, &items), Ok(place), "combination_rank")?;
     let mut out = vec![0; items.len()];
@@ -136,7 +135,7 @@ fn gray_row(row: &common::Row) -> Result<(), String> {
 }
 
 fn least_rotation_row(row: &common::Row) -> Result<(), String> {
-    let items: Vec<usize> = common::list(arg(row, 0)?);
+    let items: Vec<usize> = common::list(arg(row, 0)?)?;
     same!(
         least_rotation(&items),
         num::<usize>(row.value)?,
@@ -165,7 +164,11 @@ fn bracelet_count_row(row: &common::Row) -> Result<(), String> {
 fn necklaces_row(row: &common::Row) -> Result<(), String> {
     let n: usize = num(arg(row, 0)?)?;
     let k: usize = num(arg(row, 1)?)?;
-    let expected: Vec<Vec<usize>> = row.value.split('|').map(common::list).collect();
+    let expected: Vec<Vec<usize>> = row
+        .value
+        .split('|')
+        .map(common::list)
+        .collect::<Result<_, _>>()?;
     let mut items = vec![0; n];
     let mut found = vec![items.clone()];
     while next_necklace(k, &mut items).map_err(fail)? {
@@ -175,7 +178,7 @@ fn necklaces_row(row: &common::Row) -> Result<(), String> {
 }
 
 fn set_partition_row(row: &common::Row) -> Result<(), String> {
-    let growth: Vec<usize> = common::list(arg(row, 0)?);
+    let growth: Vec<usize> = common::list(arg(row, 0)?)?;
     let place: u128 = num(row.value)?;
     same!(set_partition_rank(&growth), Ok(place), "set_partition_rank")?;
     let mut out = vec![usize::MAX; growth.len()];
@@ -192,7 +195,11 @@ fn set_partition_row(row: &common::Row) -> Result<(), String> {
 
 fn integer_partitions_row(row: &common::Row) -> Result<(), String> {
     let n: usize = num(arg(row, 0)?)?;
-    let expected: Vec<Vec<usize>> = row.value.split('|').map(common::list).collect();
+    let expected: Vec<Vec<usize>> = row
+        .value
+        .split('|')
+        .map(common::list)
+        .collect::<Result<_, _>>()?;
     let mut parts = vec![0; n];
     if let Some(first) = parts.first_mut() {
         *first = n;
@@ -212,8 +219,8 @@ fn integer_partitions_row(row: &common::Row) -> Result<(), String> {
 
 fn prufer_row(row: &common::Row) -> Result<(), String> {
     let n: usize = num(arg(row, 0)?)?;
-    let edges: Vec<usize> = common::list(arg(row, 1)?);
-    let code: Vec<usize> = common::list(row.value);
+    let edges: Vec<usize> = common::list(arg(row, 1)?)?;
+    let code: Vec<usize> = common::list(row.value)?;
     let mut work = vec![0; n];
     let mut out = vec![usize::MAX; n.saturating_sub(2)];
     prufer_encode(n, &edges, &mut work, &mut out).map_err(fail)?;
@@ -224,26 +231,26 @@ fn prufer_row(row: &common::Row) -> Result<(), String> {
 }
 
 fn rank_row(row: &common::Row) -> Result<(), String> {
-    let p: Vec<usize> = common::list(arg(row, 0)?);
+    let p: Vec<usize> = common::list(arg(row, 0)?)?;
     same!(rank(&p), Ok(num::<u128>(row.value)?), "rank")
 }
 
 fn unrank_row(row: &common::Row) -> Result<(), String> {
-    let p: Vec<usize> = common::list(arg(row, 0)?);
+    let p: Vec<usize> = common::list(arg(row, 0)?)?;
     let mut out = vec![0; p.len()];
     unrank(num(row.value)?, &mut out).map_err(fail)?;
     same!(out, p, "unrank")
 }
 
 fn is_even_row(row: &common::Row) -> Result<(), String> {
-    let p: Vec<usize> = common::list(arg(row, 0)?);
+    let p: Vec<usize> = common::list(arg(row, 0)?)?;
     let expected: u64 = num(row.value)?;
     same!(is_even(&p), Ok(expected % 2 == 0), "is_even")
 }
 
 fn combination_unrank_row(row: &common::Row) -> Result<(), String> {
     let n: usize = num(arg(row, 0)?)?;
-    let items: Vec<usize> = common::list(arg(row, 1)?);
+    let items: Vec<usize> = common::list(arg(row, 1)?)?;
     let mut out = vec![0; items.len()];
     combination_unrank(n, num(row.value)?, &mut out).map_err(fail)?;
     same!(out, items, "combination_unrank")
@@ -251,7 +258,7 @@ fn combination_unrank_row(row: &common::Row) -> Result<(), String> {
 
 fn next_combination_row(row: &common::Row) -> Result<(), String> {
     let n: usize = num(arg(row, 0)?)?;
-    let mut items: Vec<usize> = common::list(arg(row, 1)?);
+    let mut items: Vec<usize> = common::list(arg(row, 1)?)?;
     let place: u128 = num(row.value)?;
     let more = next_combination(n, &mut items);
     same!(
@@ -274,7 +281,7 @@ fn next_necklace_row(row: &common::Row) -> Result<(), String> {
 }
 
 fn next_set_partition_row(row: &common::Row) -> Result<(), String> {
-    let growth: Vec<usize> = common::list(arg(row, 0)?);
+    let growth: Vec<usize> = common::list(arg(row, 0)?)?;
     let place: u128 = num(row.value)?;
     let mut next = growth;
     let more = next_set_partition(&mut next);
@@ -286,7 +293,7 @@ fn next_set_partition_row(row: &common::Row) -> Result<(), String> {
 }
 
 fn set_partition_unrank_row(row: &common::Row) -> Result<(), String> {
-    let growth: Vec<usize> = common::list(arg(row, 0)?);
+    let growth: Vec<usize> = common::list(arg(row, 0)?)?;
     let mut out = vec![usize::MAX; growth.len()];
     set_partition_unrank(num(row.value)?, &mut out).map_err(fail)?;
     same!(out, growth, "set_partition_unrank")
@@ -294,8 +301,8 @@ fn set_partition_unrank_row(row: &common::Row) -> Result<(), String> {
 
 fn prufer_decode_row(row: &common::Row) -> Result<(), String> {
     let n: usize = num(arg(row, 0)?)?;
-    let edges: Vec<usize> = common::list(arg(row, 1)?);
-    let code: Vec<usize> = common::list(row.value);
+    let edges: Vec<usize> = common::list(arg(row, 1)?)?;
+    let code: Vec<usize> = common::list(row.value)?;
     let mut work = vec![0; n];
     let mut decoded = vec![0; 2 * n.saturating_sub(1)];
     prufer_decode(&code, &mut work, &mut decoded).map_err(fail)?;
@@ -360,7 +367,7 @@ const CHECKS: [(&str, &str, Check); 27] = [
 fn main() -> Result<(), String> {
     let mut records = Vec::new();
     for (name, group, check) in CHECKS {
-        let rows = common::rows(group);
+        let rows = common::rows(group)?;
         for row in &rows {
             check(row).map_err(|e| format!("{name} {:?}: {e}", row.args))?;
         }
