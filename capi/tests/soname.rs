@@ -48,15 +48,14 @@ fn built_library() -> PathBuf {
         return path;
     }
 
-    let is_cross_target = std::env::var_os("CARGO_BUILD_TARGET").is_some()
-        || target_dirs.iter().any(|target_dir| {
-            std::fs::read_dir(target_dir).is_ok_and(|entries| {
-                entries.flatten().any(|entry| {
-                    entry.file_type().is_ok_and(|kind| kind.is_dir())
-                        && entry.path().join("release").is_dir()
-                })
+    let is_cross_target = target_dirs.iter().any(|target_dir| {
+        std::fs::read_dir(target_dir).is_ok_and(|entries| {
+            entries.flatten().any(|entry| {
+                entry.file_type().is_ok_and(|kind| kind.is_dir())
+                    && entry.path().join("release").is_dir()
             })
-        });
+        })
+    });
     if cfg!(target_env = "musl") || is_cross_target {
         println!("shared library absent on musl or cross target; SONAME checks skipped");
         return PathBuf::new();
