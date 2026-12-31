@@ -1,4 +1,4 @@
-# Exact numbers use integer fractions; cited marks measurements, exact-ok marks limits or constant tables.
+# Exact numbers use fractions; cited marks measurements, exact-ok marks limits or constant tables.
 """Check Rust decimal literals without rounding their decimal values."""
 
 import argparse
@@ -104,13 +104,13 @@ def code_lines(text: str) -> tuple[dict[int, list[str]], dict[int, str]]:
         if kind == "comment":
             comments[line] = value
             continue
-        if kind == "number" and previous != ".":
-            if "." in value or "e" in value.lower() or _FLOAT_SUFFIX.search(value):
-                numbers.setdefault(line, []).append(value)
-        if kind not in {"raw", "string", "char"}:
-            previous = value
-        else:
-            previous = "literal"
+        if (
+            kind == "number"
+            and previous != "."
+            and ("." in value or re.search(r"[eE][+-]?[0-9]", value) or _FLOAT_SUFFIX.search(value))
+        ):
+            numbers.setdefault(line, []).append(value)
+        previous = value if kind not in {"raw", "string", "char"} else "literal"
     return numbers, comments
 
 
