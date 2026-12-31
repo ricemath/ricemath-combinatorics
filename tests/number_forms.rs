@@ -11,7 +11,7 @@ fn every_module_has_complete_number_forms() {
         return;
     }
     let output = Command::new("python3")
-        .args(["-I", "tools/gen_number_forms.py", "--check", "--complete"])
+        .args(["-I", "tools/gen_number_forms.py", "--check"])
         .current_dir(root)
         .output()
         .expect("number-form check starts");
@@ -20,5 +20,10 @@ fn every_module_has_complete_number_forms() {
         "{}{}",
         String::from_utf8_lossy(&output.stdout),
         String::from_utf8_lossy(&output.stderr)
+    );
+    assert!(
+        String::from_utf8_lossy(&output.stdout).contains("without a list: none"),
+        "{}",
+        String::from_utf8_lossy(&output.stdout)
     );
 }

@@ -1,0 +1,2 @@
+- Complete the number-form lists for arithmetic, combinations, Gray codes, necklaces, partitions and trees. These functions use discrete inputs and outputs, so real-number forms do not apply.
+- Check that all public modules have complete number-form lists.
