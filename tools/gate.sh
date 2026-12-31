@@ -193,9 +193,10 @@ cargo package --no-verify --allow-dirty --offline --list >target/package-files.t
 
 step "package test: unpack the crate package and test it with no python3, node or git"
 PKG_ROOT=$(pwd)
+PKG_PATCH_CONFIG="patch.crates-io.ricemath-core.path='$PKG_ROOT/vendor/generated/num-core'"
 PKG_TMP=$(mktemp -d)
 trap 'rm -rf "$PKG_TMP"' EXIT
-cargo package --no-verify --allow-dirty --offline
+cargo package --no-verify --allow-dirty --offline --config "$PKG_PATCH_CONFIG"
 shopt -s nullglob
 pkg_crates=("$PKG_ROOT"/target/package/ricemath-combinatorics-*.crate)
 if [ "${#pkg_crates[@]}" -ne 1 ]; then echo "GATE FAILED: expected exactly one .crate file" >&2; exit 1; fi
@@ -211,7 +212,7 @@ for tool in python3 node git; do
 done
 pkg_dirs=("$PKG_TMP"/unpacked/ricemath-combinatorics-*)
 mkdir -p "$PKG_ROOT/target/package-test"
-if ! (cd "${pkg_dirs[0]}" && env PATH="$PKG_TMP/bin" HOME="$HOME" CARGO_HOME="${CARGO_HOME:-$HOME/.cargo}" RUSTUP_HOME="${RUSTUP_HOME:-$HOME/.rustup}" CARGO_TARGET_DIR="$PKG_ROOT/target/package-test" cargo test --offline >"$PKG_TMP/out.txt" 2>&1); then
+if ! (cd "${pkg_dirs[0]}" && env PATH="$PKG_TMP/bin" HOME="$HOME" CARGO_HOME="${CARGO_HOME:-$HOME/.cargo}" RUSTUP_HOME="${RUSTUP_HOME:-$HOME/.rustup}" CARGO_TARGET_DIR="$PKG_ROOT/target/package-test" cargo test --offline --config "$PKG_PATCH_CONFIG" >"$PKG_TMP/out.txt" 2>&1); then
   cat "$PKG_TMP/out.txt"
   echo "GATE FAILED: package test failed" >&2
   exit 1
