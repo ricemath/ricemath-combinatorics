@@ -18,6 +18,8 @@
 //! ricemath-combinatorics = { version = "0.1.0", default-features = false }
 //! ```
 //!
+//! The `_f32` forms take `f32`. The `_ratio` forms take integers and exact ratios ([`ExactNumber`]).
+//!
 //! The `std` feature is an empty compatibility feature; the crate always uses `no_std`.
 #![no_std]
 #![forbid(unsafe_code)]
@@ -27,11 +29,13 @@ pub mod combination;
 mod error;
 pub mod gray;
 pub mod necklace;
+mod number;
 pub mod partition;
 pub mod permutation;
 pub mod tree;
 
 pub use error::Error;
+pub use number::{ExactNumber, Fraction};
 
 pub use arithmetic::{compose, cycle_type, inverse, inversions, is_even, order};
 pub use combination::{combination_rank, combination_unrank, next_combination};

@@ -1,0 +1,1 @@
+- Add exact number inputs for integer and ratio forms, with checked integer conversion to `f64`.
