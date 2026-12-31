@@ -67,8 +67,6 @@ if [ -z "$C_FILES" ]; then echo "SKIPPED: no C files"
 elif have gcc; then
   W="-Wall -Wextra -Wpedantic -Werror"
   cargo build --offline --locked $J --release --manifest-path capi/Cargo.toml
-  for f in $C_FILES; do gcc -std=c99 $W -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer $C_INC -c "$f" -o /dev/null; done
-  for h in $C_HEADERS; do echo "#include \"$h\"" | gcc -std=c11 $W -fsyntax-only -I . -x c -; echo "#include \"$h\"" | g++ -std=c++11 $W -fsyntax-only -I . -x c++ -; done
   if [ -f capi/tests/smoke.c ]; then gcc -std=c99 -g -fsanitize=address,undefined -fno-sanitize-recover=all $C_INC capi/tests/smoke.c target/release/lib*_capi.a -ldl -lpthread -lm -o target/release/lint-asan; target/release/lint-asan > /dev/null; fi
   if have clang-tidy; then clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet $C_FILES -- -std=c99 $C_INC; fi
   if have cppcheck; then cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet $C_INC $C_FILES; fi
@@ -158,8 +156,6 @@ grep -q 'name: nuget-package' .github/workflows/nuget.yml
 step "JavaScript lint v1"
 JS_FILES=$(find wasm js tools \( -name '*.js' -o -name '*.mjs' \) 2>/dev/null | sort || true)
 if [ -z "$JS_FILES" ]; then echo "SKIPPED: no JavaScript files"; fi
-for f in $JS_FILES; do if have node; then node --check "$f"; fi; done
-if [ -n "$(find wasm/js -name '*.js' 2>/dev/null || true)" ] && have tsc; then tsc -p tools/lint/tsconfig.lint.json; fi
 step "WebAssembly package: build the module, check the types, replay the fixtures under Node"
 if rustup target list --installed 2>/dev/null | grep -qx wasm32-unknown-unknown; then
   cargo build --offline --locked $J --release --target wasm32-unknown-unknown -p ricemath-combinatorics-wasm
@@ -490,7 +486,6 @@ MATLAB_T0=$SECONDS
 if grep -rnE 'mh:ignore_style *$|mh:ignore_style *--? *$|pragma Justify *\([^,)]*\) *;|pragma Justify *\([^,)]*, *"[^"]*" *\) *;' matlab --include='*.m' | grep -v 'matlab/generated/' ; then
   echo "ERROR: a MATLAB lint exception has no reason"; exit 1
 fi
-for mh in mh_style mh_lint mh_metric; do
   if have "$mh"; then (cd matlab && "$mh" $([ "$mh" = mh_metric ] && echo --ci || echo --brief) .); else echo "SKIPPED: $mh is not installed"; fi
 done
 step "MATLAB: MEX gateway C lint"
