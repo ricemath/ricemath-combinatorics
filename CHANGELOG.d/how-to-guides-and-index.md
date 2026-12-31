@@ -1,0 +1,1 @@
+- Add task guides in `docs/guide/` with an index; `tests/guide_examples.rs` runs their examples and compares the output.
