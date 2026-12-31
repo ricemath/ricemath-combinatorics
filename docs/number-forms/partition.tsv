@@ -1,0 +1,5 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+set_partition_rank	-	-	-	-	-			no real number
+set_partition_unrank	-	-	-	-	-			no real number
+next_set_partition	-	-	-	-	-			no real number
+next_integer_partition	-	-	-	-	-			no real number
