@@ -49,7 +49,7 @@ require_tools bash sh python3 cargo rustc rustup rustfmt cargo-clippy rustdoc \
   perl perltidy perlcritic podchecker prove mkoctfile octave mh_style mh_lint mh_metric \
   x86_64-w64-mingw32-gcc wine kotlinc php swift readelf nm \
   dirname readlink find sort grep sed tail cat mkdir mktemp cp cmp diff \
-  tar ln chmod env git ld as ar uname tee \
+  tar ln chmod env git ld as ar uname tee cut touch uniq tr head expr rm \
   rust-target:wasm32-unknown-unknown rust-target:thumbv7em-none-eabihf \
   rust-target:x86_64-pc-windows-gnu perl-module:FFI::Platypus=2.00 \
   perl-module:Test2::V0 r-module:testthat r-module:codetools \
