@@ -51,6 +51,10 @@ Ok(4)
 [1, 2, 1]
 ```
 
+## Guides
+
+The [task guides](docs/guide/index.md) show the most common tasks with a complete example, in Rust and in Python.
+
 ## Functions
 
 The [function guide](https://github.com/ricemath/ricemath-combinatorics/blob/main/docs/pages/functions.md) lists each function with plain words, inputs, results, errors and drawings.
