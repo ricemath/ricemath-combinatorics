@@ -1,0 +1,1 @@
+- Restore the Excel ESLint command in the gate. A regression test checks the command and its options.
