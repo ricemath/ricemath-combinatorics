@@ -1,3 +1,5 @@
+#![cfg(unix)]
+
 //! tools/lint.sh in a temporary git repository with two language folders and a false linter on its own PATH.
 //! The crate package has no tools/ folder: then each test prints a message and passes.
 use std::fs;
