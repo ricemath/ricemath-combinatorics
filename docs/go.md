@@ -19,7 +19,8 @@ The Go package `combinatorics` numbers, lists and counts small collections of ob
 - Module path: `ricemath.com/combinatorics`.
 - Package name: `combinatorics`.
 - You need Go 1.24 or newer. The package uses the standard library only.
-- The package is not published. Use it from a clone. Add a `replace` line to your `go.mod`:
+- Install with `go get ricemath.com/combinatorics@v0.1.0`.
+- If the registry does not have this version, build it from a clone. Add a `replace` line to your `go.mod`:
 
 ```text
 require ricemath.com/combinatorics v0.1.0

@@ -11,9 +11,27 @@ dependency and call the library.
 
 ## Install
 
-The package is not on Maven Central yet. Until then, build it from the source.
-Use the full source checkout. Install a JDK with `javac`, `java`, `jar`
-and `javadoc`, plus Rust and Cargo. These commands need no network.
+Use this dependency with Maven or Gradle. The package version is 0.1.0.
+
+Maven:
+
+```xml
+<dependency>
+  <groupId>com.ricemath</groupId>
+  <artifactId>ricemath-combinatorics</artifactId>
+  <version>0.1.0</version>
+</dependency>
+```
+
+Gradle:
+
+```groovy
+implementation 'com.ricemath:ricemath-combinatorics:0.1.0'
+```
+
+If the registry does not have this version, build it from the source. Use the
+full source checkout. Install a JDK with `javac`, `java`, `jar` and `javadoc`,
+plus Rust and Cargo. These commands need no network.
 
 ```sh
 cargo build --offline --locked --release -p ricemath-combinatorics-capi
@@ -39,7 +57,7 @@ not pack a native library. Build the C library for the same platform as Java.
 
 ## Dependency
 
-When the package is on Maven Central, this command installs it:
+Use this command to install the package:
 
 Maven:
 

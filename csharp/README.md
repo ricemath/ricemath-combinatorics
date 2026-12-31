@@ -10,9 +10,14 @@ third-party package. You can call it from C#, F# and Visual Basic.
 
 ## Install
 
-The package is not on NuGet yet. Until then, build it from the source. Use the
-full source checkout. Install the .NET 10 SDK, Rust and Cargo. These commands
-need no network.
+Install the .NET 10 SDK, Rust and Cargo. Then add the package with this command:
+
+```sh
+dotnet add package RiceMath.Combinatorics
+```
+
+If the registry does not have this version, build it from the source. Use the
+full source checkout. These commands need no network.
 
 ```sh
 cargo build --release -p ricemath-combinatorics-capi
@@ -44,7 +49,7 @@ expected file name. The file is `libricemath_combinatorics_capi.so` on Linux,
 ### From NuGet
 
 The package is built and tested by `csharp/pack.sh` and the workflow `nuget.yml`.
-It is not on nuget.org today. When it is there, this command installs it:
+Use this command to install it:
 
 ```sh
 dotnet add package RiceMath.Combinatorics

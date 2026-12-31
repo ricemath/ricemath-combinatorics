@@ -20,7 +20,7 @@ The Ada crate `ricemath_combinatorics` numbers, lists and counts small collectio
 - You need a GNAT compiler for Ada 2022 (GNAT 14 or newer) and `gprbuild`.
 - With Alire, add the crate to your project: `alr with ricemath_combinatorics`.
 - From a clone of the repository, add the project file to your own project file: `with "ricemath-combinatorics/ada/ricemath_combinatorics.gpr";`.
-- The crate is not published yet. Use it from a clone until the Alire index lists it.
+- If the Alire index does not have this version, use the crate from a clone.
 - To build and run the checked example: `gprbuild -P ada/examples/examples.gpr` and then run `example` in the current folder.
 
 ## Quick start
@@ -1043,7 +1043,7 @@ All results are exact whole numbers. The library uses no floating-point numbers 
 
 ## Release notes
 
-- 0.1.0: first version. It has the 24 functions of the Rust library, the example of this page and the Alire manifest. It is not published.
+- 0.1.0: first version. It has the 24 functions of the Rust library, the example of this page and the Alire manifest.
 
 ## Help
 

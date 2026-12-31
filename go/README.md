@@ -39,7 +39,7 @@ The [Go guide](https://github.com/ricemath/ricemath-combinatorics/blob/main/docs
 
 ## Release notes
 
-This version has all 24 functions of the library. Nothing is published yet. See the [change log](https://github.com/ricemath/ricemath-combinatorics/blob/main/CHANGELOG.md) for each change.
+This version has all 24 functions of the library. See the [change log](https://github.com/ricemath/ricemath-combinatorics/blob/main/CHANGELOG.md) for each change.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

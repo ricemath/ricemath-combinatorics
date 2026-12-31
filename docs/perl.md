@@ -6,8 +6,9 @@ The Perl module `Math::RiceMath::Combinatorics` numbers, lists and counts small 
 
 ## Install
 
+- Install the module with `cpanm Math::RiceMath::Combinatorics`.
+- If the registry does not have this version, build it from the source. Use a clone of the repository.
 - You need Perl 5.20 or newer and the module `FFI::Platypus` 2.00 or newer.
-- The module is not on CPAN. Use it from a clone of the repository.
 - Build the C library: `cargo build --release -p ricemath-combinatorics-capi`.
 - Run Perl with `-Iperl/lib`. The module finds `target/release/libricemath_combinatorics_capi.so`. You can also set the variable `RICEMATH_COMBINATORICS_LIB` to the path of the library.
 - To make a tarball: `cd perl && perl Makefile.PL && make dist`.
@@ -866,7 +867,7 @@ All results are exact integers. The module does no floating-point work. The C li
 
 ## Release notes
 
-Version 0.1.0. The module is not on CPAN.
+Version 0.1.0.
 
 ## Help
 
