@@ -2,7 +2,7 @@ namespace ricemath_combinatorics
 
 priv fn tree_capacity(name: str, found: u64, expected: u64) -> () fails { Error } {
     if found < expected {
-        fail .Length { name: name, expected: expected, found: found }
+        fail .Length { name: name.clone(), expected: expected, found: found }
     }
 }
 

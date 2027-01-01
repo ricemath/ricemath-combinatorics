@@ -1,0 +1,21 @@
+namespace ricemath_combinatorics
+
+priv fn rank_msg(p: [u64]) -> str {
+    let w = rank(p) catch {
+        Error.InvalidInput { name, reason } => return "invalid $name: $reason"
+        _ => return "other"
+    }
+    "ok ${w.hi} ${w.lo}"
+}
+
+priv fn unrank_msg(r: Wide, mut out: [u64]) -> str {
+    unrank(r, mut out) catch {
+        Error.InvalidInput { name, reason } => return "invalid $name: $reason"
+        _ => return "other"
+    }
+    "ok"
+}
+
+test "rank doc example" {
+    assert rank([2u64, 0u64, 1u64]) ?? Wide { hi: 9u64, lo: 9u64 } == Wide { hi: 0u64, lo: 4u64 }
+}
