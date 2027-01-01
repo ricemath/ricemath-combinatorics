@@ -116,12 +116,45 @@ def report_faults(report: Path) -> list[str]:
     return out
 
 
+def case_faults(root: Path) -> list[str]:
+    """Each implemented port needs its own inventory with at least three inputs."""
+    ports = set()
+    aliases = {"rank": "permutation_rank", "unrank": "permutation_unrank"}
+    for module in ("gray", "permutation", "combination", "tree"):
+        path = root / "combinatorics" / f"{module}.blood"
+        if path.is_file():
+            ports.update(
+                aliases.get(n, n)
+                for n in re.findall(r"\bpub\s+fn\s+(\w+)\s*[<(]", path.read_text())
+            )
+    inventory = root / "check/cases.blood"
+    if not inventory.is_file():
+        return [f"{inventory}: missing case inventory"]
+    groups = re.findall(
+        r'for args in "([^"\n]*)"\.split\("\|"\) \{ keys\.push\("(\w+)\\t\$args"\)',
+        inventory.read_text(),
+    )
+    cases: dict[str, list[str]] = {}
+    for group, name in groups:
+        cases.setdefault(name, []).extend(group.split("|"))
+    errors = [
+        f"{inventory}: {name}: fewer than three cases or duplicate inputs"
+        for name, values in cases.items()
+        if len(values) < 3 or len(values) != len(set(values))
+    ]
+    expected = ports | {"Error"}
+    if set(cases) != expected:
+        errors.append(f"{inventory}: missing or unknown functions: {sorted(set(cases) ^ expected)}")
+    return errors
+
+
 def faults(root: Path, version: str) -> list[str]:
     """Name each file that violates the native package boundary."""
     return (
         manifests(root, version)
         + [e for p in sources(root) for e in source_faults(p, root)]
         + report_faults(root / "COMPILER-BUGS.md")
+        + case_faults(root)
     )
 
 
