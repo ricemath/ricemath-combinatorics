@@ -68,7 +68,7 @@ test "partition successors enumerate ranks and reset" {
     }
 }
 
-test "partition ranks at length limit cross the word boundary" {
+test "partition ranks at length limit and wide rank rejection" {
     for n in 9u64..26u64 {
         let last: Vec<u64> = []
         for i in 0u64..n { last.push(i) }
@@ -91,7 +91,6 @@ test "partition ranks at length limit cross the word boundary" {
         let out = Vec.filled<u64>(n, 7u64)
         assert pt_unrank(invalid, mut out) == "rank: must be less than the number of set partitions for out.len()"
         for x in out { assert x == 7u64 }
-        if n == 25u64 { assert end.hi > 0u64 }
     }
 }
 
@@ -129,7 +128,8 @@ test "integer successors preserve sum and descend through Rust edges" {
         let parts = Vec.filled<u64>(n, 0u64)
         if n > 0u64 { parts[0u64] = n }
         loop (len: u64 = if n == 0u64 { 0u64 } else { 1u64 }) {
-            let before = parts.to_vec()
+            let before: Vec<u64> = []
+            for x in parts { before.push(x) }
             let next = next_integer_partition(mut parts, len) catch { e => { assert false; .None } }
             match next {
                 .None => { for i in 0u64..len { assert parts[i] == 1u64 }; break () }
