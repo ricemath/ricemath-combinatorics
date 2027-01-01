@@ -1,1 +1,2 @@
 - Add `--reference` and `--complete` to the random input tool: new random inputs are compared with mpmath at 50 digits through the lists of `tools/random_reference.d/`.
+- Use the shared prerequisite check in the random reference gate step so it runs in its own shell.
