@@ -1,0 +1,156 @@
+namespace ricemath_combinatorics
+
+priv fn tree_capacity(name: str, found: u64, expected: u64) -> () fails { Error } {
+    if found < expected {
+        fail .Length { name: name, expected: expected, found: found }
+    }
+}
+
+/// The root of `vertex` in the union-find forest held in `work[..n]`.
+priv fn tree_root(work: [u64], n: u64, v0: u64) -> u64 {
+    loop (v: u64 = v0) {
+        if v >= n { break v }
+        let parent = work[v]
+        if parent == v { break v }
+        continue(parent)
+    }
+}
+
+priv fn tree_validate(n: u64, edges: [u64], mut work: [u64]) -> () fails { Error } {
+    loop (i: u64 = 0u64) {
+        if i == n { break () }
+        work[i] = i
+        continue(i + 1u64)
+    }
+    loop (p: u64 = 0u64) {
+        if p + 1u64 >= edges.len() { break () }
+        let a0 = edges[p]
+        let b0 = edges[p + 1u64]
+        if a0 >= n || b0 >= n || a0 == b0 {
+            fail .InvalidInput { name: "edges", reason: "endpoints must be distinct and below n" }
+        }
+        let a = tree_root(work, n, a0)
+        let b = tree_root(work, n, b0)
+        if a == b {
+            fail .InvalidInput { name: "edges", reason: "must form a tree without cycles or repeated edges" }
+        }
+        work[a] = b
+        continue(p + 2u64)
+    }
+}
+
+priv fn tree_increment(mut work: [u64], vertex: u64) -> () {
+    if vertex < work.len() { work[vertex] = work[vertex] + 1u64 }
+}
+
+priv fn tree_remove_leaf(mut work: [u64], leaf: u64, vertex: u64) -> () {
+    if leaf < work.len() { work[leaf] = 0u64 }
+    if vertex < work.len() { work[vertex] = work[vertex] - 1u64 }
+}
+
+/// The first index below `n` of `work` whose value is 1, or `n` when none.
+priv fn tree_first_leaf(work: [u64], n: u64) -> u64 {
+    loop (i: u64 = 0u64) {
+        if i >= n { break n }
+        if work[i] == 1u64 { break i }
+        continue(i + 1u64)
+    }
+}
+
+/// Turns the edges of a labelled tree into its Prufer code.
+pub fn prufer_encode(n: u64, edges: [u64], mut work: [u64], mut out: [u64]) -> () fails { Error } {
+    if n < 2u64 {
+        fail .InvalidInput { name: "n", reason: "must be at least two" }
+    }
+    if n - 1u64 > 9223372036854775807u64 {
+        fail .InvalidInput { name: "n", reason: "edge length must fit usize" }
+    }
+    let edge_len = (n - 1u64) * 2u64
+    if edges.len() != edge_len {
+        fail .Length { name: "edges", expected: edge_len, found: edges.len() }
+    }
+    tree_capacity("work", work.len(), n)?
+    tree_capacity("out", out.len(), n - 2u64)?
+    // With n-1 edges, absence of cycles also proves connectivity.
+    tree_validate(n, edges, mut work)?
+    loop (i: u64 = 0u64) {
+        if i == n { break () }
+        work[i] = 0u64
+        continue(i + 1u64)
+    }
+    loop (p: u64 = 0u64) {
+        if p + 1u64 >= edges.len() { break () }
+        tree_increment(mut work, edges[p])
+        tree_increment(mut work, edges[p + 1u64])
+        continue(p + 2u64)
+    }
+    loop (t: u64 = 0u64) {
+        if t == n - 2u64 { break () }
+        let leaf = tree_first_leaf(work, n)
+        if leaf == n {
+            fail .InvalidInput { name: "edges", reason: "must form a tree" }
+        }
+        let vertex = loop (p: u64 = 0u64) {
+            if p + 1u64 >= edges.len() {
+                fail .InvalidInput { name: "edges", reason: "must form a tree" }
+            }
+            let a = edges[p]
+            let b = edges[p + 1u64]
+            let found: bool = a == leaf || b == leaf
+            let neighbor = if a == leaf { b } else { a }
+            if found && neighbor < n && work[neighbor] > 0u64 { break neighbor }
+            continue(p + 2u64)
+        }
+        out[t] = vertex
+        tree_remove_leaf(mut work, leaf, vertex)
+        continue(t + 1u64)
+    }
+}
+
+/// Turns a Prufer code into the edges of its labelled tree.
+pub fn prufer_decode(code: [u64], mut work: [u64], mut out: [u64]) -> () fails { Error } {
+    let n = code.len() + 2u64
+    if n - 1u64 > 9223372036854775807u64 {
+        fail .InvalidInput { name: "code", reason: "buffer sizes must fit usize" }
+    }
+    let edge_len = (n - 1u64) * 2u64
+    loop (i: u64 = 0u64) {
+        if i == code.len() { break () }
+        if code[i] >= n {
+            fail .InvalidInput { name: "code", reason: "entries must be below code.len() + 2" }
+        }
+        continue(i + 1u64)
+    }
+    tree_capacity("work", work.len(), n)?
+    tree_capacity("out", out.len(), edge_len)?
+    loop (i: u64 = 0u64) {
+        if i == n { break () }
+        work[i] = 1u64
+        continue(i + 1u64)
+    }
+    loop (i: u64 = 0u64) {
+        if i == code.len() { break () }
+        tree_increment(mut work, code[i])
+        continue(i + 1u64)
+    }
+    loop (t: u64 = 0u64) {
+        if t == code.len() { break () }
+        let vertex = code[t]
+        let leaf = tree_first_leaf(work, n)
+        if leaf == n {
+            fail .InvalidInput { name: "code", reason: "must have an available leaf" }
+        }
+        out[2u64 * t] = leaf
+        out[2u64 * t + 1u64] = vertex
+        tree_remove_leaf(mut work, leaf, vertex)
+        continue(t + 1u64)
+    }
+    loop (v: u64 = 0u64, c: u64 = 0u64) {
+        if v == n || c == 2u64 { break () }
+        if work[v] == 1u64 {
+            out[edge_len - 2u64 + c] = v
+            continue(v + 1u64, c + 1u64)
+        }
+        continue(v + 1u64, c)
+    }
+}
