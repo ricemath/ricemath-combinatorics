@@ -204,7 +204,7 @@ def cell(value: object, ctype: str, schema: Schema) -> str:
     if ctype in {"double", "float"}:
         code, prefix = ("d", "d:") if ctype == "double" else ("f", "f:")
         return prefix + struct.pack(">" + code, value).hex()
-    return f"i:{value}"
+    return f"i:{int(value)}"
 
 
 def numeric(value: object, ctype: str, schema: Schema) -> float:
@@ -243,7 +243,9 @@ def form_inputs(func: Function, plain: Function, values: list, rng: random.Rando
         if ctype in schema.kinds:
             kind = schema.kinds[ctype]
             if kind == "ratio":
-                num, den = rng.randint(-1000 if value < 0 else 0, 1000), rng.randint(1, 1000)
+                numerator_type = schema.types[ctype]._fields_[0][1]
+                low = -1000 if value < 0 and numerator_type(-1).value < 0 else 0
+                num, den = rng.randint(low, 1000), rng.randint(1, 1000)
                 item = schema.types[ctype](num, den)
             else:
                 item = schema.types[ctype](value, abs(value) * 10 ** rng.uniform(-6, -2))
