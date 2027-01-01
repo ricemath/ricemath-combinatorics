@@ -5,7 +5,7 @@ if ! have blood; then
     exit 1
 fi
 python3 -I tools/blood/check_native.py
-python3 -I tools/blood/test_native.py
+node tools/blood/test_native.mjs
 python3 -I - <<'PY'
 from pathlib import Path
 import shutil
@@ -26,4 +26,4 @@ esac
 (cd target/blood/work && ulimit -v 8388608 && BLOOD_TOOLCHAIN_AUTO=0 BLOOD_OFFLINE=1 nice -n 10 blood test) | python3 -I tools/blood/check_native.py --live
 (cd target/blood/work && ulimit -v 8388608 && BLOOD_TOOLCHAIN_AUTO=0 BLOOD_OFFLINE=1 nice -n 10 blood lint)
 (cd target/blood/work && ulimit -v 8388608 && BLOOD_TOOLCHAIN_AUTO=0 BLOOD_OFFLINE=1 nice -n 10 blood build check.main -o ../replay)
-python3 -I tools/blood/test_replay.py
+node tools/blood/test_replay.mjs

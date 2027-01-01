@@ -118,7 +118,7 @@ priv fn evaluate(name: str, a: [str]) -> str {
 }
 
 priv fn reject() needs { std.sys.Stdio } {
-    std.println("ERROR: the Blood functions and the table do not agree")
+    std.sys.Stdio.eprintln("ERROR: the Blood functions and the table do not agree")
     assert false
 }
 
@@ -128,11 +128,7 @@ pub fn main() needs { std.sys.Env, std.sys.Fs, std.sys.Stdio } {
     let table = std.sys.Fs.read_text(path) catch { _ => { reject(); return } }
     let keys = inventory()
     let seen = Vec.filled<bool>(keys.len(), false)
-    let count = loop (count: u64 = 0u64) {
-        // The table must end in a newline; split includes the trailing empty item.
-        break count
-    }
-    let compared = count
+    let compared = 0u64
     for line in table.split("\n") {
         if line == "" { continue }
         let fields = line.split("\t")
@@ -157,5 +153,5 @@ pub fn main() needs { std.sys.Env, std.sys.Fs, std.sys.Stdio } {
         compared = compared + 1u64
     }
     for present in seen { if !present { reject(); return } }
-    std.println("compared $compared lines")
+    std.sys.Stdio.eprintln("compared $compared lines")
 }
