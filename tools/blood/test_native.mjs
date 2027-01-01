@@ -73,3 +73,8 @@ mutate('blood/check/cases.blood', s => s.split('\n').filter(line => !line.includ
 mutate('blood/check/cases.blood', s => s.replace('gray_encode\\t', 'unknown_function\\t'));
 mutate('blood/check/cases.blood', s => s.replace('"0|1|2|3|4|5"', '"0|0|2|3|4|5"'));
 process.stdout.write('Blood case inventory mutation checks: ok\n');
+
+// Partition declarations must take part in inventory completeness checks.
+mutate('blood/check/cases.blood', s => s.split('\n').filter(line => !line.includes('set_partition_rank\\t')).join('\n'));
+mutate('blood/check/cases.blood', s => s.replace('next_integer_partition\\t', 'unknown_partition\\t'));
+process.stdout.write('Blood partition inventory mutation checks: ok\n');
