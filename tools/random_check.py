@@ -19,7 +19,7 @@ import sys
 import tempfile
 from dataclasses import dataclass
 from pathlib import Path
-from types import SimpleNamespace
+from types import ModuleType, SimpleNamespace
 from typing import Any
 from unittest.mock import patch
 
@@ -385,10 +385,10 @@ def run(check: Check) -> int:
     return 0
 
 
-def load_mpmath() -> Any:
+def load_mpmath() -> ModuleType | None:
     """Return mpmath at 50 digits, or print the missing tool line and return None."""
     try:
-        import mpmath
+        mpmath = importlib.import_module("mpmath")
     except ImportError:
         mpmath = None
     if mpmath is None or mpmath.__version__ != MPMATH_VERSION:
@@ -407,7 +407,7 @@ def reference_lines(root: Path) -> dict[str, dict[str, str]]:
     return lines
 
 
-def load_program(root: Path, name: str) -> Any:
+def load_program(root: Path, name: str) -> ModuleType:
     """Import a program of tools/oracle/ as a module; it must write no file."""
     path = root / name
     spec = importlib.util.spec_from_file_location("reference_" + path.stem, path)
@@ -419,9 +419,10 @@ def load_program(root: Path, name: str) -> Any:
     return module
 
 
-def reference_case(check: Check, func: Function, line: dict[str, str], module: Any,
-                   rng: random.Random, mpmath: Any) -> int:
+def reference_case(check: Check, func: Function, line: dict[str, str], rng: random.Random,
+                   tools: SimpleNamespace) -> int:
     """Compare one new draw with the reference; return 1 for a case, 0 for none, -1 no input."""
+    module, mpmath = tools.module, tools.mpmath
     for _attempt in range(MAX_REDRAWS + 1):
         values = draw(func, rng, check.ranges, check.forms, check.root)
         if values is None:
@@ -470,7 +471,8 @@ def run_reference(check: Check, *, complete: bool) -> int:
         else:
             module = modules.get(line["program"]) or load_program(check.root, line["program"])
             modules[line["program"]] = module
-            outcomes = [reference_case(check, func, line, module, rng, mpmath)
+            tools = SimpleNamespace(module=module, mpmath=mpmath)
+            outcomes = [reference_case(check, func, line, rng, tools)
                         for _ in range(check.count)]
             compared += any(outcome > 0 for outcome in outcomes)
             if -1 in outcomes:
@@ -678,7 +680,7 @@ def fault_tests(root: Path, schema: Schema, library: SimpleNamespace) -> None:
 
 
 def reference_tests(root: Path) -> None:
-    """A right reference passes, a wrong one exits 1, and a missing line fails when complete."""
+    """Check that a wrong reference exits 1 and a missing line fails when complete."""
     folder = root / "tools/random_reference.d"
     folder.mkdir()
     (root / "tools/oracle").mkdir()
