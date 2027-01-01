@@ -144,3 +144,84 @@ Binary reduction found 529 passed and 530 crashed with an 8192 KiB stack.
 The source above uses semicolons to fit the complete program in a small code block.
 It also crashed. The full replay inventory first showed this fault.
 No failing Blood source is kept in the package.
+
+## Calibrated benchmark checksums reject unchanged work
+
+### Reproducer
+
+`main.blood` (complete source):
+
+```blood
+namespace checksum
+
+pub fn bench_count(mut b: std.perf.Bencher) -> u64 {
+    let acc = 0u64
+    while b.step() { acc = acc.wrapping_add(1u64.black_box()) }
+    acc
+}
+```
+
+`package.blood`:
+
+```blood
+Package { name: "checksum", caps: [] }
+```
+
+### Commands
+
+Save the two files in an empty work directory. Run there:
+
+```sh
+ulimit -v 8388608
+export BLOOD_TOOLCHAIN_AUTO=0 BLOOD_OFFLINE=1
+nice -n 10 blood --version
+nice -n 10 blood bench --samples 1 --warmup-ms 0 --min-ms 1 --save short
+nice -n 10 blood bench --samples 1 --warmup-ms 0 --min-ms 20 --compare short
+```
+
+### Versions
+
+- `blood 0.0.25 (store vintage #e480e909)`
+- Ubuntu 26.04.1 LTS; x86_64.
+
+### Expected output
+
+The unchanged function does the same work per iteration. A timing comparison
+must either account for the iteration count or explain that the returned
+checksum must be independent of calibration. An iteration sum is not stable.
+
+### Actual output
+
+The save exits zero. The comparison exits 1. Benchmark output and the complete
+comparison diagnostic follow. Cache-location notices are omitted.
+
+```text
+name                  median ns/iter  p95 ns/iter  peak RSS
+-----------------------------------------------------------
+checksum.bench_count            3.29         3.29   2.0 MiB
+bench: 1 benchmark (-O3)
+saved baseline: .blood/bench/short.jsonl
+name                  median ns/iter  p95 ns/iter  peak RSS
+-----------------------------------------------------------
+checksum.bench_count            3.84         3.84   2.0 MiB
+bench: 1 benchmark (-O3)
+CHECKSUM_MISMATCH checksum.bench_count baseline expected=1529173 got=24466773
+```
+
+### Workaround
+
+For the existing iteration-sum benchmarks, run independent `--save` commands
+and compare their reported median timings. Verify function results with the
+independent Rust table replay. Do not interpret this checksum diagnostic as a
+numerical mismatch. Keep the original benchmark inputs and workload for the
+before/after measurements. A new benchmark can instead return a stable result
+and use `black_box()` on each computed output.
+
+### Notes
+
+This is a benchmark comparison limitation, not evidence of a code-generation
+fault. The one-function reproducer needs no library, allocation or capability.
+The 24-function suite also reports this diagnostic with default calibration.
+It reports it for unchanged functions as well as faster functions. Two repeated
+post-change timings and the 3896-line replay are used to check this task.
+No failing Blood file is added to the workspace.

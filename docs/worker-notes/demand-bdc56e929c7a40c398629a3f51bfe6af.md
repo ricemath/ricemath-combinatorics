@@ -11,3 +11,5 @@ Word-path benchmarks improve counts by over 90%, but compare rejects iteration-d
 Confirmed large gains on two runs. Replaced four manual Option matches in necklace terms with Blood ?? failure paths; same error and clone only on failure. Next test/replay this separate change.
 Focused boundary, names, pages, lists, all named generators and benchmark coverage checks passed. The final benchmark pair and checksum reproducer are running.
 Corrected an extra closing brace from the Option rewrite before final tests. Rust workspace finished: only four existing lint_script Git-wrapper setup failures; all other targets passed.
+Documented the minimized checksum comparison limitation with commands, versions, output and independent-save/replay workaround. No public signatures or benchmark inputs changed.
+Final separate-change tests and replay pass (64 tests; 3896 lines). Repeated final timings saved. Reviewing apparent unrelated timing regressions before final documentation and clean native checks.
