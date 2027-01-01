@@ -624,19 +624,19 @@ priv fn inventory_13() -> Vec<str> {
 /// The required inputs, split into small functions for native compiler stack use.
 priv fn inventory() -> Vec<str> {
     let keys: Vec<str> = []
-    for key in inventory_0() { keys.push(key) }
-    for key in inventory_1() { keys.push(key) }
-    for key in inventory_2() { keys.push(key) }
-    for key in inventory_3() { keys.push(key) }
-    for key in inventory_4() { keys.push(key) }
-    for key in inventory_5() { keys.push(key) }
-    for key in inventory_6() { keys.push(key) }
-    for key in inventory_7() { keys.push(key) }
-    for key in inventory_8() { keys.push(key) }
-    for key in inventory_9() { keys.push(key) }
-    for key in inventory_10() { keys.push(key) }
-    for key in inventory_11() { keys.push(key) }
-    for key in inventory_12() { keys.push(key) }
-    for key in inventory_13() { keys.push(key) }
+    for key in inventory_0() { keys.push(key.clone()) }
+    for key in inventory_1() { keys.push(key.clone()) }
+    for key in inventory_2() { keys.push(key.clone()) }
+    for key in inventory_3() { keys.push(key.clone()) }
+    for key in inventory_4() { keys.push(key.clone()) }
+    for key in inventory_5() { keys.push(key.clone()) }
+    for key in inventory_6() { keys.push(key.clone()) }
+    for key in inventory_7() { keys.push(key.clone()) }
+    for key in inventory_8() { keys.push(key.clone()) }
+    for key in inventory_9() { keys.push(key.clone()) }
+    for key in inventory_10() { keys.push(key.clone()) }
+    for key in inventory_11() { keys.push(key.clone()) }
+    for key in inventory_12() { keys.push(key.clone()) }
+    for key in inventory_13() { keys.push(key.clone()) }
     keys
 }
