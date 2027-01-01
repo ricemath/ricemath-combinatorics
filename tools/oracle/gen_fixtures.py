@@ -70,6 +70,16 @@ def arithmetic() -> None:
                 row("compose", [p, q], [p[i] for i in q])
 
 
+def gray_encode(value: int) -> int:
+    """Binary reflected Gray code: bit i is bit i of value xor bit i+1 of value."""
+    return sum((((value >> i) ^ (value >> (i + 1))) & 1) << i for i in range(64))
+
+
+def gray_decode(code: int) -> int:
+    """Invert the Gray code: bit i of the value is the xor of the bits of code from i upward."""
+    return sum((sum((code >> j) & 1 for j in range(i, 64)) & 1) << i for i in range(64))
+
+
 def combinations() -> None:
     """List subsets with itertools; the place in the list is the rank."""
     for n in range(8):
@@ -78,8 +88,7 @@ def combinations() -> None:
                 row("combination_rank", [n, list(c)], place)
     row("combination_rank", [100, list(range(90, 100))], math.comb(100, 10) - 1)
     for value in [*range(65), 2**63, 2**64 - 1]:
-        gray = sum((((value >> i) ^ (value >> (i + 1))) & 1) << i for i in range(64))
-        row("gray_encode", [value], gray)
+        row("gray_encode", [value], gray_encode(value))
 
 
 def partitions() -> None:

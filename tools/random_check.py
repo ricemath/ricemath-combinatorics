@@ -7,6 +7,7 @@ import ast
 import contextlib
 import csv
 import ctypes
+import importlib.util
 import io
 import math
 import os
@@ -27,6 +28,8 @@ PREFIX = "rm_combinatorics_"
 NATIVE_RELATIVE_LIMIT = 1e-4
 EXACT_RELATIVE_LIMIT = 1e-9
 EXACT_ABSOLUTE_LIMIT = 1e-12
+MPMATH_VERSION = "1.3.0"
+REFERENCE_DIGITS = 50
 MAX_REDRAWS = 20
 TYPES = {
     "double": ctypes.c_double, "float": ctypes.c_float,
@@ -382,6 +385,109 @@ def run(check: Check) -> int:
     return 0
 
 
+def load_mpmath() -> Any:
+    """Return mpmath at 50 digits, or print the missing tool line and return None."""
+    try:
+        import mpmath  # noqa: PLC0415
+    except ImportError:
+        mpmath = None
+    if mpmath is None or mpmath.__version__ != MPMATH_VERSION:
+        print(f"MISSING TOOL: mpmath (version {MPMATH_VERSION})")
+        return None
+    mpmath.mp.dps = REFERENCE_DIGITS
+    return mpmath
+
+
+def reference_lines(root: Path) -> dict[str, dict[str, str]]:
+    """Read every PROGRAM.tsv of tools/random_reference.d/ keyed by function."""
+    lines: dict[str, dict[str, str]] = {}
+    for path in sorted((root / "tools/random_reference.d").glob("*.tsv")):
+        for row in rows(path):
+            lines[row["function"]] = row
+    return lines
+
+
+def load_program(root: Path, name: str) -> Any:
+    """Import a program of tools/oracle/ as a module; it must write no file."""
+    path = root / name
+    spec = importlib.util.spec_from_file_location("reference_" + path.stem, path)
+    if spec is None or spec.loader is None:
+        message = f"cannot import {name}"
+        raise ValueError(message)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def reference_case(check: Check, func: Function, line: dict[str, str], module: Any,
+                   rng: random.Random, mpmath: Any) -> int:
+    """Compare one new draw with the reference; return 1 for a case, 0 for none, -1 no input."""
+    for _attempt in range(MAX_REDRAWS + 1):
+        values = draw(func, rng, check.ranges, check.forms, check.root)
+        if values is None:
+            return -1
+        status, actual = invoke(check.library, func, values, check.schema)
+        if status:
+            continue
+        by_name = {key: value for (_, key), value in zip(func.inputs, values, strict=True)}
+        names = [name for name in line["arguments"].split(",") if name]
+        expected = mpmath.mpf(getattr(module, line["callable"])(*(by_name[n] for n in names)))
+        limit = max(abs(expected) * mpmath.mpf(line["relative"]), mpmath.mpf(line["absolute"]))
+        difference = abs(mpmath.mpf(numeric(actual, func.result, check.schema)) - expected)
+        check.cases += 1
+        if not difference <= limit:
+            check.failures += 1
+            inputs = ",".join(f"{key}={by_name[key]!r}" for _, key in func.inputs)
+            print(f"seed {check.seed} {func.name} inputs={inputs} actual={actual!r} "
+                  f"reference={mpmath.nstr(expected, 30)} "
+                  f"difference={mpmath.nstr(difference, 10)} limit={mpmath.nstr(limit, 10)}")
+        return 1
+    check.failures += 1
+    print(f"seed {check.seed} {func.name}: no valid case after {MAX_REDRAWS} redraws")
+    return 0
+
+
+def run_reference(check: Check, *, complete: bool) -> int:
+    """Draw new inputs and compare each function that has a reference line."""
+    mpmath = load_mpmath()
+    if mpmath is None:
+        return 1
+    print(f"random check: seed {check.seed}")
+    rng = InputRandom(check.seed)
+    check.ranges, check.forms, findings = inventory(check.schema, check.root)
+    lines = reference_lines(check.root)
+    compared, none, missing = 0, 0, []
+    modules: dict[str, Any] = {}
+    for func in check.schema.functions:
+        line = lines.get(func.name)
+        if func.name in findings:
+            continue
+        if line is None:
+            missing.append(func.name)
+        elif line["program"] == "none":
+            none += 1
+        else:
+            module = modules.get(line["program"]) or load_program(check.root, line["program"])
+            modules[line["program"]] = module
+            outcomes = [reference_case(check, func, line, module, rng, mpmath)
+                        for _ in range(check.count)]
+            compared += any(outcome > 0 for outcome in outcomes)
+            if -1 in outcomes:
+                check.failures += 1
+                print(f"{func.name}: no inputs to draw")
+    print(f"reference: {compared} functions, none: {none}, no line: {len(missing)}, "
+          f"open findings: {len(findings)}")
+    if complete and missing:
+        check.failures += 1
+        print("random check: no line in tools/random_reference.d/ for " + ", ".join(missing))
+    if check.failures:
+        print(f"random check: {check.failures} failures; "
+              f"repeat with RICEMATH_RANDOM_SEED={check.seed}")
+        return 1
+    print(f"random check: {check.cases} reference cases, 0 failures")
+    return 0
+
+
 def library_path(root: Path) -> Path:
     """Use the explicit library or the gate's release library, with no silent fallback."""
     override = os.environ.get("RICEMATH_COMBINATORICS_LIB")
@@ -406,6 +512,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--count", type=int, default=200)
     parser.add_argument("--table", type=Path)
     parser.add_argument("--self-test", action="store_true")
+    parser.add_argument("--reference", action="store_true")
+    parser.add_argument("--complete", action="store_true")
     args = parser.parse_args(argv)
     if args.self_test:
         return self_test()
@@ -416,7 +524,8 @@ def main(argv: list[str] | None = None) -> int:
         schema = parse_header((ROOT / "capi/include/ricemath_combinatorics.h").read_text())
         library = ctypes.CDLL(str(library_path(ROOT)))
         table = io.StringIO()
-        result = run(Check(library, schema, ROOT, seed, args.count, table, {}, {}))
+        check = Check(library, schema, ROOT, seed, args.count, table, {}, {})
+        result = run_reference(check, complete=args.complete) if args.reference else run(check)
         if args.table:
             args.table.write_text(table.getvalue())
     except (OSError, ValueError, AttributeError, OverflowError) as error:
@@ -567,6 +676,41 @@ def fault_tests(root: Path, schema: Schema, library: SimpleNamespace) -> None:
     assert "no inputs: 5" in text
 
 
+def reference_tests(root: Path) -> None:
+    """A right reference passes, a wrong one exits 1, and a missing line fails when complete."""
+    folder = root / "tools/random_reference.d"
+    folder.mkdir()
+    (root / "tools/oracle").mkdir()
+    (root / "tools/oracle/sample.py").write_text(
+        "def right(x):\n    return x\n\ndef wrong(x):\n    return x + 1\n")
+    head = "function\tprogram\tcallable\targuments\trelative\tabsolute\tsource\n"
+    (root / "tools/random_inputs.d/ranges.tsv").write_text(
+        "function\tinput\tlow\thigh\tkind\nsample\tx\t1\t4\treal\n")
+    with patch.dict(os.environ, {"RICEMATH_RANDOM_SEED": "77"}):
+        (folder / "sample.tsv").write_text(head + "sample\ttools/oracle/sample.py\tright\tx\t1e-9\t0\tdefinition\n")
+        status, text = captured_main(["--reference", "--count", "2"])
+        assert status == 0, text
+        assert "reference: 1 functions, none: 0, no line: 4, open findings: 0" in text
+        assert captured_main(["--reference", "--count", "2"]) == (status, text)
+        status, text = captured_main(["--reference", "--complete", "--count", "2"])
+        assert status == 1
+        assert "no line in tools/random_reference.d/" in text
+        (folder / "sample.tsv").write_text(head + "sample\ttools/oracle/sample.py\twrong\tx\t1e-9\t0\tdefinition\n")
+        status, text = captured_main(["--reference", "--count", "2"])
+        assert status == 1
+        for field in ("seed 77", "sample", "inputs=x=", "actual=", "reference=",
+                      "difference=", "limit=", "repeat with RICEMATH_RANDOM_SEED=77"):
+            assert field in text, text
+        (folder / "sample.tsv").write_text(head + "sample\tnone\t\t\t\t\tno closed form\n")
+        status, text = captured_main(["--reference", "--count", "2"])
+        assert status == 0
+        assert "reference: 0 functions, none: 1, no line: 4" in text
+        with patch.dict("sys.modules", {"mpmath": None}):
+            status, text = captured_main(["--reference"])
+        assert status == 1
+        assert "MISSING TOOL: mpmath (version 1.3.0)" in text
+
+
 def comparison_tests(schema: Schema) -> None:
     """Check exact, native, signed zero and uncertainty edge cases."""
     plain, single, uncertain, ratio, _ = schema.functions
@@ -601,6 +745,7 @@ def self_test() -> int:
             seed_tests(root)
             comparison_tests(schema)
             fault_tests(root, schema, library)
+            reference_tests(root)
     print("random check: self-test passed")
     return 0
 
