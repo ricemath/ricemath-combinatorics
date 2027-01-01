@@ -1,0 +1,1 @@
+- Add `--reference` and `--complete` to the random input tool: new random inputs are compared with mpmath at 50 digits through the lists of `tools/random_reference.d/`.

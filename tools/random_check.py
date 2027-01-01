@@ -388,7 +388,7 @@ def run(check: Check) -> int:
 def load_mpmath() -> Any:
     """Return mpmath at 50 digits, or print the missing tool line and return None."""
     try:
-        import mpmath  # noqa: PLC0415
+        import mpmath
     except ImportError:
         mpmath = None
     if mpmath is None or mpmath.__version__ != MPMATH_VERSION:
@@ -433,7 +433,8 @@ def reference_case(check: Check, func: Function, line: dict[str, str], module: A
         names = [name for name in line["arguments"].split(",") if name]
         expected = mpmath.mpf(getattr(module, line["callable"])(*(by_name[n] for n in names)))
         limit = max(abs(expected) * mpmath.mpf(line["relative"]), mpmath.mpf(line["absolute"]))
-        difference = abs(mpmath.mpf(numeric(actual, func.result, check.schema)) - expected)
+        shown = actual if isinstance(actual, int) else numeric(actual, func.result, check.schema)
+        difference = abs(mpmath.mpf(shown) - expected)
         check.cases += 1
         if not difference <= limit:
             check.failures += 1
@@ -684,10 +685,16 @@ def reference_tests(root: Path) -> None:
     (root / "tools/oracle/sample.py").write_text(
         "def right(x):\n    return x\n\ndef wrong(x):\n    return x + 1\n")
     head = "function\tprogram\tcallable\targuments\trelative\tabsolute\tsource\n"
+
+    def line(name: str) -> None:
+        """Write one reference line for the sample function."""
+        row_text = f"sample\ttools/oracle/sample.py\t{name}\tx\t1e-9\t0\tdefinition\n"
+        (folder / "sample.tsv").write_text(head + row_text)
+
     (root / "tools/random_inputs.d/ranges.tsv").write_text(
         "function\tinput\tlow\thigh\tkind\nsample\tx\t1\t4\treal\n")
     with patch.dict(os.environ, {"RICEMATH_RANDOM_SEED": "77"}):
-        (folder / "sample.tsv").write_text(head + "sample\ttools/oracle/sample.py\tright\tx\t1e-9\t0\tdefinition\n")
+        line("right")
         status, text = captured_main(["--reference", "--count", "2"])
         assert status == 0, text
         assert "reference: 1 functions, none: 0, no line: 4, open findings: 0" in text
@@ -695,7 +702,7 @@ def reference_tests(root: Path) -> None:
         status, text = captured_main(["--reference", "--complete", "--count", "2"])
         assert status == 1
         assert "no line in tools/random_reference.d/" in text
-        (folder / "sample.tsv").write_text(head + "sample\ttools/oracle/sample.py\twrong\tx\t1e-9\t0\tdefinition\n")
+        line("wrong")
         status, text = captured_main(["--reference", "--count", "2"])
         assert status == 1
         for field in ("seed 77", "sample", "inputs=x=", "actual=", "reference=",
