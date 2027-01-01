@@ -16,7 +16,9 @@ fn random_inputs_root() -> Option<PathBuf> {
 
 #[test]
 fn random_input_contract() {
-    let Some(root) = random_inputs_root() else { return };
+    let Some(root) = random_inputs_root() else {
+        return;
+    };
     let output = Command::new("python3")
         .args(["-I", "tools/random_check.py", "--self-test"])
         .current_dir(root)
@@ -33,7 +35,9 @@ fn random_input_contract() {
 
 #[test]
 fn random_inputs_gate_requires_python() {
-    let Some(root) = random_inputs_root() else { return };
+    let Some(root) = random_inputs_root() else {
+        return;
+    };
     let part = fs::read_to_string(root.join("tools/gate.d/40-random-inputs.sh"))
         .expect("random gate part");
     let script = format!(
@@ -52,7 +56,9 @@ fn random_inputs_gate_requires_python() {
 
 #[test]
 fn random_inputs_gate_rejects_empty_table() {
-    let Some(root) = random_inputs_root() else { return };
+    let Some(root) = random_inputs_root() else {
+        return;
+    };
     let folder = root.join("target/random-input-empty-table");
     fs::create_dir_all(&folder).expect("empty table test folder");
     let part = fs::read_to_string(root.join("tools/gate.d/40-random-inputs.sh"))

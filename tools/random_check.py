@@ -33,7 +33,14 @@ TYPES = {
     "int16_t": ctypes.c_int16, "uint16_t": ctypes.c_uint16,
     "int32_t": ctypes.c_int32, "uint32_t": ctypes.c_uint32,
     "int64_t": ctypes.c_int64, "uint64_t": ctypes.c_uint64,
-    "size_t": ctypes.c_size_t, "int": ctypes.c_int, "unsigned int": ctypes.c_uint,
+    "size_t": ctypes.c_size_t, "ptrdiff_t": ctypes.c_ssize_t,
+    "intptr_t": ctypes.c_ssize_t, "uintptr_t": ctypes.c_size_t,
+    "signed char": ctypes.c_int8, "unsigned char": ctypes.c_uint8,
+    "short": ctypes.c_short, "unsigned short": ctypes.c_ushort,
+    "int": ctypes.c_int, "unsigned": ctypes.c_uint, "unsigned int": ctypes.c_uint,
+    "long": ctypes.c_long, "unsigned long": ctypes.c_ulong,
+    "long long": ctypes.c_longlong, "unsigned long long": ctypes.c_ulonglong,
+    "bool": ctypes.c_bool, "_Bool": ctypes.c_bool,
 }
 
 
@@ -83,17 +90,22 @@ def parse_header(text: str) -> Schema:
     for ret, symbol, params in re.findall(pattern, text):
         name = symbol.removeprefix(PREFIX)
         parsed = []
+        supported_params = True
         for param in params.split(","):
             match = re.fullmatch(r"\s*(.*?)\s*\b(\w+)\s*", param)
-            if match and param.strip() != "void":
-                parsed.append((re.sub(r"\s+", " ", match[1]).replace(" *", "*"), match[2]))
+            if param.strip() == "void":
+                continue
+            if match:
+                parsed.append((re.sub(r"\s+", " ", match[1]).replace(" *", "*").strip(), match[2]))
+            else:
+                supported_params = False
         detail = bool(parsed and parsed[-1][1] == "detail" and parsed[-1][0].endswith("*"))
         args = parsed[:-1] if detail else parsed
         outputs = [(ctype[:-1], key) for ctype, key in args if ctype.endswith("*")]
         direct = not outputs and ret.strip() in types
         result = ret.strip() if direct else outputs[0][0] if len(outputs) == 1 else ""
         inputs = args if direct else args[:-1]
-        if (result not in types or any(t not in types for t, _ in inputs)
+        if (not supported_params or result not in types or any(t not in types for t, _ in inputs)
                 or (not direct and (len(outputs) != 1 or args[-1][1] != "out"))):
             excluded[name] = "array, text, batch, multiple outputs or unsupported structure"
         else:
@@ -249,6 +261,8 @@ def compare(func: Function, actual: object, expected: object, schema: Schema,
     difference = abs(value - expected)
     column = {"f32": "f32", "u": "uncertain", "ratio": "ratio", "i64": "integer"}[suffix]
     method = forms.get(base, {}).get(column, "rounded")
+    if suffix == "i64" and forms.get(base, {}).get("ratio") == "exact":
+        method = "exact"
     if suffix == "u":
         fields = [getattr(actual, name) for name, _ in schema.types[func.result]._fields_]
         valid = math.isfinite(fields[1]) and fields[1] >= 0
