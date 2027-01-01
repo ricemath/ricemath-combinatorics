@@ -761,10 +761,22 @@ const CASES: &[(&str, &str)] = &[
         "prufer_decode",
         "1,3,7,13,21,31,10,24,7,25,12,1,25,18,13,10,9,10,13,18,25,1,12,25,7,24,10,31,21,13,7;34;66|16,0,19,7,30,22,16,12,10,10,12,16,22,30,7,19,0,16,1,21,10,1,27,22,19,18,19,22,27,1,10;34;66",
     ),
-    ("least_rotation", "|0|5|0,0,0|2,1,0|1,0,1,0|1,2,1,2,0|0,1,0,1|3,3,3,1,3,3,3,1"),
-    ("next_necklace", "2;0,0,0|2;1,1|2;|0;0|2;0,2|2;1,0|3;0,0,1,1|2;0,0,0,0,0,0|2;0,1,1|3;0,2,1|2;0,0,0,0|2;0,1,0,1|1;0,0"),
-    ("necklace_count", "1;1|2;1|3;1|4;1|5;1|6;1|7;1|1;2|2;2|3;2|4;2|5;2|6;2|7;2|1;3|2;3|3;3|4;3|5;3|6;3|7;3|0;5|3;0|256;2|200;2|64;2|100;2|255;2|3;18446744073709551615|1;18446744073709551615|12;1000"),
-    ("bracelet_count", "1;1|2;1|3;1|4;1|5;1|6;1|7;1|1;2|2;2|3;2|4;2|5;2|6;2|7;2|1;3|2;3|3;3|4;3|5;3|6;3|7;3|0;5|3;0|256;2|200;2|64;2|100;2|255;2|3;18446744073709551615|1;18446744073709551615|12;1000"),
+    (
+        "least_rotation",
+        "|0|5|0,0,0|2,1,0|1,0,1,0|1,2,1,2,0|0,1,0,1|3,3,3,1,3,3,3,1",
+    ),
+    (
+        "next_necklace",
+        "2;0,0,0|2;1,1|2;|0;0|2;0,2|2;1,0|3;0,0,1,1|2;0,0,0,0,0,0|2;0,1,1|3;0,2,1|2;0,0,0,0|2;0,1,0,1|1;0,0",
+    ),
+    (
+        "necklace_count",
+        "1;1|2;1|3;1|4;1|5;1|6;1|7;1|1;2|2;2|3;2|4;2|5;2|6;2|7;2|1;3|2;3|3;3|4;3|5;3|6;3|7;3|0;5|3;0|256;2|200;2|64;2|100;2|255;2|3;18446744073709551615|1;18446744073709551615|12;1000",
+    ),
+    (
+        "bracelet_count",
+        "1;1|2;1|3;1|4;1|5;1|6;1|7;1|1;2|2;2|3;2|4;2|5;2|6;2|7;2|1;3|2;3|3;3|4;3|5;3|6;3|7;3|0;5|3;0|256;2|200;2|64;2|100;2|255;2|3;18446744073709551615|1;18446744073709551615|12;1000",
+    ),
     (
         "Error",
         "InvalidInput;n;too big|Length;out;5;3|Overflow;rank|Write",
@@ -804,6 +816,23 @@ fn result<T>(r: Result<T, Error>, show: impl FnOnce(T) -> String) -> String {
         Ok(v) => show(v),
         Err(e) => error(e),
     }
+}
+
+fn sample_error(kind: &str) -> Result<Error, Box<dyn core::error::Error>> {
+    Ok(match kind {
+        "InvalidInput" => Error::InvalidInput {
+            name: "n",
+            reason: "too big",
+        },
+        "Length" => Error::Length {
+            name: "out",
+            expected: 5,
+            found: 3,
+        },
+        "Overflow" => Error::Overflow { function: "rank" },
+        "Write" => Error::Write,
+        _ => return Err("unknown error".into()),
+    })
 }
 
 fn evaluate(name: &str, args: &str) -> Result<String, Box<dyn core::error::Error>> {
@@ -872,21 +901,7 @@ fn evaluate(name: &str, args: &str) -> Result<String, Box<dyn core::error::Error
             necklace::bracelet_count(arg(0)?.parse()?, arg(1)?.parse()?),
             |v| v.to_string(),
         ),
-        "Error" => match arg(0)? {
-            "InvalidInput" => Error::InvalidInput {
-                name: "n",
-                reason: "too big",
-            },
-            "Length" => Error::Length {
-                name: "out",
-                expected: 5,
-                found: 3,
-            },
-            "Overflow" => Error::Overflow { function: "rank" },
-            "Write" => Error::Write,
-            _ => return Err("unknown error".into()),
-        }
-        .to_string(),
+        "Error" => sample_error(arg(0)?)?.to_string(),
         _ => return Err("unknown function".into()),
     })
 }
