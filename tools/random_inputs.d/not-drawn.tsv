@@ -1,0 +1,23 @@
+function	reason
+permutation_rank	array, text, batch, multiple outputs or unsupported structure
+permutation_unrank	array, text, batch, multiple outputs or unsupported structure
+next_permutation	array, text, batch, multiple outputs or unsupported structure
+inverse	array, text, batch, multiple outputs or unsupported structure
+compose	array, text, batch, multiple outputs or unsupported structure
+inversions	array, text, batch, multiple outputs or unsupported structure
+is_even	array, text, batch, multiple outputs or unsupported structure
+cycle_type	array, text, batch, multiple outputs or unsupported structure
+order	array, text, batch, multiple outputs or unsupported structure
+combination_rank	array, text, batch, multiple outputs or unsupported structure
+combination_unrank	array, text, batch, multiple outputs or unsupported structure
+next_combination	array, text, batch, multiple outputs or unsupported structure
+set_partition_rank	array, text, batch, multiple outputs or unsupported structure
+set_partition_unrank	array, text, batch, multiple outputs or unsupported structure
+next_set_partition	array, text, batch, multiple outputs or unsupported structure
+next_integer_partition	array, text, batch, multiple outputs or unsupported structure
+least_rotation	array, text, batch, multiple outputs or unsupported structure
+next_necklace	array, text, batch, multiple outputs or unsupported structure
+necklace_count	array, text, batch, multiple outputs or unsupported structure
+bracelet_count	array, text, batch, multiple outputs or unsupported structure
+prufer_encode	array, text, batch, multiple outputs or unsupported structure
+prufer_decode	array, text, batch, multiple outputs or unsupported structure
