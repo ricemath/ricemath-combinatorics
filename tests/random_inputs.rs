@@ -185,3 +185,22 @@ fn oracle_program_writes_no_file_when_imported() {
         before
     );
 }
+
+#[test]
+fn reference_oracle_matches_fixture_manifest() {
+    let Some(root) = random_inputs_root() else {
+        return;
+    };
+    let output = Command::new("python3")
+        .args(["-I", "tools/check_fixtures.py"])
+        .current_dir(root)
+        .output()
+        .expect("fixture manifest check");
+    assert!(
+        output.status.success(),
+        "{}{}",
+        String::from_utf8_lossy(&output.stdout),
+        String::from_utf8_lossy(&output.stderr)
+    );
+    assert!(String::from_utf8_lossy(&output.stdout).contains("fixtures: OK"));
+}
