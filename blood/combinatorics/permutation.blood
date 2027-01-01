@@ -35,7 +35,7 @@ pub fn rank(permutation: [u64]) -> Wide fails { Error } {
 }
 
 /// Builds the permutation of `0..n` that sits at a given position in dictionary order.
-pub fn unrank(rank: Wide, out: mut [u64]) -> () fails { Error } {
+pub fn unrank(rank: Wide, mut out: [u64]) -> () fails { Error } {
     let n = out.len()
     if n > MAX_LEN {
         fail .InvalidInput { name: "out", reason: "must have at most 34 items" }
@@ -76,7 +76,7 @@ pub fn unrank(rank: Wide, out: mut [u64]) -> () fails { Error } {
 }
 
 /// Rearranges a slice into the next arrangement in dictionary order.
-pub fn next_permutation<T: std.Ord>(items: mut [T]) -> bool {
+pub fn next_permutation<T: std.Ord + std.Copy>(mut items: [T]) -> bool {
     let len = items.len()
     let rise = loop (i: u64 = len) {
         if i < 2u64 { break len }
@@ -84,26 +84,28 @@ pub fn next_permutation<T: std.Ord>(items: mut [T]) -> bool {
         continue(i - 1u64)
     }
     if rise == len {
-        perm_reverse(items, 0u64, len)
+        perm_reverse(mut items, 0u64, len)
         return false
     }
     let j = loop (k: u64 = len) {
         if items[k - 1u64] > items[rise] { break k - 1u64 }
         continue(k - 1u64)
     }
-    perm_swap(items, rise, j)
-    perm_reverse(items, rise + 1u64, len)
+    perm_swap(mut items, rise, j)
+    perm_reverse(mut items, rise + 1u64, len)
     true
 }
 
-priv fn perm_swap<T: std.Ord>(items: mut [T], a: u64, b: u64) -> () {
-    std.mem.swap_at(items, a, b)
+priv fn perm_swap<T: std.Ord + std.Copy>(mut items: [T], a: u64, b: u64) -> () {
+    let t = items[a]
+    items[a] = items[b]
+    items[b] = t
 }
 
-priv fn perm_reverse<T: std.Ord>(items: mut [T], from: u64, to: u64) -> () {
+priv fn perm_reverse<T: std.Ord + std.Copy>(mut items: [T], from: u64, to: u64) -> () {
     loop (lo: u64 = from, hi: u64 = to) {
         if hi <= lo + 1u64 { break () }
-        perm_swap(items, lo, hi - 1u64)
+        perm_swap(mut items, lo, hi - 1u64)
         continue(lo + 1u64, hi - 1u64)
     }
 }
