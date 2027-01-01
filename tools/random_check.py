@@ -431,10 +431,10 @@ def reference_case(check: Check, func: Function, line: dict[str, str], rng: rand
             continue
         by_name = {key: value for (_, key), value in zip(func.inputs, values, strict=True)}
         names = [name for name in line["arguments"].split(",") if name]
+        shown = actual if isinstance(actual, int) else numeric(actual, func.result, check.schema)
         with mpmath.workdps(REFERENCE_DIGITS):
             expected = mpmath.mpf(getattr(module, line["callable"])(*(by_name[n] for n in names)))
             limit = max(abs(expected) * mpmath.mpf(line["relative"]), mpmath.mpf(line["absolute"]))
-            shown = actual if isinstance(actual, int) else numeric(actual, func.result, check.schema)
             difference = abs(mpmath.mpf(shown) - expected)
         check.cases += 1
         if not difference <= limit:

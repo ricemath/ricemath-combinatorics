@@ -1,4 +1,4 @@
-# generator: tools/oracle/gen_fixtures.py (Python 3.14.4)
+# generator: tools/oracle/gen_fixtures.py (Python 3.14.6)
 function	args	error	value	scale
 permutation_rank			0	
 permutation_rank	0		0	
