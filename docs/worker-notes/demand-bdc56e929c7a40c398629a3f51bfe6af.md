@@ -13,3 +13,4 @@ Focused boundary, names, pages, lists, all named generators and benchmark covera
 Corrected an extra closing brace from the Option rewrite before final tests. Rust workspace finished: only four existing lint_script Git-wrapper setup failures; all other targets passed.
 Documented the minimized checksum comparison limitation with commands, versions, output and independent-save/replay workaround. No public signatures or benchmark inputs changed.
 Final separate-change tests and replay pass (64 tests; 3896 lines). Repeated final timings saved. Reviewing apparent unrelated timing regressions before final documentation and clean native checks.
+Prepared a fresh final native workspace for uncached live tests, replay corruption checks and example verification. No new omission or foreign dependency was introduced.
