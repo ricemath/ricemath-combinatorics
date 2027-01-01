@@ -107,7 +107,11 @@ def parse_header(text: str) -> Schema:
         inputs = args if direct else args[:-1]
         if (not supported_params or result not in types or any(t not in types for t, _ in inputs)
                 or (not direct and (len(outputs) != 1 or args[-1][1] != "out"))):
-            excluded[name] = "array, text, batch, multiple outputs or unsupported structure"
+            unsupported = [ctype for ctype, _ in inputs if ctype not in types]
+            excluded[name] = (
+                "non-scalar input: " + ", ".join(unsupported) if unsupported else
+                f"unsupported result structure or type: {result}" if result not in types else
+                "array, text, batch or multiple outputs")
         else:
             functions.append(Function(name, inputs, result, detail, direct))
     if not functions and not excluded:

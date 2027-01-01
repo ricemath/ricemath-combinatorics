@@ -1,23 +1,23 @@
 function	reason
-permutation_rank	array, text, batch, multiple outputs or unsupported structure
-permutation_unrank	array, text, batch, multiple outputs or unsupported structure
-next_permutation	array, text, batch, multiple outputs or unsupported structure
-inverse	array, text, batch, multiple outputs or unsupported structure
-compose	array, text, batch, multiple outputs or unsupported structure
-inversions	array, text, batch, multiple outputs or unsupported structure
-is_even	array, text, batch, multiple outputs or unsupported structure
-cycle_type	array, text, batch, multiple outputs or unsupported structure
-order	array, text, batch, multiple outputs or unsupported structure
-combination_rank	array, text, batch, multiple outputs or unsupported structure
-combination_unrank	array, text, batch, multiple outputs or unsupported structure
-next_combination	array, text, batch, multiple outputs or unsupported structure
-set_partition_rank	array, text, batch, multiple outputs or unsupported structure
-set_partition_unrank	array, text, batch, multiple outputs or unsupported structure
-next_set_partition	array, text, batch, multiple outputs or unsupported structure
-next_integer_partition	array, text, batch, multiple outputs or unsupported structure
-least_rotation	array, text, batch, multiple outputs or unsupported structure
-next_necklace	array, text, batch, multiple outputs or unsupported structure
-necklace_count	array, text, batch, multiple outputs or unsupported structure
-bracelet_count	array, text, batch, multiple outputs or unsupported structure
-prufer_encode	array, text, batch, multiple outputs or unsupported structure
-prufer_decode	array, text, batch, multiple outputs or unsupported structure
+permutation_rank	non-scalar input: const size_t*
+permutation_unrank	non-scalar input: rm_combinatorics_u128, size_t*
+next_permutation	non-scalar input: uint64_t*
+inverse	non-scalar input: const size_t*, size_t*
+compose	non-scalar input: const size_t*, const size_t*, size_t*
+inversions	non-scalar input: const size_t*
+is_even	non-scalar input: const size_t*
+cycle_type	non-scalar input: const size_t*, size_t*
+order	non-scalar input: const size_t*
+combination_rank	non-scalar input: const size_t*
+combination_unrank	non-scalar input: rm_combinatorics_u128, size_t*
+next_combination	non-scalar input: size_t*
+set_partition_rank	non-scalar input: const size_t*
+set_partition_unrank	non-scalar input: rm_combinatorics_u128, size_t*
+next_set_partition	non-scalar input: size_t*
+next_integer_partition	non-scalar input: size_t*, size_t*
+least_rotation	non-scalar input: const uint64_t*
+next_necklace	non-scalar input: size_t*
+necklace_count	unsupported result structure or type: rm_combinatorics_u128
+bracelet_count	unsupported result structure or type: rm_combinatorics_u128
+prufer_encode	non-scalar input: const size_t*, size_t*, size_t*
+prufer_decode	non-scalar input: const size_t*, size_t*, size_t*
