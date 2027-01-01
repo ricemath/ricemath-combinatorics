@@ -394,7 +394,7 @@ def load_mpmath() -> ModuleType | None:
     if mpmath is None or mpmath.__version__ != MPMATH_VERSION:
         print(f"MISSING TOOL: mpmath (version {MPMATH_VERSION})")
         return None
-    mpmath.mp.dps = REFERENCE_DIGITS
+    mpmath.mp.dps = REFERENCE_DIGITS  # noqa: vulture
     return mpmath
 
 
