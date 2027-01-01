@@ -40,6 +40,8 @@ This library numbers, lists and counts small collections of objects, such as ord
 
 **A small example:** the permutation `[2, 0, 1]` is number 4 in dictionary order, counted from 0.
 
+Number types: `name` takes `f64`. `name_f32` takes `f32` and rounds once. `name_u` takes measured numbers. `name_ratio` takes integers and exact ratios. A ratio result stays exact when its formula uses only whole powers and `+`, `-`, `*` or `/`, and the result fits. An integer that `f64` cannot hold, such as `9_007_199_254_740_993_i64`, is an error. For example, `4.0_f64` is an `f64`, `4.0_f32` is an `f32`, a measured value can carry `4.0` with its uncertainty, and `Fraction::from_int(4)` is exact. See `docs/number-forms.tsv` for the list.
+
 ```rust
 use ricemath_combinatorics::permutation::{next_permutation, rank};
 assert_eq!(rank(&[2, 0, 1]), Ok(4));

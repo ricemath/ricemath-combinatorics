@@ -59,6 +59,8 @@ The [task guides](docs/guide/index.md) show the most common tasks with a complet
 
 The [function guide](https://github.com/ricemath/ricemath-combinatorics/blob/main/docs/pages/functions.md) lists each function with plain words, inputs, results, errors and drawings.
 
+Number types: `name` takes `f64`. `name_f32` takes `f32` and rounds once. `name_u` takes measured numbers. `name_ratio` takes integers and exact ratios. A ratio result stays exact when its formula uses only whole powers and `+`, `-`, `*` or `/`, and the result fits. An integer that `f64` cannot hold, such as `9_007_199_254_740_993_i64`, is an error. For example, `4.0_f64` is an `f64`, `4.0_f32` is an `f32`, a measured value can carry `4.0` with its uncertainty, and `Fraction::from_int(4)` is exact. See `docs/number-forms.tsv` for the list.
+
 ## C library
 
 `capi/` exports all 24 functions with caller-owned buffers and status codes.
