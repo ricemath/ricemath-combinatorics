@@ -1,6 +1,6 @@
 // Mutations prove that each native boundary rule rejects the offending file.
 import assert from 'node:assert/strict';
-import { cpSync, mkdtempSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { cpSync, mkdtempSync, readFileSync, writeFileSync, mkdirSync, readdirSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -44,7 +44,13 @@ mutate('blood/workspace.blood', s => s.replace(', toolchain: "0.0.25"', ''));
 const gray = join(root, 'blood/combinatorics/gray.blood');
 writeFileSync(gray, `${readFileSync(gray, 'utf8')}\n// extern fn std.sys.Fs exp(1)\n`);
 assert.equal(run().status, 0);
-const count = 39;
+const countTests = dir => readdirSync(dir, { withFileTypes: true }).reduce((n, e) => {
+  if (e.name === '.blood') return n;
+  const file = join(dir, e.name);
+  return n + (e.isDirectory() ? countTests(file) : e.name.endsWith('.blood')
+    ? [...readFileSync(file, 'utf8').matchAll(/^\s*test\s+"/gm)].length : 0);
+}, 0);
+const count = countTests(join(root, 'blood'));
 for (const [summary, status] of [
   [`picked=${count} executed=${count} passed=${count} failed=0 skipped=0 refused=0`, 0],
   [`picked=${count} executed=0 passed=0 failed=0 skipped=0 refused=0 cached=${count}`, 1],
