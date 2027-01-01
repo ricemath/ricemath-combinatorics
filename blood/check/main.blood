@@ -125,7 +125,11 @@ priv fn reject() needs { std.sys.Stdio } {
 /// Compare every required input once and compare its native result exactly.
 pub fn main() needs { std.sys.Env, std.sys.Fs, std.sys.Stdio } {
     let path = std.sys.Env.arg(0u64) ?? "../table.tsv"
-    let table = std.sys.Fs.read_text(path) catch { _ => { reject(); return } }
+    let table = std.sys.Fs.read_text(path) catch { _ => {
+        std.sys.Stdio.eprintln("ERROR: the Blood functions and the table cannot be read")
+        assert false
+        return
+    } }
     let keys = inventory()
     let seen = Vec.filled<bool>(keys.len(), false)
     let compared = 0u64

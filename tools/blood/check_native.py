@@ -146,7 +146,8 @@ def main() -> int:
         )
         if not live(sys.stdin.read(), count):
             print(
-                f"Blood: expected {count} live tests; cached, skipped or refused execution is forbidden"
+                f"Blood: expected {count} live tests; "
+                "cached, skipped or refused execution is forbidden"
             )
             return 1
         print(f"Blood: {count} live tests verified")
