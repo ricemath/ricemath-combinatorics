@@ -16,6 +16,81 @@ priv fn unrank_msg(r: Wide, mut out: [u64]) -> str {
     "ok"
 }
 
+priv const PERM_RULE_TEXT: str = "must hold each of 0..n one time, with n at most 34"
+
+priv fn ident(n: u64) -> Vec<u64> {
+    let v: Vec<u64> = Vec.filled<u64>(n, 0u64)
+    for i in 0u64..n { v[i] = i }
+    v
+}
+
 test "rank doc example" {
-    assert rank([2u64, 0u64, 1u64]) ?? Wide { hi: 9u64, lo: 9u64 } == Wide { hi: 0u64, lo: 4u64 }
+    assert rank_msg([2u64, 0u64, 1u64]) == "ok 0 4"
+}
+test "unrank doc example" {
+    let out: Vec<u64> = Vec.filled<u64>(3u64, 0u64)
+    assert unrank_msg(Wide { hi: 0u64, lo: 4u64 }, mut out) == "ok"
+    assert out[0] == 2u64 && out[1] == 0u64 && out[2] == 1u64
+}
+test "rank input rules" {
+    assert rank_msg([0u64, 0u64]) == "invalid permutation: $PERM_RULE_TEXT"
+    assert rank_msg([1u64, 2u64]) == "invalid permutation: $PERM_RULE_TEXT"
+    assert rank_msg([]) == "ok 0 0"
+    let long = ident(35u64)
+    assert rank_msg(long) == "invalid permutation: $PERM_RULE_TEXT"
+}
+test "rank edge values" {
+    assert rank_msg([0u64]) == "ok 0 0"
+    assert rank_msg([1u64, 0u64]) == "ok 0 1"
+    // 34! - 1 is the last rank of the longest permutation: it needs both words.
+    let last: Vec<u64> = Vec.filled<u64>(34u64, 0u64)
+    for i in 0u64..34u64 { last[i] = 33u64 - i }
+    let w = rank(last) ?? Wide { hi: 0u64, lo: 0u64 }
+    assert w.hi != 0u64
+    let out: Vec<u64> = Vec.filled<u64>(34u64, 0u64)
+    assert unrank_msg(w, mut out) == "ok"
+    for i in 0u64..34u64 { assert out[i] == 33u64 - i }
+}
+test "unrank input rules" {
+    let three: Vec<u64> = Vec.filled<u64>(3u64, 7u64)
+    assert unrank_msg(wide_from(6u64), mut three) == "invalid rank: must be less than the number of permutations"
+    assert three[0] == 7u64 && three[1] == 7u64 && three[2] == 7u64
+    let big: Vec<u64> = Vec.filled<u64>(35u64, 7u64)
+    assert unrank_msg(wide_from(0u64), mut big) == "invalid out: must have at most 34 items"
+    assert big[0] == 7u64
+    let none: Vec<u64> = Vec.filled<u64>(0u64, 0u64)
+    assert unrank_msg(wide_from(0u64), mut none) == "ok"
+    assert unrank_msg(wide_from(1u64), mut none) == "invalid rank: must be less than the number of permutations"
+}
+test "rank and unrank round trip for every permutation of 5" {
+    let out: Vec<u64> = Vec.filled<u64>(5u64, 0u64)
+    let items = ident(5u64)
+    let place = loop (p: u64 = 0u64) {
+        assert rank_msg(items) == "ok 0 $p"
+        assert unrank_msg(wide_from(p), mut out) == "ok"
+        for i in 0u64..5u64 { assert out[i] == items[i] }
+        if !next_permutation(mut items) { break p }
+        continue(p + 1u64)
+    }
+    assert place == 119u64
+    for i in 0u64..5u64 { assert items[i] == i }
+}
+test "next_permutation doc example and repeated items" {
+    let a: Vec<u64> = [1u64, 1u64, 2u64].to_vec()
+    assert next_permutation(mut a)
+    assert a[0] == 1u64 && a[1] == 2u64 && a[2] == 1u64
+    assert next_permutation(mut a)
+    assert a[0] == 2u64 && a[1] == 1u64 && a[2] == 1u64
+    assert !next_permutation(mut a)
+    assert a[0] == 1u64 && a[1] == 1u64 && a[2] == 2u64
+}
+test "next_permutation edges" {
+    let e: Vec<u64> = Vec.filled<u64>(0u64, 0u64)
+    assert !next_permutation(mut e)
+    let one: Vec<u64> = [5u64].to_vec()
+    assert !next_permutation(mut one)
+    assert one[0] == 5u64
+    let f: Vec<i64> = [3i64, -2i64].to_vec()
+    assert next_permutation(mut f) == false
+    assert f[0] == -2i64
 }
