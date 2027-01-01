@@ -536,6 +536,21 @@ def fault_tests(root: Path, schema: Schema, library: SimpleNamespace) -> None:
         status, text = captured_main(["--count", "1"])
         assert status == 1
         assert "missing C library" in text
+    folder = root / "tools/random_inputs.d"
+    original = (folder / "not-drawn.tsv").read_text()
+    (folder / "not-drawn.tsv").write_text("function\treason\n")
+    status, text = captured_main(["--count", "1"])
+    assert status == 1
+    assert "not-drawn.tsv differs" in text
+    (folder / "not-drawn.tsv").write_text(original)
+    (folder / "findings.tsv").write_text("function\tseed\tinputs\tactual\texpected\n"
+                                         "sample_f32\t123\tx\t2\t1\n")
+    library.rm_combinatorics_sample_f32.wrong = 1
+    status, text = captured_main(["--count", "1"])
+    assert status == 0
+    assert "open findings: 1" in text
+    library.rm_combinatorics_sample_f32.wrong = 0
+    (folder / "findings.tsv").write_text("function\tseed\tinputs\tactual\texpected\n")
     (root / "tools/random_inputs.d/ranges.tsv").write_text("function\tinput\tlow\thigh\tkind\n")
     status, text = captured_main(["--count", "1"])
     assert status == 1
@@ -556,6 +571,12 @@ def comparison_tests(schema: Schema) -> None:
     for uncertainty in (-1.0, math.nan, math.inf):
         assert not compare(uncertain, measured(1, uncertainty), 1, schema, {})[0]
     assert compare(uncertain, measured(1, 0), 1, schema, {})[0]
+    exact_ratio = Function("sample_ratio", ratio.inputs, "ratio")
+    exact_value = schema.types["ratio"](1, 3)
+    assert compare(exact_ratio, exact_value, 1 / 3, schema,
+                   {"sample": {"ratio": "exact"}})[0]
+    array_header = "int32_t rm_combinatorics_array(double x[4]);"
+    assert set(parse_header(array_header).excluded) == {"array"}
     assert cell(1.0, "double", schema) == "d:3ff0000000000000"
     assert cell(1.0, "float", schema) == "f:3f800000"
 
