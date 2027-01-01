@@ -26,6 +26,7 @@ for (const [name, rows] of [
   ['removed', lines.slice(1)], ['duplicated', [...lines, lines[0]]],
   ['changed-bit', change], ['unknown', unknown],
   ['absent-function', lines.filter(line => !line.startsWith('gray_encode\t'))],
+  ['absent-arithmetic', lines.filter(line => !line.startsWith('inverse\t'))],
   ['absent-partition', lines.filter(line => !line.startsWith('set_partition_rank\t'))],
 ]) {
   const result = run(name, rows);

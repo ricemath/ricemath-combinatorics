@@ -78,3 +78,8 @@ process.stdout.write('Blood case inventory mutation checks: ok\n');
 mutate('blood/check/cases.blood', s => s.split('\n').filter(line => !line.includes('set_partition_rank\\t')).join('\n'));
 mutate('blood/check/cases.blood', s => s.replace('next_integer_partition\\t', 'unknown_partition\\t'));
 process.stdout.write('Blood partition inventory mutation checks: ok\n');
+
+// Arithmetic declarations must take part in inventory completeness checks.
+mutate('blood/check/cases.blood', s => s.split('\n').filter(line => !line.includes('inverse\\t')).join('\n'));
+mutate('blood/check/cases.blood', s => s.replace('order\\t', 'unknown_arithmetic\\t'));
+process.stdout.write('Blood arithmetic inventory mutation checks: ok\n');

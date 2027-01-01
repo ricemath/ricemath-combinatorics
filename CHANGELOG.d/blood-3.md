@@ -1,0 +1,1 @@
+- Add native Blood permutation arithmetic and verify replay for necklaces, partitions and arithmetic.
