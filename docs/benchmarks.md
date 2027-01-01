@@ -24,7 +24,7 @@ They do not rule out separate work on integer SIMD.
 | `inverse` | No | Validates an integer permutation and writes to indexed output positions. |
 | `compose` | No | Validates integer permutations and uses indexed lookups. |
 | `inversions` | No | Compares pairs of integer items and counts their order. |
-| `is_even` | No | Uses the integer inversion count to return parity. |
+| `is_even` | No | Counts integer permutation cycles to return parity. |
 | `cycle_type` | No | Follows permutation cycles and orders their integer lengths. |
 | `order` | No | Combines integer cycle lengths with checked least common multiples. |
 | `combination_rank` | No | Validates a subset and adds exact integer counts in input-dependent loops. |
