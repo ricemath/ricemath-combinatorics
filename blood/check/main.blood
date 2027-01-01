@@ -62,6 +62,33 @@ priv fn error(e: ricemath_combinatorics.Error) -> str {
 
 priv fn evaluate(name: str, a: [str]) -> str {
     match name {
+        "inverse" => {
+            let out = Vec.filled<u64>(number(a[1]), 99u64)
+            ricemath_combinatorics.inverse(list(a[0]), mut out) catch { e => return error(e) }
+            text(out)
+        }
+        "compose" => {
+            let out = Vec.filled<u64>(number(a[2]), 99u64)
+            ricemath_combinatorics.compose(list(a[0]), list(a[1]), mut out) catch { e => return error(e) }
+            text(out)
+        }
+        "cycle_type" => {
+            let out = Vec.filled<u64>(number(a[1]), 99u64)
+            let count = ricemath_combinatorics.cycle_type(list(a[0]), mut out) catch { e => return error(e) }
+            "$count:${text(out)}"
+        }
+        "inversions" => {
+            let count = ricemath_combinatorics.inversions(list(a[0])) catch { e => return error(e) }
+            "$count"
+        }
+        "is_even" => {
+            let even = ricemath_combinatorics.is_even(list(a[0])) catch { e => return error(e) }
+            "$even"
+        }
+        "order" => {
+            let result = ricemath_combinatorics.order(list(a[0])) catch { e => return error(e) }
+            decimal(result)
+        }
         "gray_encode" => "${ricemath_combinatorics.gray_encode(number(a[0]))}"
         "gray_decode" => "${ricemath_combinatorics.gray_decode(number(a[0]))}"
         "permutation_rank" => {

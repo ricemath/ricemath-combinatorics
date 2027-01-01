@@ -98,3 +98,18 @@ test "bracelet_count errors" {
     assert nk_bracelet(3u64, 0u64) == "invalid k: must be positive"
     assert nk_bracelet(300u64, 2u64) == "overflow bracelet_count"
 }
+
+test "necklace Rust count boundaries and long periodic rotation" {
+    let max: u64 = 18446744073709551615u64
+    for n in [128u64, 134u64] {
+        let necklaces = necklace_count(n, 2u64) ?? wide_from(0u64)
+        let bracelets = bracelet_count(n, 2u64) ?? wide_from(0u64)
+        assert necklaces.hi != 0u64 && bracelets.hi != 0u64
+    }
+    assert nk_count(max, 1u64) == "0 1"
+    assert nk_bracelet(max, 1u64) == "0 1"
+    assert nk_count(max, max) == "overflow necklace_count"
+    assert nk_bracelet(max, max) == "overflow bracelet_count"
+    let long = Vec.filled<u64>(100000u64, 7u64)
+    assert least_rotation(long) == 0u64
+}
