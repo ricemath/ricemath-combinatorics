@@ -119,3 +119,62 @@ The slowest benchmark cases are bracelet count and necklace count at `12;1000`.
 Combination unrank and permutation unrank follow. The count cases cost tens of
 microseconds; the unrank cases cost a few microseconds. These are the first
 candidates for a later change. The library has not been changed for this task.
+
+## Replay profiles and limits
+
+Use the same disposable workspace as the benchmarks. Generate the table outside
+Blood with `cargo run --offline --locked --quiet --example blood_table` from the
+repository root. Save that command's output as `target/blood/table.tsv`.
+For the work copy at `target/blood-baseline/work`, run:
+
+```sh
+ulimit -v 8388608
+export BLOOD_TOOLCHAIN_AUTO=0 BLOOD_OFFLINE=1
+nice -n 10 blood profile check.main --lines --alloc --runs 2 -- ../../blood/table.tsv
+nice -n 10 blood profile check.main --alloc --runs 2 -- ../../blood/table.tsv
+```
+
+The combined line and allocation command ran the replay, with a wall median of
+117.25 ms over two measured runs and one warmup. It reported 40.7K allocations,
+20.2 MiB allocated and zero buffer copies. This includes text parsing, inventory
+construction and formatting. It is not a library-only allocation count.
+
+The largest named runtime allocation site was `std.split_single_byte` at
+`std/text/split.blood:71`: 7432 allocations and 1.1 MiB. The next named sites were
+`check.inventory` at `check/cases.blood:736` (one allocation, 781.3 KiB),
+`check.text` at `check/main.blood:18` (20 allocations, 518.1 KiB), and
+`std.bytes.Bytes.with_capacity` at `std/bytes.blood:46` (one allocation, 417.5 KiB).
+The profiler grouped 30028 allocations and 16.6 MiB under `<overflow>` because
+its site table was full or reached its 64 KiB cap. These figures cannot attribute
+all allocations to individual functions.
+
+Line sampling was attempted, but the command exited 1 with
+`profiler_unavailable`. The kernel has `kernel.perf_event_paranoid=4`.
+The diagnostic said `perf record exited with status 255: Missing support for
+build id in kernel mmap events.` It tried `--all-user --user-callchains` and
+`cpu-clock:u`. The alternate `libprof.so` sampler was also absent.
+No sampled line hotspot is claimed. Repeat line profiling on a system that
+permits sampling. No system setting was changed and no tool was installed.
+This is an environment limit, not a suspected compiler fault.
+
+## Validation
+
+The isolated Blood gate step passed. It checked the workspace and benchmark
+member, ran 63 live tests, found zero Blood lint findings, compared all 3896
+replay lines, rejected corrupt replay tables and checked the example output.
+The Node coverage and boundary tests each completed in less than one minute.
+The library sources, replay inputs and existing omission entries were preserved.
+No new compiler fault section was needed.
+
+The Rust workspace test command ran to completion. Four tests in
+`tests/lint_script.rs` failed while setting up temporary Git repositories:
+`clean_branch_names_no_language`, `finding_exits_1_and_names_the_language`,
+`missing_tool_is_an_error` and `new_file_that_is_not_in_git_lints_only_its_language`.
+The launcher Git wrapper could not find `bin/bounded_shim.py` in those temporary
+folders. The other workspace targets passed. No test was changed for this limit.
+Formatting, Clippy, page checks, language function lists, generator checks,
+exact-number checks and the lint standard checker passed.
+
+The complete repository gate and coverage jobs were not run in this session.
+The task reserves them for merge tests. Other-language build and lint steps were
+not run; this task changes no implementation in those languages.
