@@ -80,3 +80,4 @@ In the files of tools/exact_scope.txt an exact number is a fraction of two integ
 A task that adds a source file with new functions adds its path to tools/exact_scope.txt.
 
 Run `python3 -I tools/random_check.py --self-test` for the random C input tool; see `docs/random-input-check.md` for seed replay and tables.
+Run `python3 -I tools/random_check.py --reference --complete` for the independent mpmath references (`tools/random_reference.d/`); see `docs/random-input-check.md`.

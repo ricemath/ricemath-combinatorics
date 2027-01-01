@@ -81,3 +81,25 @@ cells. Both plain calls and form calls are present. Cell formats are:
 Hexadecimal cells store IEEE bits, with the most significant digit first.
 The gate part `tools/gate.d/40-random-inputs.sh` writes its table in a temporary
 directory. It requires Python and verifies that the table has a data row.
+
+## Independent references
+
+`python3 -I tools/random_check.py --reference` draws new inputs as above and
+compares each Rust result with a calculation that the Rust code did not make.
+The tool imports a program of `tools/oracle/` as a module and calls a function
+of it. It compares the result at 50 digits with mpmath 1.3.0 (Python integers
+are exact). The tool needs mpmath: without it the line
+`MISSING TOOL: mpmath (version 1.3.0)` and exit code 1 follow, never a skip.
+
+`tools/random_reference.d/PROGRAM.tsv` has one line for each function. Columns:
+function, program file, callable, order of the arguments, relative limit,
+absolute limit and source. The limit is the limit of the stored-table test.
+A line with the program `none` gives the reason in the source column.
+`tools/random_inputs.d/ranges-PROGRAM.tsv` files may add ranges. A function in
+`findings.tsv` is left out and counted. Each run prints
+`reference: A functions, none: B, no line: C, open findings: D`.
+`--complete` fails when a drawn function has no line. The gate part
+`tools/gate.d/41-random-reference.sh` runs `--reference --complete`.
+
+Present counts: reference 2 (`gray_encode`, `gray_decode`), none 0,
+open findings 0. The other functions of the header are not drawn.
