@@ -1833,6 +1833,37 @@ fn sample_error(kind: &str) -> Result<Error, Box<dyn core::error::Error>> {
     })
 }
 
+fn evaluate_partition(name: &str, a: &[&str]) -> Result<String, Box<dyn core::error::Error>> {
+    let arg = |i| a.get(i).copied().ok_or("missing argument");
+    Ok(match name {
+        "set_partition_rank" => result(partition::set_partition_rank(&list(arg(0)?)?), |v| {
+            v.to_string()
+        }),
+        "set_partition_unrank" => {
+            let mut out = vec![7; arg(1)?.parse()?];
+            result(
+                partition::set_partition_unrank(arg(0)?.parse()?, &mut out),
+                |()| text(&out),
+            )
+        }
+        "next_set_partition" => {
+            let mut out = list(arg(0)?)?;
+            format!("{}:{}", partition::next_set_partition(&mut out), text(&out))
+        }
+        "next_integer_partition" => {
+            let mut out = list(arg(0)?)?;
+            result(
+                partition::next_integer_partition(&mut out, arg(1)?.parse()?),
+                |next| {
+                    let len = next.map_or_else(|| "none".to_owned(), |n| n.to_string());
+                    format!("{len}:{}", text(&out))
+                },
+            )
+        }
+        _ => return Err("unknown partition function".into()),
+    })
+}
+
 fn evaluate(name: &str, args: &str) -> Result<String, Box<dyn core::error::Error>> {
     let a: Vec<_> = args.split(';').collect();
     let arg = |i| a.get(i).copied().ok_or("missing argument");
@@ -1885,30 +1916,10 @@ fn evaluate(name: &str, args: &str) -> Result<String, Box<dyn core::error::Error
                 |()| text(&out),
             )
         }
-        "set_partition_rank" => result(partition::set_partition_rank(&list(arg(0)?)?), |v| {
-            v.to_string()
-        }),
-        "set_partition_unrank" => {
-            let mut out = vec![7; arg(1)?.parse()?];
-            result(
-                partition::set_partition_unrank(arg(0)?.parse()?, &mut out),
-                |()| text(&out),
-            )
-        }
-        "next_set_partition" => {
-            let mut out = list(arg(0)?)?;
-            format!("{}:{}", partition::next_set_partition(&mut out), text(&out))
-        }
-        "next_integer_partition" => {
-            let mut out = list(arg(0)?)?;
-            result(
-                partition::next_integer_partition(&mut out, arg(1)?.parse()?),
-                |next| {
-                    let len = next.map_or_else(|| "none".to_owned(), |n| n.to_string());
-                    format!("{len}:{}", text(&out))
-                },
-            )
-        }
+        "set_partition_rank"
+        | "set_partition_unrank"
+        | "next_set_partition"
+        | "next_integer_partition" => evaluate_partition(name, &a)?,
         "least_rotation" => necklace::least_rotation(&list(arg(0)?)?).to_string(),
         "next_necklace" => {
             let mut out = list(arg(1)?)?;
