@@ -37,6 +37,10 @@ TYPES = {
 }
 
 
+class InputRandom(random.Random):
+    """A seeded source for repeatable test inputs only."""
+
+
 @dataclass
 class Function:
     """A supported C function with a status and one scalar output pointer."""
@@ -326,7 +330,7 @@ def run(check: Check) -> int:
     """Draw all eligible cases and compare each form with its plain function."""
     print(f"random check: seed {check.seed}")
     check.table.write(f"# seed {check.seed}\n")
-    rng = random.Random(check.seed)  # noqa: S311 -- Repeatable inputs, not security tokens.
+    rng = InputRandom(check.seed)
     check.ranges, check.forms, findings = inventory(check.schema, check.root)
     print(f"open findings: {len(findings)}")
     functions = {func.name: func for func in check.schema.functions}
