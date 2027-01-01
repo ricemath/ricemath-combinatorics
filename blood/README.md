@@ -60,9 +60,9 @@ pub fn main() needs { std.sys.Stdio } {
     } }
     let _ = ricemath_combinatorics.rank([0u64, 0u64]) catch { e => {
         std.sys.Stdio.write_out("${e.message()}\n") catch { _ => {
-        std.sys.Stdio.eprintln("cannot write output")
-        return
-    } }
+            std.sys.Stdio.eprintln("cannot write output")
+            return
+        } }
         return
     } }
 }
