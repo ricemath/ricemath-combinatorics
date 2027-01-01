@@ -1,7 +1,161 @@
 namespace check
 
-/// Entry point of the unpublished check package. Replay follows in the final child.
-pub fn main() {
-    let code = ricemath_combinatorics.gray_encode(3u64)
-    assert code == 2u64
+priv fn number(s: str) -> u64 {
+    s.parse_u64() ?? 0u64
+}
+
+priv fn list(s: str) -> Vec<u64> {
+    let v: Vec<u64> = []
+    if s == "" { return v }
+    for item in s.split(",") { v.push(number(item)) }
+    v
+}
+
+priv fn text(v: [u64]) -> str {
+    let s = ""
+    for i in 0u64..v.len() {
+        if i > 0u64 { s.push(",") }
+        s.push("${v[i]}")
+    }
+    s
+}
+
+// Decimal conversion uses four base-2^32 words, so every intermediate fits in u64.
+priv fn wide(s: str) -> ricemath_combinatorics.Wide {
+    let words: Vec<u64> = Vec.filled<u64>(4u64, 0u64)
+    for c in s.chars() {
+        let digit = number("$c")
+        loop (i: u64 = 0u64, carry: u64 = digit) {
+            if i == 4u64 { break () }
+            let t = words[i] * 10u64 + carry
+            words[i] = t % 4294967296u64
+            continue(i + 1u64, t / 4294967296u64)
+        }
+    }
+    ricemath_combinatorics.Wide { hi: words[2] | (words[3] << 32u64), lo: words[0] | (words[1] << 32u64) }
+}
+
+priv fn decimal(w: ricemath_combinatorics.Wide) -> str {
+    let words: Vec<u64> = [w.lo % 4294967296u64, w.lo >> 32u64, w.hi % 4294967296u64, w.hi >> 32u64].to_vec()
+    loop (s: str = "") {
+        let rem = loop (i: u64 = 4u64, carry: u64 = 0u64) {
+            if i == 0u64 { break carry }
+            let t = carry * 4294967296u64 + words[i - 1u64]
+            words[i - 1u64] = t / 10u64
+            continue(i - 1u64, t % 10u64)
+        }
+        let next = "$rem$s"
+        if words[0] == 0u64 && words[1] == 0u64 && words[2] == 0u64 && words[3] == 0u64 { break next }
+        continue(next)
+    }
+}
+
+priv fn error(e: ricemath_combinatorics.Error) -> str {
+    let kind = match e {
+        .InvalidInput { .. } => "InvalidInput"
+        .Length { .. } => "Length"
+        .Overflow { .. } => "Overflow"
+        .Write => "Write"
+    }
+    "$kind:${e.message()}"
+}
+
+priv fn evaluate(name: str, a: [str]) -> str {
+    match name {
+        "gray_encode" => "${ricemath_combinatorics.gray_encode(number(a[0]))}"
+        "gray_decode" => "${ricemath_combinatorics.gray_decode(number(a[0]))}"
+        "permutation_rank" => {
+            let r = ricemath_combinatorics.rank(list(a[0])) catch { e => return error(e) }
+            decimal(r)
+        }
+        "permutation_unrank" => {
+            let out = Vec.filled<u64>(number(a[1]), 7u64)
+            ricemath_combinatorics.unrank(wide(a[0]), mut out) catch { e => return error(e) }
+            text(out)
+        }
+        "next_permutation" => {
+            let out = list(a[0])
+            let more = ricemath_combinatorics.next_permutation(mut out)
+            "$more:${text(out)}"
+        }
+        "combination_rank" => {
+            let r = ricemath_combinatorics.combination_rank(number(a[0]), list(a[1])) catch { e => return error(e) }
+            decimal(r)
+        }
+        "combination_unrank" => {
+            let out = Vec.filled<u64>(number(a[2]), 7u64)
+            ricemath_combinatorics.combination_unrank(number(a[0]), wide(a[1]), mut out) catch { e => return error(e) }
+            text(out)
+        }
+        "next_combination" => {
+            let out = list(a[1])
+            let more = ricemath_combinatorics.next_combination(number(a[0]), mut out)
+            "$more:${text(out)}"
+        }
+        "prufer_encode" => {
+            let work = Vec.filled<u64>(number(a[2]), 0u64)
+            let out = Vec.filled<u64>(number(a[3]), 99u64)
+            ricemath_combinatorics.prufer_encode(number(a[0]), list(a[1]), mut work, mut out) catch { e => return error(e) }
+            text(out)
+        }
+        "prufer_decode" => {
+            let work = Vec.filled<u64>(number(a[1]), 0u64)
+            let out = Vec.filled<u64>(number(a[2]), 99u64)
+            ricemath_combinatorics.prufer_decode(list(a[0]), mut work, mut out) catch { e => return error(e) }
+            text(out)
+        }
+        "Error" => {
+            let e: ricemath_combinatorics.Error = match a[0] {
+                "InvalidInput" => .InvalidInput { name: a[1].clone(), reason: a[2].clone() }
+                "Length" => .Length { name: a[1].clone(), expected: number(a[2]), found: number(a[3]) }
+                "Overflow" => .Overflow { function: a[1].clone() }
+                _ => .Write
+            }
+            e.message()
+        }
+        _ => "unknown function"
+    }
+}
+
+priv fn reject() needs { std.sys.Stdio } {
+    std.println("ERROR: the Blood functions and the table do not agree")
+    assert false
+}
+
+/// Compare every required input once and compare its native result exactly.
+pub fn main() needs { std.sys.Env, std.sys.Fs, std.sys.Stdio } {
+    let path = std.sys.Env.arg(0u64) ?? "../table.tsv"
+    let table = std.sys.Fs.read_text(path) catch { _ => { reject(); return } }
+    let keys = inventory()
+    let seen = Vec.filled<bool>(keys.len(), false)
+    let count = loop (count: u64 = 0u64) {
+        // The table must end in a newline; split includes the trailing empty item.
+        break count
+    }
+    let compared = count
+    for line in table.split("\n") {
+        if line == "" { continue }
+        let fields = line.split("\t")
+        if fields.len() < 3u64 { reject(); return }
+        let args: Vec<str> = []
+        let key = "${fields[0]}\t"
+        for i in 1u64..fields.len() - 1u64 {
+            if i > 1u64 { key.push(";") }
+            key.push(fields[i])
+            args.push(fields[i].clone())
+        }
+        let index = loop (i: u64 = 0u64) {
+            if i == keys.len() { break i }
+            if keys[i] == key { break i }
+            continue(i + 1u64)
+        }
+        if index == keys.len() { reject(); return }
+        if seen[index] { reject(); return }
+        seen[index] = true
+        let actual = evaluate(fields[0], args)
+        if actual != fields[fields.len() - 1u64] { reject(); return }
+        compared = compared + 1u64
+    }
+    for present in seen { if !present { reject(); return } }
+    std.println("compared $compared lines")
 }
