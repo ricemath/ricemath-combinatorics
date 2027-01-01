@@ -386,7 +386,7 @@ def run(check: Check) -> int:
 
 
 def load_mpmath() -> ModuleType | None:
-    """Return mpmath at 50 digits, or print the missing tool line and return None."""
+    """Return mpmath, or print the missing tool line and return None."""
     try:
         mpmath = importlib.import_module("mpmath")
     except ImportError:
@@ -394,7 +394,6 @@ def load_mpmath() -> ModuleType | None:
     if mpmath is None or mpmath.__version__ != MPMATH_VERSION:
         print(f"MISSING TOOL: mpmath (version {MPMATH_VERSION})")
         return None
-    mpmath.mp.dps = REFERENCE_DIGITS
     return mpmath
 
 
@@ -432,10 +431,11 @@ def reference_case(check: Check, func: Function, line: dict[str, str], rng: rand
             continue
         by_name = {key: value for (_, key), value in zip(func.inputs, values, strict=True)}
         names = [name for name in line["arguments"].split(",") if name]
-        expected = mpmath.mpf(getattr(module, line["callable"])(*(by_name[n] for n in names)))
-        limit = max(abs(expected) * mpmath.mpf(line["relative"]), mpmath.mpf(line["absolute"]))
-        shown = actual if isinstance(actual, int) else numeric(actual, func.result, check.schema)
-        difference = abs(mpmath.mpf(shown) - expected)
+        with mpmath.workdps(REFERENCE_DIGITS):
+            expected = mpmath.mpf(getattr(module, line["callable"])(*(by_name[n] for n in names)))
+            limit = max(abs(expected) * mpmath.mpf(line["relative"]), mpmath.mpf(line["absolute"]))
+            shown = actual if isinstance(actual, int) else numeric(actual, func.result, check.schema)
+            difference = abs(mpmath.mpf(shown) - expected)
         check.cases += 1
         if not difference <= limit:
             check.failures += 1
@@ -685,7 +685,9 @@ def reference_tests(root: Path) -> None:
     folder.mkdir()
     (root / "tools/oracle").mkdir()
     (root / "tools/oracle/sample.py").write_text(
-        "def right(x):\n    return x\n\ndef wrong(x):\n    return x + 1\n")
+        "import mpmath\n\ndef right(x):\n"
+        "    assert mpmath.mp.dps == 50\n    return x\n\n"
+        "def wrong(x):\n    return x + 1\n")
     head = "function\tprogram\tcallable\targuments\trelative\tabsolute\tsource\n"
 
     def line(name: str) -> None:
@@ -697,8 +699,11 @@ def reference_tests(root: Path) -> None:
         "function\tinput\tlow\thigh\tkind\nsample\tx\t1\t4\treal\n")
     with patch.dict(os.environ, {"RICEMATH_RANDOM_SEED": "77"}):
         line("right")
+        mpmath = importlib.import_module("mpmath")
+        precision = mpmath.mp.dps
         status, text = captured_main(["--reference", "--count", "2"])
         assert status == 0, text
+        assert mpmath.mp.dps == precision
         assert "reference: 1 functions, none: 0, no line: 4, open findings: 0" in text
         assert captured_main(["--reference", "--count", "2"]) == (status, text)
         status, text = captured_main(["--reference", "--complete", "--count", "2"])
