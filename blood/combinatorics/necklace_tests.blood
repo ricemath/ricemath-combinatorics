@@ -90,7 +90,8 @@ test "necklace_count large word" {
 test "bracelet_count values" {
     assert nk_bracelet(6u64, 2u64) == "0 13"
     assert nk_bracelet(7u64, 2u64) == "0 18"
-    assert nk_bracelet(0u64, 0u64 + 1u64) == "0 1"
+    assert nk_bracelet(0u64, 1u64) == "0 1"
+    assert nk_bracelet(100u64, 2u64) == "343597383 12544636024552517820"
     assert nk_bracelet(5u64, 3u64) == "0 39"
 }
 test "bracelet_count errors" {
