@@ -457,3 +457,71 @@ The basics check first failed because the generated bibliography page was
 absent. It passed after `python3 -I tools/bibliography.py --write`.
 The random-input checker self-test passed. The complete gate and coverage runs
 are reserved for separate review. These results do not claim `GATE GREEN`.
+
+### Separate review and unrun steps
+
+The full `tools/gate.sh` run and coverage jobs were not run. Session rules
+reserve them for merge tests. The review must use Blood 0.0.25, exit zero and
+end with `GATE GREEN`. This remains unverified here.
+
+The following gate steps were not run in full. They build, package or execute
+unchanged language implementations, test target variants, or need artifacts
+from those steps. They are left to separate review. The C header generator,
+C page checker, MEX generator and random-input self-test did run as focused
+checks, even where their full parent step is listed below.
+
+- `C lint v1`.
+- `C header is generated, smoke test and documented example`.
+- `parts list and pkg-config file of the C package`.
+- `Fortran binding: strict compile, fixture replay and documented example`.
+- `COBOL binding: strict compile, fixture replay and documented example`.
+- `Java 22 binding: strict compile, fixture replay and API docs`.
+- `Java jar with the C library: replay from the jar with no library property`.
+- `C# binding (net10.0): build with no package source, format check, fixture replay`.
+- `C# package: pack for this platform, check the metadata, replay from the package`.
+- `WebAssembly package: build the module, check the types, replay the fixtures under Node`.
+- `Python package: bundle the C library and test the wheel offline`.
+- `R package: build against the C library and replay the fixtures with testthat`.
+- `package test: unpack the crate package and test it with no python3, node or git`.
+- `validation report is made again and matches docs/validation-report.json`.
+- `cargo test --no-default-features (no_std mode on the host)`.
+- `cargo doc, warnings are errors`.
+- `no_std build for a microcontroller target (thumbv7em-none-eabihf)`.
+- `Excel: functions.json matches the JSDoc`.
+- `Excel: eslint (typescript-eslint strict) and prettier --check`.
+- `Excel: manifest check`.
+- `Excel: custom functions under Node over the wasm module`.
+- `Excel: add-in build`.
+- `Go: build, standard library only (go/)`.
+- `Go: gofumpt -l and goimports -l print nothing`.
+- `Go: tests with the race detector, benchmarks once`.
+- `Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x`.
+- `Ada: required tools (a missing tool fails the gate with its name)`.
+- `Ada: build, warnings are errors`.
+- `Ada: gnatformat --check`.
+- `Ada: gnatprove level 2, silver`.
+- `Ada: AUnit tests (Float and Long_Float)`.
+- `Perl: perl -c (perl/)`.
+- `Perl: perltidy -st shows no change`.
+- `Perl: tests under prove`.
+- `XLL: capi static library (windows-gnu)`.
+- `XLL: cross build with -Werror`.
+- `XLL: clang-tidy and cppcheck`.
+- `XLL: UDF harness under wine`.
+- `MATLAB: generated files match the C header`.
+- `MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)`.
+- `MATLAB: MEX gateway C lint`.
+- `MATLAB: mkoctfile --mex build and Octave tests`.
+- `Kotlin package tests`.
+- `PHP package tests`.
+- `Swift package tests`.
+- `Visual Basic package tests`.
+- `Random C inputs and number forms`.
+- `Assistant catalogue: missing entries, examples and search`.
+
+The combined optimization and integration change remains below 3000 changed
+lines, 3000 added lines and 30 files. It has nine tracked changed files,
+including the required session notes and two new files. No joined file is
+tracked. The only production source changes are the predecessor's wide
+division fast path and necklace fallback expressions. Rust, fixtures, replay
+inputs, public signatures and other languages remain unchanged.
