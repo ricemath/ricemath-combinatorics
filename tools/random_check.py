@@ -19,6 +19,7 @@ import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 from types import SimpleNamespace
+from typing import Any, cast
 from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -72,7 +73,7 @@ class Schema:
 def parse_header(text: str) -> Schema:
     """Read declarations; never guess the layout of an unsupported structure."""
     text = re.sub(r"/\*.*?\*/|//[^\n]*", "", text, flags=re.DOTALL)
-    types, kinds = dict(TYPES), {}
+    types, kinds = TYPES.copy(), {}
     structs = re.findall(r"typedef\s+struct\s+(\w+)\s*{(.*?)}\s*(\w+);", text, re.DOTALL)
     for tag, body, alias in structs:
         fields = re.findall(r"(\w+)\s+(\w+)\s*;", body)
@@ -204,6 +205,7 @@ def cell(value: object, ctype: str, schema: Schema) -> str:
     if ctype in {"double", "float"}:
         code, prefix = ("d", "d:") if ctype == "double" else ("f", "f:")
         return prefix + struct.pack(">" + code, value).hex()
+    assert isinstance(value, (int, float))
     return f"i:{int(value)}"
 
 
@@ -212,6 +214,7 @@ def numeric(value: object, ctype: str, schema: Schema) -> float:
     if ctype in schema.kinds:
         fields = [getattr(value, name) for name, _ in schema.types[ctype]._fields_]
         return fields[0] / fields[1] if schema.kinds[ctype] == "ratio" else fields[0]
+    assert isinstance(value, (int, float))
     return float(value)
 
 
@@ -263,7 +266,7 @@ def compare(func: Function, actual: object, expected: object, schema: Schema,
     """Apply the named limits; rounded forms must match the reference bits."""
     base, suffix = func.name.rsplit("_", 1)
     value = numeric(actual, func.result, schema)
-    expected = float(expected)
+    expected = numeric(expected, "double", schema)
     difference = abs(value - expected)
     column = {"f32": "f32", "u": "uncertain", "ratio": "ratio", "i64": "integer"}[suffix]
     method = forms.get(base, {}).get(column, "rounded")
@@ -323,6 +326,7 @@ def case(check: Check, func: Function, rng: random.Random, functions: dict) -> i
         if base != func.name and plain is None:
             message = f"{func.name}: plain function is missing"
             raise ValueError(message)
+        expected = None
         if plain:
             values, reference = form_inputs(func, plain, values, rng, check.schema)
             status, expected = invoke(check.library, plain, reference, check.schema)
@@ -440,15 +444,15 @@ class StandInCall:
         if self.calls <= self.reject:
             return 1
         ctype = self.func.inputs[0][0]
-        first = args[0] if ctype in self.schema.kinds else args[0].value
+        first = args[0] if ctype in self.schema.kinds else getattr(args[0], "value")
         value = numeric(first, ctype, self.schema) + self.wrong
         result_type = self.schema.types[self.func.result]
-        target = ctypes.cast(args[len(self.func.inputs)], ctypes.POINTER(result_type)).contents
+        target = ctypes.cast(cast(Any, args[len(self.func.inputs)]), ctypes.POINTER(result_type)).contents
         if self.schema.kinds.get(self.func.result) == "uncertain":
             target.value = value
-            target.standard_uncertainty = 0
         elif self.schema.kinds.get(self.func.result) == "ratio":
-            target.numerator, target.denominator = first.numerator, first.denominator
+            target.numerator, target.denominator = (getattr(first, "numerator"),
+                                                    getattr(first, "denominator"))
         else:
             target.value = value
         return 0
