@@ -68,3 +68,8 @@ assert.equal(absent.status, 1);
 assert.match(absent.stdout + absent.stderr, /MISSING TOOL: blood/);
 assert.doesNotMatch(absent.stdout + absent.stderr, /skip|pass/i);
 process.stdout.write('Blood missing compiler check: ok\n');
+// Inventories must remain complete even if their source is edited independently.
+mutate('blood/check/cases.blood', s => s.split('\n').filter(line => !line.includes('gray_encode\\t')).join('\n'));
+mutate('blood/check/cases.blood', s => s.replace('gray_encode\\t', 'unknown_function\\t'));
+mutate('blood/check/cases.blood', s => s.replace('"0|1|2|3|4|5"', '"0|0|2|3|4|5"'));
+process.stdout.write('Blood case inventory mutation checks: ok\n');
