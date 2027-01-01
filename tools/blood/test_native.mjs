@@ -84,3 +84,25 @@ process.stdout.write('Blood partition inventory mutation checks: ok\n');
 mutate('blood/check/cases.blood', s => s.split('\n').filter(line => !line.includes('inverse\\t')).join('\n'));
 mutate('blood/check/cases.blood', s => s.replace('order\\t', 'unknown_arithmetic\\t'));
 process.stdout.write('Blood arithmetic inventory mutation checks: ok\n');
+
+// Each public function of the three modules must reach replay; fixtures use input fields only.
+const inventory = readFileSync(join(repo, 'blood/check/cases.blood'), 'utf8');
+const inputs = new Map();
+for (const [, group, name] of inventory.matchAll(/for args in "([^"\n]*)"\.split\("\|"\) \{ keys\.push\("(\w+)\\t\$args"\)/g)) {
+  inputs.set(name, [...(inputs.get(name) ?? []), ...group.split('|')]);
+}
+for (const module of ['necklace', 'partition', 'arithmetic']) {
+  const source = readFileSync(join(repo, `src/${module}.rs`), 'utf8');
+  for (const [, name] of source.matchAll(/pub fn (\w+)/g)) {
+    assert.ok((inputs.get(name)?.length ?? 0) >= 3, `${name}: missing replay cases`);
+  }
+}
+const fixtureFunctions = new Set(['least_rotation', 'necklace_count', 'bracelet_count',
+  'set_partition_rank', 'inverse', 'compose', 'inversions', 'cycle_type', 'order']);
+for (const line of readFileSync(join(repo, 'tests/fixtures/values.tsv'), 'utf8').split('\n')) {
+  const [name, args] = line.split('\t');
+  if (!fixtureFunctions.has(name)) continue;
+  assert.ok(inputs.get(name).some(input => input === args || input.startsWith(`${args};`)),
+    `${name}: missing fixture input ${args}`);
+}
+process.stdout.write('Blood three-module function and fixture input coverage: ok\n');
