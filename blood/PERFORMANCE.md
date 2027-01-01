@@ -406,3 +406,54 @@ The comparison command is a diagnostic trial, outside these saved pairs.
 | set_partition_rank | 303.03–504.08 | 455.68–511.01 |
 | set_partition_unrank | 755.40–897.48 | 530.03–795.95 |
 | unrank | 1582.11–2150.98 | 59.51–64.26 |
+
+The word-dividend fast path remains faster across these ranges. The conservative
+before/after ratios are 10.0–12.3 for bracelet count, 10.4–18.4 for necklace count,
+5.5–9.1 for combination rank, 7.5–12.0 for combination unrank, 12.6–24.1 for order
+and 24.6–36.1 for permutation unrank. These are ratios of range endpoints,
+not confidence intervals. No separate gain is assigned to the necklace fallback
+expressions. That clarity change preserves the same error path.
+
+Several unchanged callers measured slower, including `prufer_decode`,
+`prufer_encode`, `is_even`, `next_combination`, `next_integer_partition` and
+`next_set_partition`. Their implementations did not change. Other unchanged
+functions have overlapping ranges. These shared-processor runs cannot identify
+the cause. No slowdown was deliberately accepted for clearer code. No source
+change is added for a difference below measurement noise. The earlier trial
+and profiling limits above remain applicable. No computing function or module
+was omitted because of the size limit. There are still 24 benchmark entries.
+
+## Final integration verification
+
+The isolated Blood step passed with Blood 0.0.25. It compiled the workspace and
+benchmark member, executed 64 live tests, found zero Blood lint findings and
+compared all 3896 replay lines. It rejected all seven corrupt replay tables.
+The original 24 functions and `Error` remain in the replay. Tests and compared
+lines did not decrease. The example output and public-name checks passed.
+The benchmark test now checks that every selected function has a complete,
+positive, ordered before/after range in the integration table.
+
+Native boundary mutation tests rejected foreign declarations, manifest `ffi`,
+foreign library builds and library paths. The missing-compiler case failed with
+`MISSING TOOL: blood`. The gate still only compiles benchmarks. It runs no
+benchmark, timing comparison or timing limit. No gate change was needed.
+No public signature changed, so no caller or user-page signature edit is needed.
+No new compiler fault section was added. The two existing sections remain
+"Sequential for loops overflow the checker stack" and
+"Calibrated benchmark checksums reject unchanged work".
+
+The Rust workspace command `cargo test --workspace --offline -j 2 --no-fail-fast`
+completed with one failed target: `tests/lint_script.rs`. Its four failures are
+`clean_branch_names_no_language`, `finding_exits_1_and_names_the_language`,
+`missing_tool_is_an_error` and
+`new_file_that_is_not_in_git_lints_only_its_language`. A focused rerun reproduced
+all four. The temporary Git setup cannot find `bin/bounded_shim.py` from the
+launcher wrapper. The fifth test passed. All other workspace targets passed.
+The tests and launcher tooling were not changed to hide this environment limit.
+
+The focused generator, function-list, spec, bibliography, notices, page,
+exact-number, fixture, Rust formatting, Clippy and lint-standard checks passed.
+The basics check first failed because the generated bibliography page was
+absent. It passed after `python3 -I tools/bibliography.py --write`.
+The random-input checker self-test passed. The complete gate and coverage runs
+are reserved for separate review. These results do not claim `GATE GREEN`.
