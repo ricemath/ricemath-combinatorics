@@ -1,0 +1,40 @@
+namespace ricemath_combinatorics
+
+test "wide add carry" {
+    let max: u64 = 18446744073709551615u64
+    let s = wide_add(wide_from(max), wide_from(1u64)) ?? Wide { hi: 7u64, lo: 7u64 }
+    assert s.hi == 1u64 && s.lo == 0u64
+}
+test "wide add overflow" {
+    let max: u64 = 18446744073709551615u64
+    let m = Wide { hi: max, lo: max }
+    assert wide_add(m, wide_from(1u64)).is_none()
+    assert wide_add(m, wide_from(0u64)).is_some()
+}
+test "wide sub borrow" {
+    let d = wide_sub(Wide { hi: 1u64, lo: 0u64 }, wide_from(1u64)) ?? Wide { hi: 7u64, lo: 7u64 }
+    assert d.hi == 0u64 && d.lo == 18446744073709551615u64
+    assert wide_sub(wide_from(1u64), wide_from(2u64)).is_none()
+}
+test "wide mul64 largest" {
+    let max: u64 = 18446744073709551615u64
+    let p = wide_mul64(max, max)
+    assert p.hi == 18446744073709551614u64 && p.lo == 1u64
+}
+test "wide mul_u64 limits" {
+    let max: u64 = 18446744073709551615u64
+    let p = wide_mul_u64(Wide { hi: max, lo: max }, 1u64) ?? Wide { hi: 7u64, lo: 7u64 }
+    assert p.hi == max && p.lo == max
+    assert wide_mul_u64(Wide { hi: 1u64, lo: 0u64 }, max).is_some()
+    assert wide_mul_u64(Wide { hi: 2u64, lo: 0u64 }, max).is_none()
+    assert wide_mul_u64(Wide { hi: max, lo: max }, 2u64).is_none()
+}
+test "wide divmod" {
+    let max: u64 = 18446744073709551615u64
+    let (q, r) = wide_divmod_u64(Wide { hi: max, lo: max }, max)
+    assert q.hi == 1u64 && q.lo == 1u64 && r == 0u64
+    let (q2, r2) = wide_divmod_u64(Wide { hi: 1u64, lo: 0u64 }, 3u64)
+    assert q2.hi == 0u64 && q2.lo == 6148914691236517205u64 && r2 == 1u64
+    let (q3, r3) = wide_divmod_u64(wide_from(7u64), 2u64)
+    assert q3.lo == 3u64 && r3 == 1u64
+}
