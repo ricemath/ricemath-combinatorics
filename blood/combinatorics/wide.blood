@@ -1,7 +1,7 @@
 namespace ricemath_combinatorics
 
-/// Private 128-bit unsigned value of two 64-bit words. Not a function of the library.
-@derive(Copy) priv struct Wide { hi: u64, lo: u64 }
+/// 128-bit unsigned value of two 64-bit words. Not a function of the library.
+@derive(Copy) pub struct Wide { pub hi: u64, pub lo: u64 }
 
 @overflow(wrap) priv fn wadd(a: u64, b: u64) -> u64 { a + b }
 

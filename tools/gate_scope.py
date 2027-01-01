@@ -20,6 +20,7 @@ GATE = ROOT / "tools/gate.sh"
 WHOLE = 3
 # Language: the start of its step titles, its folders, and the names of its pages and tools.
 LANGUAGES = {
+    "blood": (r"Blood", ("blood/",), ("blood",)),
     "wasm": (r"WebAssembly|wasm", ("wasm/",), ("wasm",)),
     "excel": (r"Excel(?! XLL)", ("excel/",), ("excel",)),
     "xll": (r"XLL|Excel XLL", ("excel-xll/", "xll/"), ("excel-xll", "excel_xll", "xll")),
@@ -200,9 +201,26 @@ def valid(text: str) -> bool:
     return asyncio.run(_run("bash", "-n", text=text))[0] == 0
 
 
+def gate_text() -> str:
+    """Expose each task part's step title to the scope filter."""
+    text = GATE.read_text()
+    start = text.index("for part in tools/gate.d/")
+    end = text.index("\ndone", start) + len("\ndone")
+    parts = []
+    for path in sorted((ROOT / "tools/gate.d").glob("[0-9][0-9]-*.sh")):
+        title = STEP.search(path.read_text())
+        if title is None:
+            title = re.search(r'^step "([^\"]*)"', path.read_text(), re.MULTILINE)
+        if title:
+            parts.append(f'step "{title[1]}"\n(. "./{path.relative_to(ROOT)}")\n')
+        else:
+            parts.append(f'(. "./{path.relative_to(ROOT)}")\n')
+    return text[:start] + "".join(parts) + text[end:]
+
+
 def self_test() -> int:
     """Check the rules for each language on the gate of this library."""
-    text = GATE.read_text()
+    text = gate_text()
     errors = [
         f"{files}: wrong languages"
         for files, want in (
@@ -233,7 +251,7 @@ def main() -> int:
     langs = kept(changed_files(os.environ.get("SKYBUILD_REVIEW_BASE", "")))
     if langs is None or len(sys.argv) != 2:
         return WHOLE
-    short, left_out = shorten(GATE.read_text(), langs)
+    short, left_out = shorten(gate_text(), langs)
     if not left_out or not valid(short):
         return WHOLE
     Path(sys.argv[1]).write_text(short)
