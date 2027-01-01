@@ -104,6 +104,20 @@ priv fn evaluate(name: str, a: [str]) -> str {
             ricemath_combinatorics.prufer_decode(list(a[0]), mut work, mut out) catch { e => return error(e) }
             text(out)
         }
+        "least_rotation" => "${ricemath_combinatorics.least_rotation(list(a[0]))}"
+        "next_necklace" => {
+            let out = list(a[1])
+            let more = ricemath_combinatorics.next_necklace(number(a[0]), mut out) catch { e => return error(e) }
+            "$more:${text(out)}"
+        }
+        "necklace_count" => {
+            let r = ricemath_combinatorics.necklace_count(number(a[0]), number(a[1])) catch { e => return error(e) }
+            decimal(r)
+        }
+        "bracelet_count" => {
+            let r = ricemath_combinatorics.bracelet_count(number(a[0]), number(a[1])) catch { e => return error(e) }
+            decimal(r)
+        }
         "Error" => {
             let e: ricemath_combinatorics.Error = match a[0] {
                 "InvalidInput" => .InvalidInput { name: a[1].clone(), reason: a[2].clone() }
