@@ -182,3 +182,135 @@ exact-number checks and the lint standard checker passed.
 The complete repository gate and coverage jobs were not run in this session.
 The task reserves them for merge tests. Other-language build and lint steps were
 not run; this task changes no implementation in those languages.
+
+## Measured library changes
+
+This section measures the optimization task on the unchanged predecessor in
+an isolated copy at `target/blood-opt/work`. Both library files in that copy
+matched the base before the first timing run. No earlier timing was substituted
+for a local baseline. The compiler version, operating system, architecture,
+limits and offline settings were the same as above. Benchmark inputs, workload
+checksums and coverage were unchanged. All measurements used default settings.
+
+The commands were run in this order:
+
+```sh
+nice -n 10 blood bench bench --save before
+nice -n 10 blood bench bench --save before-repeat
+nice -n 10 blood profile check.main --lines --alloc --runs 2 -- ../table.tsv
+nice -n 10 blood profile check.main --alloc --runs 2 -- ../table.tsv
+# Add the word-dividend fast path; run tests and replay.
+nice -n 10 blood bench bench --compare before --save word-path
+nice -n 10 blood bench bench --compare before --save word-path-repeat
+# Use fallback expressions for necklace failures; run tests and replay.
+nice -n 10 blood bench bench --save after
+nice -n 10 blood bench bench --save after-repeat
+```
+
+Use the memory limit and offline environment stated above for every command.
+`blood --version` returned `blood 0.0.25 (store vintage #e480e909)`.
+The line profile exited 1 because kernel sampling was unavailable. Its complete
+sampling diagnostic was the same as the environment limit above. It still
+reported a 104.74 ms wall median and allocation totals. The allocation-only
+profile exited zero with a 120.38 ms wall median. Both reported 40.7K allocations,
+20.2 MiB allocated and zero buffer copies. The largest named site was still
+`std.split_single_byte`, with 7432 allocations and 1.1 MiB. The site table still
+had an overflow bucket. These profiles do not establish a library allocation
+hotspot. No line-level timing or allocation reduction is claimed.
+
+The slowest end-to-end cases were the count functions. Inspection showed that
+their remainder products repeatedly used 128-step long division even when the
+product fitted in one word. The first change tests `a.hi == 0` and uses native
+word quotient and remainder in that case. The nonzero-divisor assertion and
+all wide-value steps remain. No operation can overflow in the new path.
+The dividend, divisor and mathematical quotient are unchanged. No floating-point
+operation, overflow policy or public signature changed.
+
+After this change alone, bracelet count measured 1521.3–1845.2 ns and necklace
+count measured 1161.0–1202.3 ns. These ranges are far below the baseline ranges
+in the table below. Combination unrank measured 242.3–262.5 ns and permutation
+unrank measured 52.80–59.48 ns. These callers also use the division helper.
+This is the retained speed change. It removes the long-division loop for word
+inputs, rather than relying on a small timing difference.
+
+The second change replaces four explicit `Option` matches in `necklace_term`
+with `?? { fail .Overflow { ... } }`. It retains the same failure construction,
+operation sequence and propagation through `fails` and `?`. Error text is cloned
+only on the failure path. The input buffers elsewhere already borrow slices;
+no new ownership transfer, buffer reuse or service effect was needed here.
+These pure functions do not take a caller-provided service. No `needs` or
+`provide` was added. The fallback form follows the compiler's effects and style
+guides. No extra speed gain is assigned to that change: timing and code layout
+vary too much to separate it from the division change.
+
+### Paired median timings
+
+Units are ns per iteration. Each pair is shown as its observed range, including
+every difference above 10 percent. The columns retain both measured medians.
+Peak RSS was 2.1 MiB, except for set partition unrank at 2.2 MiB.
+
+| Function | Before 1 | Before 2 | Before range | After 1 | After 2 | After range |
+|---|---:|---:|---:|---:|---:|---:|
+| bracelet_count | 28897 | 28636 | 28636–28897 | 1147.2 | 1030.7 | 1030.7–1147.2 |
+| combination_rank | 1240.3 | 976.5 | 976.5–1240.3 | 105.5 | 66.86 | 66.86–105.5 |
+| combination_unrank | 2646.1 | 3221.5 | 2646.1–3221.5 | 272.1 | 208.7 | 208.7–272.1 |
+| compose | 52.52 | 56.20 | 52.52–56.20 | 51.12 | 61.67 | 51.12–61.67 |
+| cycle_type | 59.76 | 54.96 | 54.96–59.76 | 28.35 | 56.71 | 28.35–56.71 |
+| gray_decode | 4.20 | 4.39 | 4.20–4.39 | 2.73 | 4.54 | 2.73–4.54 |
+| gray_encode | 2.71 | 3.23 | 2.71–3.23 | 2.78 | 3.25 | 2.78–3.25 |
+| inverse | 41.78 | 42.60 | 41.78–42.60 | 40.79 | 52.16 | 40.79–52.16 |
+| inversions | 2.96 | 3.57 | 2.96–3.57 | 3.78 | 2.94 | 2.94–3.78 |
+| is_even | 7.58 | 6.24 | 6.24–7.58 | 7.38 | 7.49 | 7.38–7.49 |
+| least_rotation | 32.26 | 33.84 | 32.26–33.84 | 34.06 | 52.93 | 34.06–52.93 |
+| necklace_count | 21856 | 20537 | 20537–21856 | 1173.2 | 836.9 | 836.9–1173.2 |
+| next_combination | 29.83 | 25.52 | 25.52–29.83 | 28.37 | 31.10 | 28.37–31.10 |
+| next_integer_partition | 24.95 | 26.07 | 24.95–26.07 | 29.21 | 14.64 | 14.64–29.21 |
+| next_necklace | 64.93 | 60.21 | 60.21–64.93 | 56.12 | 43.49 | 43.49–56.12 |
+| next_permutation | 27.51 | 17.28 | 17.28–27.51 | 24.81 | 16.52 | 16.52–24.81 |
+| next_set_partition | 19.34 | 28.32 | 19.34–28.32 | 29.31 | 19.33 | 19.33–29.31 |
+| order | 929.2 | 924.8 | 924.8–929.2 | 52.24 | 41.74 | 41.74–52.24 |
+| prufer_decode | 116.7 | 72.43 | 72.43–116.7 | 76.14 | 98.72 | 76.14–98.72 |
+| prufer_encode | 147.0 | 136.0 | 136.0–147.0 | 121.1 | 68.05 | 68.05–121.1 |
+| rank | 2.65 | 2.80 | 2.65–2.80 | 2.95 | 2.86 | 2.86–2.95 |
+| set_partition_rank | 309.5 | 283.0 | 283.0–309.5 | 516.5 | 509.2 | 509.2–516.5 |
+| set_partition_unrank | 665.9 | 722.7 | 665.9–722.7 | 728.7 | 721.9 | 721.9–728.7 |
+| unrank | 1895.6 | 2137.0 | 1895.6–2137.0 | 62.63 | 42.44 | 42.44–62.63 |
+
+Do not infer gains for unrelated callers from this table. In particular, set
+partition rank got slower in these runs even though its implementation and
+arithmetic helpers were unchanged and it does not call division. The processor
+was shared. Code layout and system noise are possible causes; this table does
+not establish which. The count and unrank improvements are much larger than
+the observed ranges. No speed change below that noise was retained. No
+intentional slowdown was accepted for clarity. The fallback-expression change
+has no separate speed claim.
+
+### Unsuccessful trials and remaining scope
+
+`--compare before` was attempted after both kinds of change. The benchmark
+command printed timings, then exited 1 on iteration-dependent checksum
+mismatches. The combined compare/save commands did not write their save tags.
+The separate `--save after` and `--save after-repeat` commands both succeeded.
+The complete minimal reproducer and workaround are in
+`COMPILER-BUGS.md`, section "Calibrated benchmark checksums reject unchanged work".
+Numerical equality is checked by replay, not these iteration checksums.
+Line sampling was also unsuccessful due to the kernel restriction.
+
+No inline, cold, SIMD, thread, buffer or allocation change was tried without
+measurement evidence. No speed trial was retained solely for a small timing
+difference. The work stayed below 3000 changed lines and 30 files. No module
+was stopped at that ceiling. Arithmetic, combination, gray, partition,
+permutation and tree source files were left unchanged. Their callers benefit
+where they use word division. Larger input sizes and full-width division
+remain candidates for later measurement. There are still no new `Not ported`
+entries. All 24 computing functions retain their names and signatures.
+
+### Checks after each kind of change
+
+The added `wide divmod word boundary reconstruction` test first passed on the
+unchanged implementation. It checks 84 combinations of word and wide values,
+divisor boundaries, remainder bounds and exact reconstruction. It adds no
+fixture value. After the fast path, 64 tests passed and replay compared 3896
+lines. After the fallback-expression change, 64 tests passed and replay again
+compared 3896 lines. Existing overflow, large-count and invalid-input checks
+were preserved. No Rust source, expected result or table input was changed.
