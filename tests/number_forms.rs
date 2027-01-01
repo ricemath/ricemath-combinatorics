@@ -61,11 +61,13 @@ fn check_rejects_new_functions_and_open_cells() {
     fs::write(&source, format!("{text}\npub fn twice(x: f64) -> f64 {{}}\n")).unwrap();
     let stale = run(&["--check", "--complete"]);
     assert!(!stale.status.success());
-    assert!(String::from_utf8_lossy(&stale.stdout).contains("a.tsv: is old"));
+    let stale_text = format!("{}{}", String::from_utf8_lossy(&stale.stdout), String::from_utf8_lossy(&stale.stderr));
+    assert!(stale_text.contains("a.tsv: is old"), "{stale_text}");
     assert!(run(&["--write", "a"]).status.success());
     assert!(run(&["--join"]).status.success());
     let incomplete = run(&["--check", "--complete"]);
     assert!(!incomplete.status.success());
-    assert!(String::from_utf8_lossy(&incomplete.stdout).contains("twice: replace the `?`"));
+    let incomplete_text = format!("{}{}", String::from_utf8_lossy(&incomplete.stdout), String::from_utf8_lossy(&incomplete.stderr));
+    assert!(incomplete_text.contains("twice: replace the `?`"), "{incomplete_text}");
     let _ = fs::remove_dir_all(root);
 }
