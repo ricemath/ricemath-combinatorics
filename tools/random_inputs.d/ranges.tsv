@@ -1,0 +1,3 @@
+function	input	low	high	kind	reason	check
+gray_encode	value	0	18446744073709551615	integer	All uint64 values are valid.	status
+gray_decode	code	0	18446744073709551615	integer	All uint64 values are valid.	status
