@@ -2,9 +2,9 @@ namespace ricemath_combinatorics
 
 priv fn arithmetic_validate(p: [u64], name: str) -> () fails { Error } {
     for i in 0u64..p.len() {
-        if p[i] >= p.len() { fail .InvalidInput { name: name, reason: "must hold each of 0..n one time" } }
+        if p[i] >= p.len() { fail .InvalidInput { name: name.clone(), reason: "must hold each of 0..n one time" } }
         for j in 0u64..i {
-            if p[j] == p[i] { fail .InvalidInput { name: name, reason: "must hold each of 0..n one time" } }
+            if p[j] == p[i] { fail .InvalidInput { name: name.clone(), reason: "must hold each of 0..n one time" } }
         }
     }
 }
