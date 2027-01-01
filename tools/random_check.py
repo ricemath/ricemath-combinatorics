@@ -16,10 +16,10 @@ import secrets
 import struct
 import sys
 import tempfile
-from types import SimpleNamespace
-from unittest.mock import patch
 from dataclasses import dataclass
 from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 PREFIX = "rm_combinatorics_"
@@ -62,7 +62,8 @@ def parse_header(text: str) -> Schema:
     """Read declarations; never guess the layout of an unsupported structure."""
     text = re.sub(r"/\*.*?\*/|//[^\n]*", "", text, flags=re.DOTALL)
     types, kinds = dict(TYPES), {}
-    for tag, body, alias in re.findall(r"typedef\s+struct\s+(\w+)\s*{(.*?)}\s*(\w+);", text, re.DOTALL):
+    structs = re.findall(r"typedef\s+struct\s+(\w+)\s*{(.*?)}\s*(\w+);", text, re.DOTALL)
+    for tag, body, alias in structs:
         fields = re.findall(r"(\w+)\s+(\w+)\s*;", body)
         names = [name for _, name in fields]
         kind = "ratio" if names in (["numerator", "denominator"], ["num", "den"]) else ""
@@ -398,10 +399,161 @@ def main(argv: list[str] | None = None) -> int:
     return result
 
 
+class StandInCall:
+    """A small C ABI stand-in with controlled errors and wrong results."""
+
+    def __init__(self, func: Function, schema: Schema) -> None:
+        """Set the declared result type and fault controls."""
+        self.func = func
+        self.schema = schema
+        self.reject = 0
+        self.calls = 0
+        self.wrong = 0
+
+    def __call__(self, *args: object) -> int:
+        """Write the first input through the declared C output pointer."""
+        self.calls += 1
+        if self.calls <= self.reject:
+            return 1
+        ctype = self.func.inputs[0][0]
+        first = args[0] if ctype in self.schema.kinds else args[0].value
+        value = numeric(first, ctype, self.schema) + self.wrong
+        result_type = self.schema.types[self.func.result]
+        target = ctypes.cast(args[len(self.func.inputs)], ctypes.POINTER(result_type)).contents
+        if self.schema.kinds.get(self.func.result) == "uncertain":
+            target.value = value
+            target.standard_uncertainty = 0
+        elif self.schema.kinds.get(self.func.result) == "ratio":
+            target.numerator, target.denominator = first.numerator, first.denominator
+        else:
+            target.value = value
+        return 0
+
+
+def stand_in(root: Path) -> tuple[Schema, SimpleNamespace]:
+    """Build a tiny scalar C API and its permitted input sources."""
+    header = """
+    typedef struct ratio { int64_t numerator; int64_t denominator; } ratio;
+    typedef struct uncertain { double value; double standard_uncertainty; } uncertain;
+    int32_t rm_combinatorics_sample(double x, double* out, void* detail);
+    int32_t rm_combinatorics_sample_f32(float x, float* out, void* detail);
+    int32_t rm_combinatorics_sample_u(uncertain x, uncertain* out, void* detail);
+    int32_t rm_combinatorics_sample_ratio(ratio x, double* out, void* detail);
+    int32_t rm_combinatorics_sample_i64(int64_t x, double* out, void* detail);
+    int32_t rm_combinatorics_vector(const double* x, size_t n, double* out, void* detail);
+    """
+    path = root / "capi/include/ricemath_combinatorics.h"
+    path.parent.mkdir(parents=True)
+    path.write_text(header)
+    schema = parse_header(header)
+    folder = root / "tools/random_inputs.d"
+    folder.mkdir(parents=True)
+    (folder / "ranges.tsv").write_text(
+        "function\tinput\tlow\thigh\tkind\n"
+        "sample\tx\t1\t4\treal\n")
+    (folder / "not-drawn.tsv").write_text(
+        "function\treason\n" + "".join(f"{n}\t{r}\n" for n, r in schema.excluded.items()))
+    library = SimpleNamespace(**{PREFIX + f.name: StandInCall(f, schema) for f in schema.functions})
+    return schema, library
+
+
+def captured_main(args: list[str]) -> tuple[int, str]:
+    """Capture command output without changing the command's error handling."""
+    output = io.StringIO()
+    with contextlib.redirect_stdout(output):
+        status = main(args)
+    return status, output.getvalue()
+
+
+def seed_tests(root: Path) -> None:
+    """Check new seeds, byte-for-byte replay, cells and error diagnostics."""
+    table = root / "cases.tsv"
+    args = ["--count", "3", "--table", str(table)]
+    with patch.dict(os.environ, {"RICEMATH_RANDOM_SEED": "123"}):
+        first = captured_main(args)
+        data = table.read_bytes()
+        assert first[0] == 0, first
+        assert first[1].startswith("random check: seed 123\n")
+        assert captured_main(args) == first
+        assert table.read_bytes() == data
+        assert len(data.splitlines()) == 16
+        assert b"f:" in data
+        assert b"u:d:" in data
+        assert b"r:" in data
+        assert b"i:" in data
+    with patch.dict(os.environ):
+        os.environ.pop("RICEMATH_RANDOM_SEED", None)
+        fresh = captured_main(args)
+        data = table.read_bytes()
+        second = captured_main(args)
+        assert fresh[0] == second[0] == 0
+        assert fresh[1].splitlines()[0] != second[1].splitlines()[0]
+        assert data.splitlines()[1:] != table.read_bytes().splitlines()[1:]
+
+
+def fault_tests(root: Path, schema: Schema, library: SimpleNamespace) -> None:
+    """Wrong results fail; Rust errors retry only up to the fixed bound."""
+    call = library.rm_combinatorics_sample_f32
+    call.wrong = 1
+    with patch.dict(os.environ, {"RICEMATH_RANDOM_SEED": "123"}):
+        status, text = captured_main(["--count", "1"])
+        assert status == 1
+        assert "repeat with RICEMATH_RANDOM_SEED=123" in text
+        for field in ("sample_f32", "inputs=", "actual=", "expected=", "difference=", "limit=", "f:"):
+            assert field in text, text
+    call.wrong = 0
+    call = library.rm_combinatorics_sample
+    call.calls, call.reject = 0, 1
+    with contextlib.redirect_stdout(io.StringIO()):
+        check = Check(library, schema, root, 9, 1, io.StringIO(), {}, {})
+        assert run(check) == 0
+    call.calls, call.reject = 0, 100000
+    single = Schema(schema.types, schema.kinds, [schema.functions[0]], schema.excluded)
+    with contextlib.redirect_stdout(io.StringIO()):
+        assert run(Check(library, single, root, 9, 1, io.StringIO(), {}, {})) == 1
+    assert call.calls == MAX_REDRAWS + 1
+    call.reject = 0
+    with patch.object(ctypes, "CDLL", side_effect=OSError("missing C library")):
+        status, text = captured_main(["--count", "1"])
+        assert status == 1
+        assert "missing C library" in text
+    (root / "tools/random_inputs.d/ranges.tsv").write_text("function\tinput\tlow\thigh\tkind\n")
+    status, text = captured_main(["--count", "1"])
+    assert status == 1
+    assert "table has no case" in text
+    assert "no inputs: 5" in text
+
+
+def comparison_tests(schema: Schema) -> None:
+    """Check exact, native, signed zero and uncertainty edge cases."""
+    plain, single, uncertain, ratio, _ = schema.functions
+    assert plain.result == "double"
+    assert compare(single, -0.0, 0.0, schema, {})[0] is False
+    assert compare(single, 1.00001, 1.0, schema, {"sample": {"f32": "native"}})[0]
+    assert not compare(single, 1.01, 1.0, schema, {"sample": {"f32": "native"}})[0]
+    assert compare(ratio, 1e-13, 0.0, schema, {"sample": {"ratio": "exact"}})[0]
+    assert not compare(ratio, 1e-8, 0.0, schema, {"sample": {"ratio": "exact"}})[0]
+    measured = schema.types[uncertain.result]
+    for uncertainty in (-1.0, math.nan, math.inf):
+        assert not compare(uncertain, measured(1, uncertainty), 1, schema, {})[0]
+    assert compare(uncertain, measured(1, 0), 1, schema, {})[0]
+    assert cell(1.0, "double", schema) == "d:3ff0000000000000"
+    assert cell(1.0, "float", schema) == "f:3f800000"
+
+
 def self_test() -> int:
     """Prove replay, fresh entropy, bounded redraws, diagnostics and scalar form rules."""
-    print("random check: self-test pending")
-    return 1
+    with tempfile.TemporaryDirectory() as folder:
+        root = Path(folder)
+        schema, library = stand_in(root)
+        assert len(schema.functions) == 5
+        assert set(schema.excluded) == {"vector"}
+        with patch.dict(globals(), ROOT=root), patch.object(ctypes, "CDLL", return_value=library):
+            seed_tests(root)
+            comparison_tests(schema)
+            fault_tests(root, schema, library)
+    print("random check: self-test passed")
+    return 0
 
 
 if __name__ == "__main__":
