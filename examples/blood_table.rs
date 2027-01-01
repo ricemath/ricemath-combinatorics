@@ -769,7 +769,7 @@ const CASES: &[(&str, &str)] = &[
 
 use ricemath_combinatorics::{Error, combination, gray, permutation, tree};
 
-fn list(text: &str) -> Result<Vec<usize>, Box<dyn std::error::Error>> {
+fn list(text: &str) -> Result<Vec<usize>, Box<dyn core::error::Error>> {
     if text.is_empty() {
         return Ok(Vec::new());
     }
@@ -802,7 +802,7 @@ fn result<T>(r: Result<T, Error>, show: impl FnOnce(T) -> String) -> String {
     }
 }
 
-fn evaluate(name: &str, args: &str) -> Result<String, Box<dyn std::error::Error>> {
+fn evaluate(name: &str, args: &str) -> Result<String, Box<dyn core::error::Error>> {
     let a: Vec<_> = args.split(';').collect();
     let arg = |i| a.get(i).copied().ok_or("missing argument");
     Ok(match name {
@@ -873,7 +873,7 @@ fn evaluate(name: &str, args: &str) -> Result<String, Box<dyn std::error::Error>
     })
 }
 
-fn main() -> Result<(), Box<dyn std::error::Error>> {
+fn main() -> Result<(), Box<dyn core::error::Error>> {
     use std::io::Write;
     let mut out = std::io::BufWriter::new(std::io::stdout().lock());
     for &(name, group) in CASES {

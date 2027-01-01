@@ -52,3 +52,13 @@ for (const [summary, status] of [
   ['picked=0 executed=0 passed=0 failed=0 skipped=0 refused=0', 1],
 ]) assert.equal(run(['--live'], summary).status, status);
 process.stdout.write('Blood native boundary mutation checks: ok\n');
+// A PATH without blood must stop the step before it can print a pass or a skip.
+const absent = spawnSync('/bin/bash', ['-c',
+  'set -euo pipefail; step() { :; }; have() { command -v "$1" >/dev/null; }; . "$1"',
+  'bash', join(repo, 'tools/gate.d/75-blood.sh')], {
+  env: { PATH: root }, encoding: 'utf8', timeout: 5000,
+});
+assert.equal(absent.status, 1);
+assert.match(absent.stdout + absent.stderr, /MISSING TOOL: blood/);
+assert.doesNotMatch(absent.stdout + absent.stderr, /skip|pass/i);
+process.stdout.write('Blood missing compiler check: ok\n');
