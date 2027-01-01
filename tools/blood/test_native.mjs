@@ -28,11 +28,11 @@ const mutate = (path, edit) => {
   assert.equal(result.status, 1, `${path}: mutation passed: ${result.stdout} ${result.stderr}`);
   assert.ok(result.stdout.includes(path), result.stdout);
 };
-for (const path of ['blood/combinatorics/package.blood', 'blood/check/package.blood', 'blood/example/package.blood']) {
+for (const path of ['blood/combinatorics/package.blood', 'blood/check/package.blood', 'blood/example/package.blood', 'blood/bench/package.blood']) {
   mutate(path, s => s.replace('Package {', 'Package { ffi: []'));
 }
 for (const declaration of ['extern fn bad()', 'extern service Bad {}']) {
-  for (const path of ['blood/check/main.blood', 'blood/example/main.blood']) {
+  for (const path of ['blood/check/main.blood', 'blood/example/main.blood', 'blood/bench/benchmarks.blood']) {
     mutate(path, s => `${s}\n${declaration}\n`);
   }
 }

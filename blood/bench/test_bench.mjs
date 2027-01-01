@@ -11,6 +11,16 @@ const source = read('bench/benchmarks.blood');
 const benches = [...source.matchAll(/pub fn bench_(\w+)\(mut b: std.perf.Bencher\) -> u64/g)].map(m => m[1]);
 assert.deepEqual(benches.sort(), names.sort());
 assert.ok(benches.length <= 40);
+// Given fixed inputs, when matched to the Rust table, then every benchmark uses an existing case.
+const rust = readFileSync(new URL('../examples/blood_table.rs', root), 'utf8');
+const cases = new Map();
+for (const [, name, group] of rust.matchAll(/\(\s*"(\w+)",\s*"([^"\n]*)",?\s*\)/g)) {
+  cases.set(name, [...(cases.get(name) ?? []), ...group.split('|')]);
+}
+for (const [, input, name] of source.matchAll(/\/\/ Rust table input: ([^\n]+)\n\/\/\/[^\n]+\npub fn bench_(\w+)/g)) {
+  const tableName = ({ rank: 'permutation_rank', unrank: 'permutation_unrank' })[name] ?? name;
+  assert.ok(cases.get(tableName)?.includes(input), `${name}: unknown Rust table input ${input}`);
+}
 assert.equal([...source.matchAll(/while b.step\(\)/g)].length, benches.length);
 assert.equal([...source.matchAll(/acc = acc.wrapping_add/g)].length, benches.length);
 assert.doesNotMatch(source, /\b(?:needs|fails|extern)\b/);

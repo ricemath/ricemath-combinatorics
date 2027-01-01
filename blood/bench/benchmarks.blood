@@ -6,7 +6,7 @@ pub fn bench_rank(mut b: std.perf.Bencher) -> u64 {
     let acc = 0u64
     while b.step() {
         let items: [u64] = [2u64.black_box(), 0u64, 1u64]
-        let r = ricemath_combinatorics.rank(items) catch { _ => { return 0u64 } }
+        let r = ricemath_combinatorics.rank(items) catch { ricemath_combinatorics.Error.InvalidInput { .. } | ricemath_combinatorics.Error.Length { .. } | ricemath_combinatorics.Error.Overflow { .. } | ricemath_combinatorics.Error.Write => { return 18446744073709551615u64 } }
         acc = acc.wrapping_add(r.lo ^ r.hi)
     }
     acc
@@ -18,7 +18,7 @@ pub fn bench_inversions(mut b: std.perf.Bencher) -> u64 {
     let acc = 0u64
     while b.step() {
         let items: [u64] = [2u64.black_box(), 0u64, 1u64]
-        let r = ricemath_combinatorics.inversions(items) catch { _ => { return 0u64 } }
+        let r = ricemath_combinatorics.inversions(items) catch { ricemath_combinatorics.Error.InvalidInput { .. } | ricemath_combinatorics.Error.Length { .. } | ricemath_combinatorics.Error.Overflow { .. } | ricemath_combinatorics.Error.Write => { return 18446744073709551615u64 } }
         acc = acc.wrapping_add(r)
     }
     acc
@@ -30,7 +30,7 @@ pub fn bench_is_even(mut b: std.perf.Bencher) -> u64 {
     let acc = 0u64
     while b.step() {
         let items: [u64] = [2u64.black_box(), 0u64, 1u64]
-        let r = ricemath_combinatorics.is_even(items) catch { _ => { return 0u64 } }
+        let r = ricemath_combinatorics.is_even(items) catch { ricemath_combinatorics.Error.InvalidInput { .. } | ricemath_combinatorics.Error.Length { .. } | ricemath_combinatorics.Error.Overflow { .. } | ricemath_combinatorics.Error.Write => { return 18446744073709551615u64 } }
         acc = acc.wrapping_add(if r { 1u64 } else { 0u64 })
     }
     acc
@@ -42,7 +42,7 @@ pub fn bench_order(mut b: std.perf.Bencher) -> u64 {
     let acc = 0u64
     while b.step() {
         let items: [u64] = [2u64.black_box(), 0u64, 1u64]
-        let r = ricemath_combinatorics.order(items) catch { _ => { return 0u64 } }
+        let r = ricemath_combinatorics.order(items) catch { ricemath_combinatorics.Error.InvalidInput { .. } | ricemath_combinatorics.Error.Length { .. } | ricemath_combinatorics.Error.Overflow { .. } | ricemath_combinatorics.Error.Write => { return 18446744073709551615u64 } }
         acc = acc.wrapping_add(r.lo ^ r.hi)
     }
     acc
@@ -55,7 +55,7 @@ pub fn bench_inverse(mut b: std.perf.Bencher) -> u64 {
     while b.step() {
         let items: [u64] = [2u64.black_box(), 0u64, 1u64]
         let out = Vec.filled<u64>(3u64, 0u64)
-        ricemath_combinatorics.inverse(items, mut out) catch { _ => { return 0u64 } }
+        ricemath_combinatorics.inverse(items, mut out) catch { ricemath_combinatorics.Error.InvalidInput { .. } | ricemath_combinatorics.Error.Length { .. } | ricemath_combinatorics.Error.Overflow { .. } | ricemath_combinatorics.Error.Write => { return 18446744073709551615u64 } }
         acc = acc.wrapping_add(out[0] ^ out[1] ^ out[2])
     }
     acc
@@ -68,7 +68,7 @@ pub fn bench_cycle_type(mut b: std.perf.Bencher) -> u64 {
     while b.step() {
         let items: [u64] = [2u64.black_box(), 0u64, 1u64]
         let out = Vec.filled<u64>(3u64, 0u64)
-        let r = ricemath_combinatorics.cycle_type(items, mut out) catch { _ => { return 0u64 } }
+        let r = ricemath_combinatorics.cycle_type(items, mut out) catch { ricemath_combinatorics.Error.InvalidInput { .. } | ricemath_combinatorics.Error.Length { .. } | ricemath_combinatorics.Error.Overflow { .. } | ricemath_combinatorics.Error.Write => { return 18446744073709551615u64 } }
         acc = acc.wrapping_add(r ^ out[0] ^ out[1] ^ out[2])
     }
     acc
@@ -82,7 +82,7 @@ pub fn bench_compose(mut b: std.perf.Bencher) -> u64 {
         let items: [u64] = [2u64.black_box(), 0u64, 1u64]
         let q: [u64] = [0u64, 2u64, 1u64]
         let out = Vec.filled<u64>(5u64, 0u64)
-        ricemath_combinatorics.compose(items, q, mut out) catch { _ => { return 0u64 } }
+        ricemath_combinatorics.compose(items, q, mut out) catch { ricemath_combinatorics.Error.InvalidInput { .. } | ricemath_combinatorics.Error.Length { .. } | ricemath_combinatorics.Error.Overflow { .. } | ricemath_combinatorics.Error.Write => { return 18446744073709551615u64 } }
         acc = acc.wrapping_add(out[0] ^ out[1] ^ out[2])
     }
     acc
@@ -94,7 +94,7 @@ pub fn bench_unrank(mut b: std.perf.Bencher) -> u64 {
     let acc = 0u64
     while b.step() {
         let out = Vec.filled<u64>(3u64, 0u64)
-        ricemath_combinatorics.unrank(ricemath_combinatorics.Wide { hi: 0u64, lo: 4u64.black_box() }, mut out) catch { _ => { return 0u64 } }
+        ricemath_combinatorics.unrank(ricemath_combinatorics.Wide { hi: 0u64, lo: 4u64.black_box() }, mut out) catch { ricemath_combinatorics.Error.InvalidInput { .. } | ricemath_combinatorics.Error.Length { .. } | ricemath_combinatorics.Error.Overflow { .. } | ricemath_combinatorics.Error.Write => { return 18446744073709551615u64 } }
         acc = acc.wrapping_add(out[0] ^ out[1] ^ out[2])
     }
     acc
@@ -142,7 +142,7 @@ pub fn bench_next_necklace(mut b: std.perf.Bencher) -> u64 {
     let acc = 0u64
     while b.step() {
         let items: Vec<u64> = [0u64.black_box(), 0u64, 0u64, 1u64]
-        let r = ricemath_combinatorics.next_necklace(2u64, mut items) catch { _ => { return 0u64 } }
+        let r = ricemath_combinatorics.next_necklace(2u64, mut items) catch { ricemath_combinatorics.Error.InvalidInput { .. } | ricemath_combinatorics.Error.Length { .. } | ricemath_combinatorics.Error.Overflow { .. } | ricemath_combinatorics.Error.Write => { return 18446744073709551615u64 } }
         acc = acc.wrapping_add(items[0] ^ items[items.len() - 1u64] ^ (if r { 1u64 } else { 0u64 }))
     }
     acc
@@ -176,7 +176,7 @@ pub fn bench_combination_rank(mut b: std.perf.Bencher) -> u64 {
     let acc = 0u64
     while b.step() {
         let items: [u64] = [2u64.black_box(), 3u64]
-        let r = ricemath_combinatorics.combination_rank(4u64, items) catch { _ => { return 0u64 } }
+        let r = ricemath_combinatorics.combination_rank(4u64, items) catch { ricemath_combinatorics.Error.InvalidInput { .. } | ricemath_combinatorics.Error.Length { .. } | ricemath_combinatorics.Error.Overflow { .. } | ricemath_combinatorics.Error.Write => { return 18446744073709551615u64 } }
         acc = acc.wrapping_add(r.lo ^ r.hi)
     }
     acc
@@ -188,7 +188,7 @@ pub fn bench_combination_unrank(mut b: std.perf.Bencher) -> u64 {
     let acc = 0u64
     while b.step() {
         let out = Vec.filled<u64>(2u64, 0u64)
-        ricemath_combinatorics.combination_unrank(4u64.black_box(), ricemath_combinatorics.Wide { hi: 0u64, lo: 5u64 }, mut out) catch { _ => { return 0u64 } }
+        ricemath_combinatorics.combination_unrank(4u64.black_box(), ricemath_combinatorics.Wide { hi: 0u64, lo: 5u64 }, mut out) catch { ricemath_combinatorics.Error.InvalidInput { .. } | ricemath_combinatorics.Error.Length { .. } | ricemath_combinatorics.Error.Overflow { .. } | ricemath_combinatorics.Error.Write => { return 18446744073709551615u64 } }
         acc = acc.wrapping_add(out[0] ^ out[1])
     }
     acc
@@ -200,7 +200,7 @@ pub fn bench_set_partition_rank(mut b: std.perf.Bencher) -> u64 {
     let acc = 0u64
     while b.step() {
         let items: [u64] = [0u64.black_box(), 1u64, 0u64]
-        let r = ricemath_combinatorics.set_partition_rank(items) catch { _ => { return 0u64 } }
+        let r = ricemath_combinatorics.set_partition_rank(items) catch { ricemath_combinatorics.Error.InvalidInput { .. } | ricemath_combinatorics.Error.Length { .. } | ricemath_combinatorics.Error.Overflow { .. } | ricemath_combinatorics.Error.Write => { return 18446744073709551615u64 } }
         acc = acc.wrapping_add(r.lo ^ r.hi)
     }
     acc
@@ -212,7 +212,7 @@ pub fn bench_set_partition_unrank(mut b: std.perf.Bencher) -> u64 {
     let acc = 0u64
     while b.step() {
         let out = Vec.filled<u64>(3u64, 0u64)
-        ricemath_combinatorics.set_partition_unrank(ricemath_combinatorics.Wide { hi: 0u64, lo: 2u64.black_box() }, mut out) catch { _ => { return 0u64 } }
+        ricemath_combinatorics.set_partition_unrank(ricemath_combinatorics.Wide { hi: 0u64, lo: 2u64.black_box() }, mut out) catch { ricemath_combinatorics.Error.InvalidInput { .. } | ricemath_combinatorics.Error.Length { .. } | ricemath_combinatorics.Error.Overflow { .. } | ricemath_combinatorics.Error.Write => { return 18446744073709551615u64 } }
         acc = acc.wrapping_add(out[0] ^ out[1] ^ out[2])
     }
     acc
@@ -224,7 +224,7 @@ pub fn bench_next_integer_partition(mut b: std.perf.Bencher) -> u64 {
     let acc = 0u64
     while b.step() {
         let parts: Vec<u64> = [4u64.black_box(), 0u64, 0u64, 0u64]
-        let r = ricemath_combinatorics.next_integer_partition(mut parts, 1u64) catch { _ => { return 0u64 } }
+        let r = ricemath_combinatorics.next_integer_partition(mut parts, 1u64) catch { ricemath_combinatorics.Error.InvalidInput { .. } | ricemath_combinatorics.Error.Length { .. } | ricemath_combinatorics.Error.Overflow { .. } | ricemath_combinatorics.Error.Write => { return 18446744073709551615u64 } }
         acc = acc.wrapping_add(parts[0] ^ (r ?? 0u64))
     }
     acc
@@ -247,7 +247,7 @@ pub fn bench_least_rotation(mut b: std.perf.Bencher) -> u64 {
 pub fn bench_necklace_count(mut b: std.perf.Bencher) -> u64 {
     let acc = 0u64
     while b.step() {
-        let r = ricemath_combinatorics.necklace_count(12u64.black_box(), 1000u64) catch { _ => { return 0u64 } }
+        let r = ricemath_combinatorics.necklace_count(12u64.black_box(), 1000u64) catch { ricemath_combinatorics.Error.InvalidInput { .. } | ricemath_combinatorics.Error.Length { .. } | ricemath_combinatorics.Error.Overflow { .. } | ricemath_combinatorics.Error.Write => { return 18446744073709551615u64 } }
         acc = acc.wrapping_add(r.lo ^ r.hi)
     }
     acc
@@ -258,7 +258,7 @@ pub fn bench_necklace_count(mut b: std.perf.Bencher) -> u64 {
 pub fn bench_bracelet_count(mut b: std.perf.Bencher) -> u64 {
     let acc = 0u64
     while b.step() {
-        let r = ricemath_combinatorics.bracelet_count(12u64.black_box(), 1000u64) catch { _ => { return 0u64 } }
+        let r = ricemath_combinatorics.bracelet_count(12u64.black_box(), 1000u64) catch { ricemath_combinatorics.Error.InvalidInput { .. } | ricemath_combinatorics.Error.Length { .. } | ricemath_combinatorics.Error.Overflow { .. } | ricemath_combinatorics.Error.Write => { return 18446744073709551615u64 } }
         acc = acc.wrapping_add(r.lo ^ r.hi)
     }
     acc
@@ -272,7 +272,7 @@ pub fn bench_prufer_encode(mut b: std.perf.Bencher) -> u64 {
         let edges: [u64] = [0u64.black_box(), 1u64, 0u64, 2u64, 0u64, 3u64]
         let work = Vec.filled<u64>(4u64, 0u64)
         let out = Vec.filled<u64>(2u64, 0u64)
-        ricemath_combinatorics.prufer_encode(4u64, edges, mut work, mut out) catch { _ => { return 0u64 } }
+        ricemath_combinatorics.prufer_encode(4u64, edges, mut work, mut out) catch { ricemath_combinatorics.Error.InvalidInput { .. } | ricemath_combinatorics.Error.Length { .. } | ricemath_combinatorics.Error.Overflow { .. } | ricemath_combinatorics.Error.Write => { return 18446744073709551615u64 } }
         acc = acc.wrapping_add(out[0] ^ out[1])
     }
     acc
@@ -286,7 +286,7 @@ pub fn bench_prufer_decode(mut b: std.perf.Bencher) -> u64 {
         let code: [u64] = [0u64.black_box(), 1u64]
         let work = Vec.filled<u64>(4u64, 0u64)
         let out = Vec.filled<u64>(6u64, 0u64)
-        ricemath_combinatorics.prufer_decode(code, mut work, mut out) catch { _ => { return 0u64 } }
+        ricemath_combinatorics.prufer_decode(code, mut work, mut out) catch { ricemath_combinatorics.Error.InvalidInput { .. } | ricemath_combinatorics.Error.Length { .. } | ricemath_combinatorics.Error.Overflow { .. } | ricemath_combinatorics.Error.Write => { return 18446744073709551615u64 } }
         acc = acc.wrapping_add(out[0] ^ out[1] ^ out[2] ^ out[3] ^ out[4] ^ out[5])
     }
     acc
