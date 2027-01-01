@@ -17,15 +17,19 @@ assert.equal(valid.status, 0, valid.stdout + valid.stderr);
 assert.match(valid.stdout + valid.stderr, new RegExp(`compared ${lines.length} lines`));
 process.stdout.write(valid.stdout + valid.stderr);
 const change = [...lines];
-const fields = change[0].split('\t');
+const changedIndex = change.findIndex(line => line.startsWith('gray_encode\t'));
+assert.ok(changedIndex >= 0);
+const fields = change[changedIndex].split('\t');
 fields[fields.length - 1] = (BigInt(fields.at(-1)) ^ 1n).toString();
-change[0] = fields.join('\t');
+change[changedIndex] = fields.join('\t');
 const unknown = [...lines];
 unknown[0] = unknown[0].replace(/^[^\t]+/, 'unknown_function');
 for (const [name, rows] of [
   ['removed', lines.slice(1)], ['duplicated', [...lines, lines[0]]],
   ['changed-bit', change], ['unknown', unknown],
   ['absent-function', lines.filter(line => !line.startsWith('gray_encode\t'))],
+  ['absent-arithmetic', lines.filter(line => !line.startsWith('inverse\t'))],
+  ['absent-partition', lines.filter(line => !line.startsWith('set_partition_rank\t'))],
 ]) {
   const result = run(name, rows);
   assert.notEqual(result.status, 0, `${name}: accepted corruption`);

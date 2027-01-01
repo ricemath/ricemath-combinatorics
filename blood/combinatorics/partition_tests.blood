@@ -1,0 +1,152 @@
+namespace ricemath_combinatorics
+
+priv fn pt_rank(growth: [u64]) -> Wide {
+    set_partition_rank(growth) catch { e => { assert false; wide_from(0u64) } }
+}
+
+priv fn pt_unrank(rank: Wide, mut out: [u64]) -> str {
+    set_partition_unrank(rank, mut out) catch { e => return e.message() }
+    "ok"
+}
+
+priv fn pt_integer(mut parts: [u64], len: u64) -> str {
+    let next = next_integer_partition(mut parts, len) catch { e => return e.message() }
+    match next { .Some(n) => "$n", .None => "none" }
+}
+
+test "partition rank normal empty and invalid growth" {
+    assert pt_rank([0u64, 1u64, 0u64]).lo == 2u64
+    let empty: Vec<u64> = []
+    assert pt_rank(empty).lo == 0u64
+    for bad in ["1", "0,2", "0,1,3", "0,18446744073709551615"] {
+        let v: Vec<u64> = []
+        for item in bad.split(",") { v.push(item.parse_u64() ?? 0u64) }
+        let msg = set_partition_rank(v) catch { e => {
+            assert e.message() == "growth: must be a restricted growth string with at most 25 items"
+            wide_from(99u64)
+        } }
+        assert msg.lo == 99u64
+        assert !next_set_partition(mut v)
+        assert v[v.len() - 1u64] == (bad.split(",")[v.len() - 1u64].parse_u64() ?? 0u64)
+    }
+    let long = Vec.filled<u64>(26u64, 0u64)
+    let r = set_partition_rank(long) catch { e => { assert e.message() == "growth: must be a restricted growth string with at most 25 items"; wide_from(99u64) } }
+    assert r.lo == 99u64
+    assert !next_set_partition(mut long)
+}
+
+test "partition unrank normal and errors leave buffers unchanged" {
+    let out = Vec.filled<u64>(3u64, 7u64)
+    assert pt_unrank(wide_from(2u64), mut out) == "ok"
+    assert out[0u64] == 0u64 && out[1u64] == 1u64 && out[2u64] == 0u64
+    let empty: Vec<u64> = []
+    assert pt_unrank(wide_from(0u64), mut empty) == "ok"
+    for r in [wide_from(1u64), Wide { hi: 18446744073709551615u64, lo: 18446744073709551615u64 }] {
+        assert pt_unrank(r, mut empty) == "rank: must be less than the number of set partitions for out.len()"
+        let long = Vec.filled<u64>(26u64, 7u64)
+        assert pt_unrank(r, mut long) == "out: must have at most 25 items"
+        for x in long { assert x == 7u64 }
+    }
+    let invalid = Vec.filled<u64>(3u64, 7u64)
+    assert pt_unrank(wide_from(5u64), mut invalid) == "rank: must be less than the number of set partitions for out.len()"
+    for x in invalid { assert x == 7u64 }
+}
+
+test "partition successors enumerate ranks and reset" {
+    for n in 0u64..9u64 {
+        let growth = Vec.filled<u64>(n, 0u64)
+        let out = Vec.filled<u64>(n, 7u64)
+        let count = loop (rank: u64 = 0u64) {
+            assert pt_rank(growth).lo == rank
+            assert pt_unrank(wide_from(rank), mut out) == "ok"
+            for i in 0u64..n { assert growth[i] == out[i] }
+            if !next_set_partition(mut growth) { break rank + 1u64 }
+            continue(rank + 1u64)
+        }
+        for x in growth { assert x == 0u64 }
+        assert pt_unrank(wide_from(count), mut out) == "rank: must be less than the number of set partitions for out.len()"
+    }
+}
+
+test "partition ranks at length limit and wide rank rejection" {
+    for n in 9u64..26u64 {
+        let last: Vec<u64> = []
+        for i in 0u64..n { last.push(i) }
+        let end = pt_rank(last)
+        let half = wide_divmod_u64(end, 2u64).0
+        let before = wide_sub(end, wide_from(1u64)) ?? wide_from(0u64)
+        for r in [wide_from(0u64), wide_from(1u64), half, before, end] {
+            let out = Vec.filled<u64>(n, 7u64)
+            assert pt_unrank(r, mut out) == "ok"
+            let actual = pt_rank(out)
+            assert actual.hi == r.hi && actual.lo == r.lo
+            if wide_lt(r, end) {
+                assert next_set_partition(mut out)
+                let next = wide_add(r, wide_from(1u64)) ?? wide_from(0u64)
+                let actual2 = pt_rank(out)
+                assert actual2.hi == next.hi && actual2.lo == next.lo
+            }
+        }
+        let invalid = wide_add(end, wide_from(1u64)) ?? wide_from(0u64)
+        let out = Vec.filled<u64>(n, 7u64)
+        assert pt_unrank(invalid, mut out) == "rank: must be less than the number of set partitions for out.len()"
+        for x in out { assert x == 7u64 }
+    }
+}
+
+test "integer partition normal terminal and empty prefix" {
+    let parts: Vec<u64> = [4u64, 0u64, 0u64, 9u64].to_vec()
+    assert pt_integer(mut parts, 1u64) == "2"
+    assert parts[0u64] == 3u64 && parts[1u64] == 1u64 && parts[3u64] == 9u64
+    assert pt_integer(mut parts, 0u64) == "none"
+    assert parts[0u64] == 3u64 && parts[3u64] == 9u64
+    let ones: Vec<u64> = [1u64, 1u64, 9u64].to_vec()
+    assert pt_integer(mut ones, 2u64) == "none"
+    assert ones[0u64] == 1u64 && ones[1u64] == 1u64 && ones[2u64] == 9u64
+    let max: Vec<u64> = [18446744073709551615u64, 9u64].to_vec()
+    assert pt_integer(mut max, 1u64) == "2"
+    assert max[0u64] == 18446744073709551614u64 && max[1u64] == 1u64
+}
+
+test "integer partition every input and space error" {
+    for bad in ["0", "1,2", "2,0", "18446744073709551615,0"] {
+        let v: Vec<u64> = []
+        for item in bad.split(",") { v.push(item.parse_u64() ?? 0u64) }
+        let len = v.len()
+        assert pt_integer(mut v, len) == "parts: active parts must be positive and nonincreasing"
+        for i in 0u64..len { assert v[i] == (bad.split(",")[i].parse_u64() ?? 0u64) }
+    }
+    let short: Vec<u64> = [3u64].to_vec()
+    assert pt_integer(mut short, 2u64) == "parts: length 1, expected 2"
+    assert pt_integer(mut short, 18446744073709551615u64) == "parts: length 1, expected 18446744073709551615"
+    assert pt_integer(mut short, 1u64) == "parts: length 1, expected 2"
+    assert short[0u64] == 3u64
+}
+
+test "integer successors preserve sum and descend through Rust edges" {
+    for n in [0u64, 10u64, 11u64, 12u64, 16u64] {
+        let parts = Vec.filled<u64>(n, 0u64)
+        if n > 0u64 { parts[0u64] = n }
+        loop (len: u64 = if n == 0u64 { 0u64 } else { 1u64 }) {
+            let before: Vec<u64> = []
+            for x in parts { before.push(x) }
+            let next = next_integer_partition(mut parts, len) catch { e => { assert false; .None } }
+            match next {
+                .None => { for i in 0u64..len { assert parts[i] == 1u64 }; break () }
+                .Some(size) => {
+                    let sum = 0u64
+                    let smaller = false
+                    for i in 0u64..size {
+                        sum = sum + parts[i]
+                        assert parts[i] > 0u64
+                        if i > 0u64 { assert parts[i - 1u64] >= parts[i] }
+                        if i < len && !smaller && parts[i] != before[i] { assert parts[i] < before[i]; smaller = true }
+                    }
+                    assert sum == n && smaller
+                    for i in size..n { assert parts[i] == before[i] }
+                    continue(size)
+                }
+            }
+        }
+    }
+}

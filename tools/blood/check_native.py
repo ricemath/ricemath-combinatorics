@@ -56,7 +56,8 @@ def manifests(root: Path, version: str) -> list[str]:
     """Require the pinned workspace and capability-free library."""
     required = {
         root / "workspace.blood": (
-            'Workspace { members: ["combinatorics", "check"], toolchain: "0.0.25" }'
+            'Workspace { members: ["combinatorics", "check", "example", "bench"], '
+            'toolchain: "0.0.25" }'
         ),
         root / "combinatorics/package.blood": (
             f'Package {{ name: "ricemath_combinatorics", version: "{version}", caps: [] }}'
@@ -66,6 +67,13 @@ def manifests(root: Path, version: str) -> list[str]:
             'deps: [Dep { name: "ricemath_combinatorics" }], caps: [.Env, .Fs, .Stdio] }'
         ),
     }
+    required[root / "example/package.blood"] = (
+        'Package { name: "example", entry: "example.main", '
+        'deps: [Dep { name: "ricemath_combinatorics" }], caps: [.Stdio] }'
+    )
+    required[root / "bench/package.blood"] = (
+        'Package { name: "bench", deps: [Dep { name: "ricemath_combinatorics" }], caps: [] }'
+    )
     return [
         f"{p}: invalid native manifest (version, members, capabilities or dependencies)"
         for p, wanted in required.items()
@@ -120,7 +128,9 @@ def case_faults(root: Path) -> list[str]:
     """Each implemented port needs its own inventory with at least three inputs."""
     ports = set()
     aliases = {"rank": "permutation_rank", "unrank": "permutation_unrank"}
-    for module in ("gray", "permutation", "combination", "tree"):
+    for module in (
+        "gray", "permutation", "combination", "tree", "necklace", "partition", "arithmetic"
+    ):
         path = root / "combinatorics" / f"{module}.blood"
         if path.is_file():
             ports.update(
@@ -170,6 +180,22 @@ def live(text: str, count: int) -> bool:
     )
 
 
+def gate_faults(path: Path) -> list[str]:
+    """Only the independent text-table writer may invoke Rust in the Blood step."""
+    allowed = "cargo run --offline --locked --quiet --example blood_table > target/blood/table.tsv"
+    errors = []
+    for line in path.read_text().splitlines():
+        code = line.strip()
+        if code.startswith("#"):
+            continue
+        if re.search(r"\b(?:cargo|rustc|cc|gcc|clang|cmake|make)\b", code) and code != allowed:
+            errors.append(f"{path}: foreign library build or link is forbidden")
+        libraries = r"LIBRARY_PATH|LD_PRELOAD|\bcapi\b|\bffi\b|\.a\b|\.so\b|\.dll\b|\.dylib\b"
+        if re.search(libraries, code):
+            errors.append(f"{path}: foreign library path or link is forbidden")
+    return errors
+
+
 def main() -> int:
     """Check manifests or a live test summary supplied on standard input."""
     root = Path("blood")
@@ -186,7 +212,7 @@ def main() -> int:
         print(f"Blood: {count} live tests verified")
         return 0
     version = tomllib.loads(Path("Cargo.toml").read_text())["package"]["version"]
-    errors = faults(root, version)
+    errors = faults(root, version) + gate_faults(Path("tools/gate.d/75-blood.sh"))
     print("\n".join(errors) or "Blood native package checks: ok")
     return int(bool(errors))
 

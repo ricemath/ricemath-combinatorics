@@ -1,0 +1,138 @@
+namespace ricemath_combinatorics
+
+priv fn necklace_rotated(index: u64, offset: u64, len: u64) -> u64 {
+    if offset >= len - index { offset - (len - index) } else { index + offset }
+}
+
+/// Finds where the smallest rotation of a list starts.
+pub fn least_rotation(items: [u64]) -> u64 {
+    let n = items.len()
+    loop (i: u64 = 0u64, j: u64 = 1u64, offset: u64 = 0u64) {
+        if !(i < n && j < n && offset < n) { break if i < j { i } else { j } }
+        let a = items[necklace_rotated(i, offset, n)]
+        let b = items[necklace_rotated(j, offset, n)]
+        if a == b {
+            continue(i, j, offset + 1u64)
+        } else if a > b {
+            let i2 = i + offset + 1u64
+            continue(if i2 <= j { j + 1u64 } else { i2 }, j, 0u64)
+        } else {
+            let j2 = j + offset + 1u64
+            continue(i, if j2 <= i { i + 1u64 } else { j2 }, 0u64)
+        }
+    }
+}
+
+priv fn necklace_alphabet(k: u64) -> () fails { Error } {
+    if k == 0u64 {
+        fail .InvalidInput { name: "k", reason: "must be positive" }
+    }
+}
+
+/// Steps to the next necklace in dictionary order.
+pub fn next_necklace(k: u64, mut items: [u64]) -> bool fails { Error } {
+    necklace_alphabet(k)?
+    let len = items.len()
+    let outside = loop (i: u64 = 0u64) {
+        if i == len { break false }
+        if items[i] >= k { break true }
+        continue(i + 1u64)
+    }
+    if outside || least_rotation(items) != 0u64 {
+        fail .InvalidInput { name: "items", reason: "must be a least rotation with symbols below k" }
+    }
+    loop {
+        let index = loop (i: u64 = len) {
+            if i == 0u64 { break len }
+            if items[i - 1u64] < k - 1u64 { break i - 1u64 }
+            continue(i - 1u64)
+        }
+        if index == len {
+            loop (j: u64 = 0u64) {
+                if j == len { break () }
+                items[j] = 0u64
+                continue(j + 1u64)
+            }
+            return false
+        }
+        items[index] = items[index] + 1u64
+        let period = index + 1u64
+        loop (j: u64 = period) {
+            if j == len { break () }
+            items[j] = items[j % period]
+            continue(j + 1u64)
+        }
+        if len % period == 0u64 { return true }
+    }
+}
+
+priv fn necklace_totient(n0: u64) -> u64 {
+    loop (n: u64 = n0, result: u64 = n0, p: u64 = 2u64) {
+        if p > n / p {
+            break if n > 1u64 { result - result / n } else { result }
+        }
+        if n % p == 0u64 {
+            let r2 = result - result / p
+            let n2 = loop (m: u64 = n) {
+                if m % p != 0u64 { break m }
+                continue(m / p)
+            }
+            continue(n2, r2, p + 1u64)
+        } else {
+            continue(n, result, p + 1u64)
+        }
+    }
+}
+
+// One positive Burnside term as quotient and remainder. `whole` and `remainder`
+// are the running sum. `divisor` is at most 510, so the remainder fits a word.
+priv fn necklace_term(whole: Wide, remainder: u64, divisor: u64, k: u64, exponent: u64, weight: u64, function: str) -> (Wide, u64) fails { Error } {
+    let (q, r) = loop (idx: u64 = 0u64, q: Wide = wide_from(1u64 / divisor), r: u64 = 1u64 % divisor) {
+        if idx > exponent { break (q, r) }
+        let factor = if idx < exponent { k } else { weight }
+        let (pq, pr) = wide_divmod_u64(wide_mul64(r, factor), divisor)
+        let m = wide_mul_u64(q, factor) ?? { fail .Overflow { function: function.clone() } }
+        let q2 = wide_add(m, pq) ?? { fail .Overflow { function: function.clone() } }
+        continue(idx + 1u64, q2, pr)
+    }
+    let rem = remainder + r
+    let (carry, rem2) = wide_divmod_u64(wide_from(rem), divisor)
+    let s1 = wide_add(whole, q) ?? { fail .Overflow { function: function.clone() } }
+    let s2 = wide_add(s1, carry) ?? { fail .Overflow { function: function.clone() } }
+    (s2, rem2)
+}
+
+priv fn necklace_sum(n: u64, k: u64, reflection: bool, function: str) -> Wide fails { Error } {
+    necklace_alphabet(k)?
+    if n == 0u64 || k == 1u64 { return wide_from(1u64) }
+    // For n >= 256, 2^n / (2n) already exceeds the 128-bit range.
+    if n >= 256u64 { fail .Overflow { function: function.clone() } }
+    let divisor = if reflection { n * 2u64 } else { n }
+    let (w1, r1) = loop (d: u64 = 1u64, whole: Wide = wide_from(0u64), rem: u64 = 0u64) {
+        if d > n { break (whole, rem) }
+        if n % d == 0u64 {
+            let (w, r) = necklace_term(whole, rem, divisor, k, n / d, necklace_totient(d), function)?
+            continue(d + 1u64, w, r)
+        } else {
+            continue(d + 1u64, whole, rem)
+        }
+    }
+    if !reflection { return w1 }
+    if n % 2u64 == 1u64 {
+        let (w, _) = necklace_term(w1, r1, divisor, k, n / 2u64 + 1u64, n, function)?
+        return w
+    }
+    let (w2, r2) = necklace_term(w1, r1, divisor, k, n / 2u64 + 1u64, n / 2u64, function)?
+    let (w3, _) = necklace_term(w2, r2, divisor, k, n / 2u64, n / 2u64, function)?
+    w3
+}
+
+/// Counts the necklaces of length `n` that use `k` symbols.
+pub fn necklace_count(n: u64, k: u64) -> Wide fails { Error } {
+    necklace_sum(n, k, false, "necklace_count")?
+}
+
+/// Counts the bracelets of length `n` that use `k` symbols.
+pub fn bracelet_count(n: u64, k: u64) -> Wide fails { Error } {
+    necklace_sum(n, k, true, "bracelet_count")?
+}

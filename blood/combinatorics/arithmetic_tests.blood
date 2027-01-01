@@ -1,0 +1,124 @@
+namespace ricemath_combinatorics
+
+priv fn arithmetic_status(name: str, p: [u64], q: [u64], mut out: [u64]) -> str {
+    match name {
+        "inverse" => { inverse(p, mut out) catch { e => return e.message() }; "ok" }
+        "compose" => { compose(p, q, mut out) catch { e => return e.message() }; "ok" }
+        "cycle_type" => { let n = cycle_type(p, mut out) catch { e => return e.message() }; "$n" }
+        "inversions" => { let n = inversions(p) catch { e => return e.message() }; "$n" }
+        "is_even" => { let b = is_even(p) catch { e => return e.message() }; "$b" }
+        _ => { let n = order(p) catch { e => return e.message() }; "${n.hi}:${n.lo}" }
+    }
+}
+
+test "arithmetic normal cases and output tails" {
+    let p = [2u64, 0u64, 1u64]
+    let out = Vec.filled<u64>(5u64, 99u64)
+    assert arithmetic_status("inverse", p, [], mut out) == "ok"
+    assert out[0] == 1u64 && out[1] == 2u64 && out[2] == 0u64 && out[3] == 99u64
+    assert arithmetic_status("compose", p, [1u64, 2u64, 0u64], mut out) == "ok"
+    assert out[0] == 0u64 && out[1] == 1u64 && out[2] == 2u64 && out[3] == 99u64
+    assert arithmetic_status("inversions", p, [], mut out) == "2"
+    assert arithmetic_status("is_even", p, [], mut out) == "true"
+    assert arithmetic_status("order", p, [], mut out) == "0:3"
+    assert arithmetic_status("cycle_type", [1u64, 0u64, 3u64, 4u64, 2u64], [], mut out) == "2"
+    assert out[0] == 3u64 && out[1] == 2u64 && out[3] == 99u64
+}
+
+test "arithmetic empty identity and odd permutations" {
+    let out = Vec.filled<u64>(0u64, 0u64)
+    assert arithmetic_status("inverse", [], [], mut out) == "ok"
+    assert arithmetic_status("compose", [], [], mut out) == "ok"
+    assert arithmetic_status("cycle_type", [], [], mut out) == "0"
+    assert arithmetic_status("inversions", [], [], mut out) == "0"
+    assert arithmetic_status("is_even", [], [], mut out) == "true"
+    assert arithmetic_status("order", [], [], mut out) == "0:1"
+    assert arithmetic_status("is_even", [1u64, 0u64], [], mut out) == "false"
+    assert arithmetic_status("inversions", [2u64, 1u64, 0u64], [], mut out) == "3"
+}
+
+test "arithmetic invalid arguments and check order" {
+    let out = Vec.filled<u64>(3u64, 99u64)
+    for name in ["inverse", "compose", "cycle_type", "inversions", "is_even", "order"] {
+        for bad in [[0u64, 0u64], [0u64, 2u64], [0u64, 18446744073709551615u64]] {
+            assert arithmetic_status(name, bad, [], mut out) == "p: must hold each of 0..n one time"
+            assert out[0] == 99u64 && out[1] == 99u64 && out[2] == 99u64
+        }
+    }
+    assert arithmetic_status("compose", [0u64, 1u64], [0u64], mut out) == "q: length 1, expected 2"
+    assert arithmetic_status("compose", [0u64], [0u64, 1u64], mut out) == "q: length 2, expected 1"
+    assert arithmetic_status("compose", [0u64, 1u64], [0u64, 0u64], mut out) == "q: must hold each of 0..n one time"
+    for size in 0u64..3u64 {
+        let small = Vec.filled<u64>(size, 99u64)
+        for name in ["inverse", "compose"] {
+            assert arithmetic_status(name, [1u64, 2u64, 0u64], [1u64, 2u64, 0u64], mut small) == "out: length $size, expected 3"
+            for v in small { assert v == 99u64 }
+        }
+    }
+    let small = Vec.filled<u64>(2u64, 99u64)
+    assert arithmetic_status("cycle_type", [0u64, 1u64, 2u64], [], mut small) == "out: length 2, expected 3"
+    assert small[0] == 99u64 && small[1] == 99u64
+    let one = Vec.filled<u64>(1u64, 99u64)
+    assert arithmetic_status("cycle_type", [1u64, 2u64, 0u64], [], mut one) == "1"
+    assert one[0] == 3u64
+}
+
+test "arithmetic inverse properties beyond fixture sizes" {
+    for n in [0u64, 5u64, 6u64, 11u64, 35u64, 64u64, 127u64] {
+        let p = Vec.filled<u64>(n, 0u64)
+        for i in 0u64..n { p[i] = i }
+        let inv = Vec.filled<u64>(n, 0u64)
+        let out = Vec.filled<u64>(n, 0u64)
+        for round in 0u64..n {
+            let j = (round * 17u64 + 3u64) % n
+            let t = p[round]; p[round] = p[j]; p[j] = t
+            assert arithmetic_status("inverse", p, [], mut inv) == "ok"
+            assert arithmetic_status("compose", p, inv, mut out) == "ok"
+            for i in 0u64..n { assert out[i] == i }
+            assert arithmetic_status("compose", inv, p, mut out) == "ok"
+            for i in 0u64..n { assert out[i] == i }
+            let count = cycle_type(p, mut out) ?? 0u64
+            let total = 0u64
+            for i in 0u64..count {
+                total = total + out[i]
+                if i > 0u64 { assert out[i - 1u64] >= out[i] }
+            }
+            assert total == n
+            assert (is_even(p) ?? false) == ((n - count) % 2u64 == 0u64)
+            assert (inversions(p) ?? 0u64) == (inversions(inv) ?? 1u64)
+            let period = order(p) ?? wide_from(0u64)
+            assert period.hi != 0u64 || period.lo != 0u64
+            for i in 0u64..count {
+                let (_, remainder) = wide_divmod_u64(period, out[i])
+                assert remainder == 0u64
+            }
+        }
+    }
+}
+
+test "arithmetic order two words and overflow" {
+    let p: Vec<u64> = []
+    let expected = wide_from(1u64)
+    let overflowed = false
+    for length in 2u64..132u64 {
+        let prime = true
+        for d in 2u64..length { if length % d == 0u64 { prime = false } }
+        if !prime { continue }
+        let start = p.len()
+        for i in 0u64..length { p.push(start + (i + 1u64) % length) }
+        match wide_mul_u64(expected, length) {
+            .Some(w) => {
+                expected = w
+                let actual = order(p) ?? wide_from(0u64)
+                assert actual.hi == expected.hi && actual.lo == expected.lo
+            }
+            .None => {
+                let out = Vec.filled<u64>(0u64, 0u64)
+                assert arithmetic_status("order", p, [], mut out) == "order: the value does not fit"
+                overflowed = true
+                break
+            }
+        }
+    }
+    assert overflowed
+}

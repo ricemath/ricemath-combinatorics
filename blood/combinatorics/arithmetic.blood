@@ -1,0 +1,115 @@
+namespace ricemath_combinatorics
+
+priv fn arithmetic_validate(p: [u64], name: str) -> () fails { Error } {
+    for i in 0u64..p.len() {
+        if p[i] >= p.len() { fail .InvalidInput { name: name.clone(), reason: "must hold each of 0..n one time" } }
+        for j in 0u64..i {
+            if p[j] == p[i] { fail .InvalidInput { name: name.clone(), reason: "must hold each of 0..n one time" } }
+        }
+    }
+}
+
+priv fn arithmetic_capacity(out: [u64], expected: u64) -> () fails { Error } {
+    if out.len() < expected { fail .Length { name: "out", expected: expected, found: out.len() } }
+}
+
+// Only the smallest point of a validated cycle gives its length.
+priv fn arithmetic_cycle(p: [u64], start: u64) -> u64 {
+    loop (current: u64 = start, length: u64 = 0u64) {
+        let next = p[current]
+        if next <= start { break if next == start { length + 1u64 } else { 0u64 } }
+        continue(next, length + 1u64)
+    }
+}
+
+/// Write `out[p[i]] = i`. Invalid `p` or a short output fails before writing.
+/// Example: `inverse([2, 0, 1], out)` writes `[1, 2, 0]`. Tested in arithmetic_tests.
+pub fn inverse(p: [u64], mut out: [u64]) -> () fails { Error } {
+    arithmetic_validate(p, "p")?
+    arithmetic_capacity(out, p.len())?
+    for i in 0u64..p.len() { out[p[i]] = i }
+}
+
+/// Write `out[i] = p[q[i]]`. Check `p`, `q` length, `q`, then output capacity.
+/// Example: `compose([2, 0, 1], [1, 2, 0], out)` writes `[0, 1, 2]`. Tested in arithmetic_tests.
+pub fn compose(p: [u64], q: [u64], mut out: [u64]) -> () fails { Error } {
+    arithmetic_validate(p, "p")?
+    if q.len() != p.len() { fail .Length { name: "q", expected: p.len(), found: q.len() } }
+    arithmetic_validate(q, "q")?
+    arithmetic_capacity(out, p.len())?
+    for i in 0u64..q.len() { out[i] = p[q[i]] }
+}
+
+/// Count inverted pairs. Fail for invalid `p` or a count above the u64 limit.
+/// Example: `inversions([2, 0, 1])` gives `2`. Tested in arithmetic_tests.
+pub fn inversions(p: [u64]) -> u64 fails { Error } {
+    arithmetic_validate(p, "p")?
+    let count = 0u64
+    for i in 0u64..p.len() {
+        for j in i + 1u64..p.len() {
+            if p[i] > p[j] {
+                if count == 18446744073709551615u64 { fail .Overflow { function: "inversions" } }
+                count = count + 1u64
+            }
+        }
+    }
+    count
+}
+
+/// True for even permutations, including the empty one. Fail for invalid `p`.
+/// Example: `is_even([2, 0, 1])` gives `true`. Tested in arithmetic_tests.
+pub fn is_even(p: [u64]) -> bool fails { Error } {
+    arithmetic_validate(p, "p")?
+    let count = 0u64
+    for i in 0u64..p.len() { if arithmetic_cycle(p, i) != 0u64 { count = count + 1u64 } }
+    (p.len() - count) % 2u64 == 0u64
+}
+
+/// Write cycle lengths largest first and return their count. Leave the tail intact.
+/// Invalid `p` or output shorter than the cycle count fails before writing.
+/// Example: `cycle_type([1, 0, 3, 4, 2], out)` writes `[3, 2]` and gives `2`. Tested in arithmetic_tests.
+pub fn cycle_type(p: [u64], mut out: [u64]) -> u64 fails { Error } {
+    arithmetic_validate(p, "p")?
+    let count = 0u64
+    for i in 0u64..p.len() { if arithmetic_cycle(p, i) != 0u64 { count = count + 1u64 } }
+    arithmetic_capacity(out, count)?
+    let written = 0u64
+    for i in 0u64..p.len() {
+        let length = arithmetic_cycle(p, i)
+        if length != 0u64 {
+            // Insert into the descending prefix without changing unwritten slots.
+            let at = loop (j: u64 = written) {
+                if j == 0u64 || out[j - 1u64] >= length { break j }
+                out[j] = out[j - 1u64]
+                continue(j - 1u64)
+            }
+            out[at] = length
+            written = written + 1u64
+        }
+    }
+    count
+}
+
+/// Return the least common multiple of cycle lengths; the empty order is one.
+/// Fail for invalid `p` or a result that exceeds 128 bits.
+/// Example: `order([2, 0, 1])` gives `Wide { hi: 0, lo: 3 }`. Tested in arithmetic_tests.
+pub fn order(p: [u64]) -> Wide fails { Error } {
+    arithmetic_validate(p, "p")?
+    let result = wide_from(1u64)
+    for i in 0u64..p.len() {
+        let length = arithmetic_cycle(p, i)
+        if length == 0u64 { continue }
+        // gcd(result, length) fits in a word. First reduce the wide operand.
+        let (_, remainder) = wide_divmod_u64(result, length)
+        let divisor = loop (a: u64 = length, b: u64 = remainder) {
+            if b == 0u64 { break a }
+            continue(b, a % b)
+        }
+        let (quotient, _) = wide_divmod_u64(result, divisor)
+        result = match wide_mul_u64(quotient, length) {
+            .Some(w) => w
+            .None => fail .Overflow { function: "order" }
+        }
+    }
+    result
+}

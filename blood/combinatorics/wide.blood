@@ -58,9 +58,11 @@ priv fn wide_mul_u64(a: Wide, b: u64) -> Option<Wide> {
     wide_add(Wide { hi: high.lo, lo: 0u64 }, low)
 }
 
-/// Quotient and remainder by a non-zero word (bitwise long division).
+/// Quotient and remainder by a non-zero word; long division for wide values.
 priv fn wide_divmod_u64(a: Wide, d: u64) -> (Wide, u64) {
     assert d != 0u64
+    // A word dividend needs no bitwise long division. Keep the wide fallback.
+    if a.hi == 0u64 { return (wide_from(a.lo / d), a.lo % d) }
     loop (i: u64 = 0u64, q: Wide = Wide { hi: 0u64, lo: 0u64 }, r: u64 = 0u64) {
         if i == 128u64 { break (q, r) }
         let bit: u64 = if i < 64u64 { (a.hi >> (63u64 - i)) & 1u64 } else { (a.lo >> (127u64 - i)) & 1u64 }
