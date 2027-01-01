@@ -148,6 +148,10 @@ The profiler grouped 30028 allocations and 16.6 MiB under `<overflow>` because
 its site table was full or reached its 64 KiB cap. These figures cannot attribute
 all allocations to individual functions.
 
+The allocation-only command exited zero. Its wall median was 99.55 ms, with
+the same rounded allocation totals and zero buffer copies. These wall medians
+span 99.55–117.25 ms; the commands have different sampling options.
+
 Line sampling was attempted, but the command exited 1 with
 `profiler_unavailable`. The kernel has `kernel.perf_event_paranoid=4`.
 The diagnostic said `perf record exited with status 255: Missing support for
