@@ -499,7 +499,8 @@ def fault_tests(root: Path, schema: Schema, library: SimpleNamespace) -> None:
         status, text = captured_main(["--count", "1"])
         assert status == 1
         assert "repeat with RICEMATH_RANDOM_SEED=123" in text
-        for field in ("sample_f32", "inputs=", "actual=", "expected=", "difference=", "limit=", "f:"):
+        for field in ("sample_f32", "inputs=", "actual=", "expected=",
+                      "difference=", "limit=", "f:"):
             assert field in text, text
     call.wrong = 0
     call = library.rm_combinatorics_sample

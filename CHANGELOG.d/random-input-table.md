@@ -1,0 +1,1 @@
+- Add new random C scalar inputs on each gate run, seed replay, number-form checks and bit-exact tables.

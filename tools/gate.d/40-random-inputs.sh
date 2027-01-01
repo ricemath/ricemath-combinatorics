@@ -6,5 +6,4 @@ python3 -I tools/random_check.py --self-test
 WORK=$(mktemp -d)
 python3 -I tools/random_check.py --table "$WORK/random.tsv"
 # The command must produce at least one data row, not only the seed.
-[ -s "$WORK/random.tsv" ]
-[ "$(wc -l < "$WORK/random.tsv")" -gt 1 ]
+python3 -I -c 'import pathlib, sys; lines = pathlib.Path(sys.argv[1]).read_text().splitlines(); assert len(lines) > 1 and any(line and not line.startswith("#") for line in lines), "random table has no case"' "$WORK/random.tsv"
