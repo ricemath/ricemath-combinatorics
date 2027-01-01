@@ -8,6 +8,8 @@ import { join } from 'node:path';
 const repo = new URL('../../', import.meta.url).pathname;
 const root = mkdtempSync(join(tmpdir(), 'blood-native-'));
 mkdirSync(join(root, 'tools', 'blood'), { recursive: true });
+mkdirSync(join(root, 'tools', 'gate.d'), { recursive: true });
+cpSync(join(repo, 'tools/gate.d/75-blood.sh'), join(root, 'tools/gate.d/75-blood.sh'));
 cpSync(join(repo, 'tools/blood/check_native.py'), join(root, 'tools/blood/check_native.py'));
 cpSync(join(repo, 'Cargo.toml'), join(root, 'Cargo.toml'));
 cpSync(join(repo, 'blood'), join(root, 'blood'), {
@@ -108,3 +110,10 @@ for (const line of readFileSync(join(repo, 'tests/fixtures/values.tsv'), 'utf8')
     `${name}: missing fixture input ${args}`);
 }
 process.stdout.write('Blood three-module function and fixture input coverage: ok\n');
+
+for (const command of ['cargo build -p ricemath-combinatorics-capi',
+  'cc example.c -lricemath_combinatorics', 'export LD_LIBRARY_PATH=target/release',
+  'blood build example.main target/release/library.a']) {
+  mutate('tools/gate.d/75-blood.sh', s => `${s}\n${command}\n`);
+}
+process.stdout.write('Blood gate rejects foreign library builds and paths: ok\n');
