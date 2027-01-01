@@ -186,7 +186,8 @@ def gate_faults(path: Path) -> list[str]:
             continue
         if re.search(r"\b(?:cargo|rustc|cc|gcc|clang|cmake|make)\b", code) and code != allowed:
             errors.append(f"{path}: foreign library build or link is forbidden")
-        if re.search(r"(?:LIBRARY_PATH|LD_PRELOAD|\bcapi\b|\bffi\b|\.a\b|\.so\b|\.dll\b|\.dylib\b)", code):
+        libraries = r"LIBRARY_PATH|LD_PRELOAD|\bcapi\b|\bffi\b|\.a\b|\.so\b|\.dll\b|\.dylib\b"
+        if re.search(libraries, code):
             errors.append(f"{path}: foreign library path or link is forbidden")
     return errors
 

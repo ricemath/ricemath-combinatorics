@@ -47,7 +47,8 @@ def faults(label: str, text: str) -> list[str]:
     out += [f"{label}: registry availability claim: {m}" for m in REGISTRY_ABSENCE.findall(prose)]
     if not label.startswith("docs/pages/") and "\n## Release notes" not in text:
         out.append(f"{label}: missing: ## Release notes")
-    if not re.search(r"^\*\*Languages:\*\*.*\[Blood\]\([^)]*blood/README\.md\)", text, re.MULTILINE):
+    blood_link = r"^\*\*Languages:\*\*.*\[Blood\]\([^)]*blood/README\.md\)"
+    if not re.search(blood_link, text, re.MULTILINE):
         out.append(f"{label}: missing Blood in Languages line")
     if label in LANGUAGE_PAGES and PREP not in text and "\n## Functions" not in text:
         out.append(f"{label}: no function text and not marked: {PREP}")
@@ -56,7 +57,9 @@ def faults(label: str, text: str) -> list[str]:
 
 def self_test() -> None:
     """Check the rule for a page that is in preparation."""
-    base = "\n".join((MARK, *PARTS, "**Languages:** [Blood](blood/README.md)", "## Release notes")).replace("## Release", "\n## Release")
+    base = "\n".join((
+        MARK, *PARTS, "**Languages:** [Blood](blood/README.md)", "\n## Release notes",
+    ))
     page = "kotlin/README.md"
     assert not faults(page, base + "\n" + PREP), "a page in preparation must pass"
     assert faults(page, base), "a language page with no function text must fail"

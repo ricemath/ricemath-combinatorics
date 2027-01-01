@@ -45,15 +45,15 @@ pub fn main() needs { std.sys.Stdio } {
         std.sys.Stdio.eprintln(e.message())
         return
     } }
-    std.sys.Stdio.println("rank = ${r.lo} (high word = ${r.hi})")
+    std.sys.Stdio.write_out("rank = ${r.lo} (high word = ${r.hi})\n")
     let out = Vec.filled<u64>(3u64, 0u64)
     ricemath_combinatorics.inverse(p, mut out) catch { e => {
         std.sys.Stdio.eprintln(e.message())
         return
     } }
-    std.sys.Stdio.println("inverse = [${out[0]}, ${out[1]}, ${out[2]}]")
+    std.sys.Stdio.write_out("inverse = [${out[0]}, ${out[1]}, ${out[2]}]\n")
     ricemath_combinatorics.rank([0u64, 0u64]) catch { e => {
-        std.sys.Stdio.println(e.message())
+        std.sys.Stdio.write_out("${e.message()}\n")
         return
     } }
 }

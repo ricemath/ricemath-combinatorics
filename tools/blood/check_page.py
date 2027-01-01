@@ -14,21 +14,14 @@ def public_names(paths: list[Path]) -> set[str]:
     """Read free public function names, including generic and const functions."""
     names = set()
     for path in paths:
-        code = " ".join(tokens(path.read_text()))
+        code = " ".join(t for t in tokens(path.read_text()) if not t.startswith('"'))
         names.update(re.findall(r"\bpub (?:const |async )?fn (\w+) (?=[<(])", code))
     return names
 
 
-def faults(root: Path, output: Path | None = None) -> list[str]:
-    """Return page, source parity, and optional live output errors."""
-    page = root / "blood/README.md"
-    if not page.is_file():
-        return ["blood/README.md: missing user page"]
-    text = page.read_text()
+def example_faults(root: Path, text: str, output: Path | None) -> list[str]:
+    """Require the complete source and the current output to match the page."""
     errors = []
-    for required in ("pre-alpha", "not for production use", "0.0.25 only"):
-        if required not in text:
-            errors.append(f"blood/README.md: missing {required}")
     examples = re.findall(r"^```blood\n(.*?)^```", text, re.MULTILINE | re.DOTALL)
     example = root / "blood/example/main.blood"
     if len(examples) != 1 or not example.is_file() or examples[0] != example.read_text():
@@ -38,23 +31,50 @@ def faults(root: Path, output: Path | None = None) -> list[str]:
         errors.append("blood/README.md: expected one example output block")
     elif output is not None and output.read_text() != expected[0]:
         errors.append("blood/README.md: example output differs from live output")
+    return errors
+
+
+def coverage_faults(root: Path, text: str) -> list[str]:
+    """Account for every export and each module's reason for an omitted port."""
     lines = re.findall(r"^Not in this language: (.+)$", text, re.MULTILINE)
-    absent = set(re.findall(r"`(\w+)`", lines[0])) if len(lines) == 1 else set()
     if len(lines) != 1:
-        errors.append("blood/README.md: expected one Not in this language: line")
-    for suffix in ("_ratio", "_i64", "_u", "_propagate"):
-        if suffix not in absent:
-            errors.append(f"blood/README.md: missing number forms {suffix}")
+        return ["blood/README.md: expected one Not in this language: line"]
+    absent = set(re.findall(r"`(\w+)`", lines[0]))
+    errors = [
+        f"blood/README.md: missing number forms {suffix}"
+        for suffix in ("_ratio", "_i64", "_u", "_propagate") if suffix not in absent
+    ]
     rust = public_names(list((root / "src").rglob("*.rs")))
     blood_paths = sources(root / "blood/combinatorics")
     blood = public_names(blood_paths)
-    errors.extend(f"blood/README.md: unaccounted public function {n}" for n in sorted(rust - blood - absent))
+    errors.extend(
+        f"blood/README.md: unaccounted public function {n}"
+        for n in sorted(rust - blood - absent)
+    )
     for path in blood_paths:
-        for name, reason in re.findall(r"^// Not ported: (\w+): (.+)$", path.read_text(), re.MULTILINE):
-            if name not in absent or reason not in lines[0]:
-                errors.append(f"blood/README.md: missing Not ported: {name}: {reason}")
+        omitted = re.findall(r"^// Not ported: (\w+): (.+)$", path.read_text(), re.MULTILINE)
+        errors.extend(
+            f"blood/README.md: missing Not ported: {name}: {reason}"
+            for name, reason in omitted if name not in absent or reason not in lines[0]
+        )
+    return errors
+
+
+def faults(root: Path, output: Path | None = None) -> list[str]:
+    """Return page, source parity, and optional live output errors."""
+    page = root / "blood/README.md"
+    if not page.is_file():
+        return ["blood/README.md: missing user page"]
+    text = page.read_text()
+    errors = [
+        f"blood/README.md: missing {required}"
+        for required in ("pre-alpha", "not for production use", "0.0.25 only")
+        if required not in text
+    ]
+    errors += example_faults(root, text, output) + coverage_faults(root, text)
     report = (root / "blood/COMPILER-BUGS.md").read_text()
-    if re.search(r"^## (?!Section outline).+", report, re.MULTILINE) and "COMPILER-BUGS.md" not in text:
+    has_fault = re.search(r"^## (?!Section outline).+", report, re.MULTILINE)
+    if has_fault and "COMPILER-BUGS.md" not in text:
         errors.append("blood/README.md: missing compiler fault report link")
     return errors
 
