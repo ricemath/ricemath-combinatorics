@@ -52,7 +52,7 @@ pub fn main() needs { std.sys.Stdio } {
         return
     } }
     std.sys.Stdio.write_out("inverse = [${out[0]}, ${out[1]}, ${out[2]}]\n") catch { _ => return }
-    ricemath_combinatorics.rank([0u64, 0u64]) catch { e => {
+    let _ = ricemath_combinatorics.rank([0u64, 0u64]) catch { e => {
         std.sys.Stdio.write_out("${e.message()}\n") catch { _ => return }
         return
     } }
@@ -64,7 +64,7 @@ Output:
 ```text
 rank = 4 (high word = 0)
 inverse = [1, 2, 0]
-permutation: must contain each index once
+permutation: must hold each of 0..n one time, with n at most 34
 ```
 
 ## Inputs and results
@@ -284,7 +284,7 @@ Changes a list of parts that add up to `n` into the next one, from largest to sm
 
 Finds where the smallest rotation of a list starts. Use it to give each necklace one standard form.
 
-**Inputs:** `items`, a slice of any type that has an order (`Ord`). The empty slice is valid.
+**Inputs:** `items`, a slice of `u64`. The empty slice is valid.
 
 **Result:** The smallest start of the rotation that is first in dictionary order. `least_rotation(&[1, 0, 1, 0])` is 1. The empty slice gives 0.
 

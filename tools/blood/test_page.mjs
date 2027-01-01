@@ -31,6 +31,11 @@ mutate('blood/README.md', s => s.replace('pre-alpha', 'stable'), 'pre-alpha');
 mutate('blood/README.md', s => s.replace('0.0.25 only', '0.0.26 only'), '0.0.25 only');
 mutate('src/gray.rs', s => `${s}\npub const fn missing_port() {}\n`, 'missing_port');
 mutate('src/gray.rs', s => `${s}\npub fn missing_generic<T>() {}\n`, 'missing_generic');
+mutate('blood/README.md', s => s.replace('Not in this language:', 'Omitted:'), 'Not in this language:');
+for (const suffix of ['_ratio', '_i64', '_u', '_propagate']) {
+  mutate('blood/README.md', s => s.replace(suffix, 'not_a_form'), suffix);
+}
+mutate('blood/README.md', s => s.replaceAll('COMPILER-BUGS.md', 'report.md'), 'compiler fault');
 mutate('blood/combinatorics/gray.blood', s => `// Not ported: absent_port: compiler limit\n${s}`, 'absent_port');
 const output = join(root, 'output.txt');
 const page = readFileSync(join(root, 'blood/README.md'), 'utf8');

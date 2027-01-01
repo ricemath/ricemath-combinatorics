@@ -5,3 +5,4 @@ I will run focused checks and the required offline Rust tests, without the whole
 The native boundary and missing-compiler checks already exist. I will extend them for the example and add page/coverage mutation tests before the page.
 The page, workspace example, language navigation, changelog part, and mutation checks are written. Page formatting passes; isolated Python needs runpy to share the native tokenizer.
 Mutation checks pass. The compiler rejected an example call to println; I changed it to the supported write_out call. The offline Rust run found one lint_script failure; I will rerun it directly and repair the cause.
+All name, page, generator, fixture, bibliography, exact-number, random-input and lint-standard checks pass. Rust lint_script fails because its temporary git symlink cannot find the execution shim, before any project lint runs; I will report that environment limit without changing the test.

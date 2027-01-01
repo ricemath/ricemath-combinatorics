@@ -13,7 +13,7 @@ pub fn main() needs { std.sys.Stdio } {
         return
     } }
     std.sys.Stdio.write_out("inverse = [${out[0]}, ${out[1]}, ${out[2]}]\n") catch { _ => return }
-    ricemath_combinatorics.rank([0u64, 0u64]) catch { e => {
+    let _ = ricemath_combinatorics.rank([0u64, 0u64]) catch { e => {
         std.sys.Stdio.write_out("${e.message()}\n") catch { _ => return }
         return
     } }
