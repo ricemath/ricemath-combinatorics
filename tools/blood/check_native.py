@@ -56,7 +56,7 @@ def manifests(root: Path, version: str) -> list[str]:
     """Require the pinned workspace and capability-free library."""
     required = {
         root / "workspace.blood": (
-            'Workspace { members: ["combinatorics", "check"], toolchain: "0.0.25" }'
+            'Workspace { members: ["combinatorics", "check", "example"], toolchain: "0.0.25" }'
         ),
         root / "combinatorics/package.blood": (
             f'Package {{ name: "ricemath_combinatorics", version: "{version}", caps: [] }}'
@@ -66,6 +66,10 @@ def manifests(root: Path, version: str) -> list[str]:
             'deps: [Dep { name: "ricemath_combinatorics" }], caps: [.Env, .Fs, .Stdio] }'
         ),
     }
+    required[root / "example/package.blood"] = (
+        'Package { name: "example", entry: "example.main", '
+        'deps: [Dep { name: "ricemath_combinatorics" }], caps: [.Stdio] }'
+    )
     return [
         f"{p}: invalid native manifest (version, members, capabilities or dependencies)"
         for p, wanted in required.items()

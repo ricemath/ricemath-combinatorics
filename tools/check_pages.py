@@ -8,6 +8,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 MARK = "<!-- user-page -->"
 NEEDED = ("README.md", "docs/pages/functions.md", "docs/pages/under-construction.md")
 FOLDERS = {
+    "blood": ("blood/README.md",),
     "capi": ("docs/c-api.md",),
     "wasm": ("wasm/js/README.md",),
     "python": ("python/README.md",),
@@ -46,6 +47,8 @@ def faults(label: str, text: str) -> list[str]:
     out += [f"{label}: registry availability claim: {m}" for m in REGISTRY_ABSENCE.findall(prose)]
     if not label.startswith("docs/pages/") and "\n## Release notes" not in text:
         out.append(f"{label}: missing: ## Release notes")
+    if not re.search(r"^\*\*Languages:\*\*.*\[Blood\]\([^)]*blood/README\.md\)", text, re.MULTILINE):
+        out.append(f"{label}: missing Blood in Languages line")
     if label in LANGUAGE_PAGES and PREP not in text and "\n## Functions" not in text:
         out.append(f"{label}: no function text and not marked: {PREP}")
     return out
@@ -53,7 +56,7 @@ def faults(label: str, text: str) -> list[str]:
 
 def self_test() -> None:
     """Check the rule for a page that is in preparation."""
-    base = "\n".join((MARK, *PARTS, "## Release notes")).replace("## Release", "\n## Release")
+    base = "\n".join((MARK, *PARTS, "**Languages:** [Blood](blood/README.md)", "## Release notes")).replace("## Release", "\n## Release")
     page = "kotlin/README.md"
     assert not faults(page, base + "\n" + PREP), "a page in preparation must pass"
     assert faults(page, base), "a language page with no function text must fail"

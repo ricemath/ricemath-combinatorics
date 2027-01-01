@@ -26,11 +26,13 @@ const mutate = (path, edit) => {
   assert.equal(result.status, 1, `${path}: mutation passed: ${result.stdout} ${result.stderr}`);
   assert.ok(result.stdout.includes(path), result.stdout);
 };
-for (const path of ['blood/combinatorics/package.blood', 'blood/check/package.blood']) {
+for (const path of ['blood/combinatorics/package.blood', 'blood/check/package.blood', 'blood/example/package.blood']) {
   mutate(path, s => s.replace('Package {', 'Package { ffi: []'));
 }
 for (const declaration of ['extern fn bad()', 'extern service Bad {}']) {
-  mutate('blood/check/main.blood', s => `${s}\n${declaration}\n`);
+  for (const path of ['blood/check/main.blood', 'blood/example/main.blood']) {
+    mutate(path, s => `${s}\n${declaration}\n`);
+  }
 }
 for (const name of 'exp exp2 expm1 ln log1p log2 log10 pow sin cos sin_cos tan asin acos atan atan2 sinh cosh tanh cbrt hypot erf erfc'.split(' ')) {
   mutate('blood/combinatorics/gray.blood', s => `${s}\npriv fn bad() { std.f64.${name}(1) }\n`);
