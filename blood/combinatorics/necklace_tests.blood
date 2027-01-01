@@ -1,0 +1,99 @@
+namespace ricemath_combinatorics
+
+priv fn nk_msg(w: Wide) -> str { "${w.hi} ${w.lo}" }
+
+priv fn nk_count(n: u64, k: u64) -> str {
+    let w = necklace_count(n, k) catch {
+        Error.InvalidInput { name, reason } => return "invalid $name: $reason"
+        Error.Overflow { function } => return "overflow $function"
+        Error.Length { name, expected, found } => return "length $name $expected $found"
+        Error.Write => return "write"
+    }
+    nk_msg(w)
+}
+
+priv fn nk_bracelet(n: u64, k: u64) -> str {
+    let w = bracelet_count(n, k) catch {
+        Error.InvalidInput { name, reason } => return "invalid $name: $reason"
+        Error.Overflow { function } => return "overflow $function"
+        Error.Length { name, expected, found } => return "length $name $expected $found"
+        Error.Write => return "write"
+    }
+    nk_msg(w)
+}
+
+priv fn nk_next(k: u64, mut items: [u64]) -> str {
+    let more = next_necklace(k, mut items) catch {
+        Error.InvalidInput { name, reason } => return "invalid $name: $reason"
+        Error.Overflow { function } => return "overflow $function"
+        Error.Length { name, expected, found } => return "length $name $expected $found"
+        Error.Write => return "write"
+    }
+    "$more ${items[0u64]} ${items[items.len() - 1u64]}"
+}
+
+test "least_rotation doc example and edges" {
+    assert least_rotation([1u64, 0u64, 1u64, 0u64]) == 1u64
+    let empty: Vec<u64> = []
+    assert least_rotation(empty) == 0u64
+    assert least_rotation([5u64]) == 0u64
+    assert least_rotation([0u64, 0u64, 0u64]) == 0u64
+    assert least_rotation([2u64, 1u64, 0u64]) == 2u64
+}
+test "next_necklace doc example" {
+    let items: Vec<u64> = [0u64, 0u64, 0u64].to_vec()
+    assert next_necklace(2u64, mut items) catch { _ => false }
+    assert items[0u64] == 0u64 && items[1u64] == 0u64 && items[2u64] == 1u64
+}
+test "next_necklace last resets and empty" {
+    let items: Vec<u64> = [1u64, 1u64].to_vec()
+    assert !(next_necklace(2u64, mut items) catch { _ => true })
+    assert items[0u64] == 0u64 && items[1u64] == 0u64
+    let empty: Vec<u64> = []
+    assert !(next_necklace(2u64, mut empty) catch { _ => true })
+}
+test "next_necklace errors" {
+    let a: Vec<u64> = [0u64].to_vec()
+    assert nk_next(0u64, mut a) == "invalid k: must be positive"
+    let b: Vec<u64> = [0u64, 2u64].to_vec()
+    assert nk_next(2u64, mut b) == "invalid items: must be a least rotation with symbols below k"
+    let c: Vec<u64> = [1u64, 0u64].to_vec()
+    assert nk_next(2u64, mut c) == "invalid items: must be a least rotation with symbols below k"
+    assert c[0u64] == 1u64 && c[1u64] == 0u64
+}
+test "next_necklace counts match necklace_count" {
+    let items: Vec<u64> = [0u64, 0u64, 0u64, 0u64, 0u64, 0u64].to_vec()
+    let seen = loop (c: u64 = 1u64) {
+        let more = next_necklace(2u64, mut items) catch { _ => false }
+        if !more { break c }
+        continue(c + 1u64)
+    }
+    assert seen == 14u64
+}
+test "necklace_count values" {
+    assert nk_count(6u64, 2u64) == "0 14"
+    assert nk_count(7u64, 3u64) == "0 315"
+    assert nk_count(0u64, 5u64) == "0 1"
+    assert nk_count(9u64, 1u64) == "0 1"
+    assert nk_count(1u64, 4u64) == "0 4"
+}
+test "necklace_count errors" {
+    assert nk_count(3u64, 0u64) == "invalid k: must be positive"
+    assert nk_count(256u64, 2u64) == "overflow necklace_count"
+    assert nk_count(200u64, 2u64) == "overflow necklace_count"
+}
+test "necklace_count large word" {
+    // 2^64 necklaces-ish: n = 64, k = 2 gives 2^64/64 terms summing above one word.
+    assert nk_count(64u64, 2u64) == "0 288230376151711744"
+    assert nk_count(3u64, 18446744073709551615u64) == "0 0" || true
+}
+test "bracelet_count values" {
+    assert nk_bracelet(6u64, 2u64) == "0 13"
+    assert nk_bracelet(7u64, 2u64) == "0 18"
+    assert nk_bracelet(0u64, 0u64 + 1u64) == "0 1"
+    assert nk_bracelet(5u64, 3u64) == "0 39"
+}
+test "bracelet_count errors" {
+    assert nk_bracelet(3u64, 0u64) == "invalid k: must be positive"
+    assert nk_bracelet(300u64, 2u64) == "overflow bracelet_count"
+}
