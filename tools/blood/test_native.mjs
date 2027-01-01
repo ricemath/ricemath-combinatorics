@@ -55,6 +55,7 @@ for (const [summary, status] of [
   [`picked=${count} executed=${count} passed=${count} failed=0 skipped=0 refused=0`, 0],
   [`picked=${count} executed=0 passed=0 failed=0 skipped=0 refused=0 cached=${count}`, 1],
   [`picked=${count} executed=${count} passed=${count} failed=0 skipped=1 refused=0`, 1],
+  [`picked=${count} executed=${count} passed=${count} failed=0 skipped=0 refused=1`, 1],
   ['picked=0 executed=0 passed=0 failed=0 skipped=0 refused=0', 1],
 ]) assert.equal(run(['--live'], summary).status, status);
 process.stdout.write('Blood native boundary mutation checks: ok\n');

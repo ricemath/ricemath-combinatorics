@@ -23,6 +23,7 @@ priv fn arithmetic_cycle(p: [u64], start: u64) -> u64 {
 }
 
 /// Write `out[p[i]] = i`. Invalid `p` or a short output fails before writing.
+/// Example: `inverse([2, 0, 1], out)` writes `[1, 2, 0]`. Tested in arithmetic_tests.
 pub fn inverse(p: [u64], mut out: [u64]) -> () fails { Error } {
     arithmetic_validate(p, "p")?
     arithmetic_capacity(out, p.len())?
@@ -30,6 +31,7 @@ pub fn inverse(p: [u64], mut out: [u64]) -> () fails { Error } {
 }
 
 /// Write `out[i] = p[q[i]]`. Check `p`, `q` length, `q`, then output capacity.
+/// Example: `compose([2, 0, 1], [1, 2, 0], out)` writes `[0, 1, 2]`. Tested in arithmetic_tests.
 pub fn compose(p: [u64], q: [u64], mut out: [u64]) -> () fails { Error } {
     arithmetic_validate(p, "p")?
     if q.len() != p.len() { fail .Length { name: "q", expected: p.len(), found: q.len() } }
@@ -39,6 +41,7 @@ pub fn compose(p: [u64], q: [u64], mut out: [u64]) -> () fails { Error } {
 }
 
 /// Count inverted pairs. Fail for invalid `p` or a count above the u64 limit.
+/// Example: `inversions([2, 0, 1])` gives `2`. Tested in arithmetic_tests.
 pub fn inversions(p: [u64]) -> u64 fails { Error } {
     arithmetic_validate(p, "p")?
     let count = 0u64
@@ -54,6 +57,7 @@ pub fn inversions(p: [u64]) -> u64 fails { Error } {
 }
 
 /// True for even permutations, including the empty one. Fail for invalid `p`.
+/// Example: `is_even([2, 0, 1])` gives `true`. Tested in arithmetic_tests.
 pub fn is_even(p: [u64]) -> bool fails { Error } {
     arithmetic_validate(p, "p")?
     let count = 0u64
@@ -63,6 +67,7 @@ pub fn is_even(p: [u64]) -> bool fails { Error } {
 
 /// Write cycle lengths largest first and return their count. Leave the tail intact.
 /// Invalid `p` or output shorter than the cycle count fails before writing.
+/// Example: `cycle_type([1, 0, 3, 4, 2], out)` writes `[3, 2]` and gives `2`. Tested in arithmetic_tests.
 pub fn cycle_type(p: [u64], mut out: [u64]) -> u64 fails { Error } {
     arithmetic_validate(p, "p")?
     let count = 0u64
@@ -87,6 +92,7 @@ pub fn cycle_type(p: [u64], mut out: [u64]) -> u64 fails { Error } {
 
 /// Return the least common multiple of cycle lengths; the empty order is one.
 /// Fail for invalid `p` or a result that exceeds 128 bits.
+/// Example: `order([2, 0, 1])` gives `Wide { hi: 0, lo: 3 }`. Tested in arithmetic_tests.
 pub fn order(p: [u64]) -> Wide fails { Error } {
     arithmetic_validate(p, "p")?
     let result = wide_from(1u64)
