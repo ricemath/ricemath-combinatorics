@@ -43,3 +43,33 @@ fn random_inputs_gate_requires_python() {
     assert_eq!(output.status.code(), Some(1));
     assert!(String::from_utf8_lossy(&output.stderr).contains("MISSING TOOL: python3"));
 }
+
+#[test]
+fn random_inputs_gate_rejects_empty_table() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let folder = root.join("target/random-input-empty-table");
+    fs::create_dir_all(&folder).expect("empty table test folder");
+    let part = fs::read_to_string(root.join("tools/gate.d/40-random-inputs.sh"))
+        .expect("random gate part");
+    let script = format!(
+        r#"set -eu
+require_tools() {{ command -v "$1" >/dev/null; }}
+step() {{ :; }}
+mktemp() {{ printf '%s' "$PWD/target/random-input-empty-table"; }}
+python3() {{
+  case "$*" in
+    *--self-test*) return 0 ;;
+    *--table*) printf '# seed 1\n' > "${{@: -1}}" ;;
+    *) command python3 "$@" ;;
+  esac
+}}
+{part}"#
+    );
+    let output = Command::new("/bin/bash")
+        .args(["-c", &script])
+        .current_dir(root)
+        .output()
+        .expect("random gate empty table check");
+    assert!(!output.status.success());
+    assert!(String::from_utf8_lossy(&output.stderr).contains("random table has no case"));
+}
