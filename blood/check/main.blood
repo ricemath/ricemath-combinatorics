@@ -1,0 +1,7 @@
+namespace check
+
+/// Entry point of the unpublished check package. Replay follows in the final child.
+pub fn main() {
+    let code = ricemath_combinatorics.gray_encode(3u64)
+    assert code == 2u64
+}
