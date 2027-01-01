@@ -50,3 +50,23 @@ test "wide partition recurrence multiply add and subtract" {
     let (quotient, remainder) = wide_divmod_u64(product, 25u64)
     assert quotient.hi == 0u64 && quotient.lo == max && remainder == 0u64
 }
+
+// Given word and wide dividends, when divided, then reconstruction and the remainder bound hold.
+test "wide divmod word boundary reconstruction" {
+    let max = 18446744073709551615u64
+    for hi in [0u64, 1u64, max / 2u64, max] {
+        for lo in [0u64, 1u64, max] {
+            for divisor in [1u64, 2u64, 3u64, 255u64, 510u64, max / 2u64, max] {
+                let value = Wide { hi, lo }
+                let (quotient, remainder) = wide_divmod_u64(value, divisor)
+                assert remainder < divisor
+                let product = wide_mul_u64(quotient, divisor)
+                assert product.is_some()
+                let rebuilt = wide_add(product ?? wide_from(0u64), wide_from(remainder))
+                assert rebuilt.is_some()
+                let result = rebuilt ?? wide_from(0u64)
+                assert result.hi == hi && result.lo == lo
+            }
+        }
+    }
+}

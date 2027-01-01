@@ -91,26 +91,14 @@ priv fn necklace_term(whole: Wide, remainder: u64, divisor: u64, k: u64, exponen
         if idx > exponent { break (q, r) }
         let factor = if idx < exponent { k } else { weight }
         let (pq, pr) = wide_divmod_u64(wide_mul64(r, factor), divisor)
-        let m = match wide_mul_u64(q, factor) {
-            .Some(w) => w
-            .None => fail .Overflow { function: function.clone() }
-        }
-        let q2 = match wide_add(m, pq) {
-            .Some(w) => w
-            .None => fail .Overflow { function: function.clone() }
-        }
+        let m = wide_mul_u64(q, factor) ?? { fail .Overflow { function: function.clone() } }
+        let q2 = wide_add(m, pq) ?? { fail .Overflow { function: function.clone() } }
         continue(idx + 1u64, q2, pr)
     }
     let rem = remainder + r
     let (carry, rem2) = wide_divmod_u64(wide_from(rem), divisor)
-    let s1 = match wide_add(whole, q) {
-        .Some(w) => w
-        .None => fail .Overflow { function: function.clone() }
-    }
-    let s2 = match wide_add(s1, carry) {
-        .Some(w) => w
-        .None => fail .Overflow { function: function.clone() }
-    }
+    let s1 = wide_add(whole, q) ?? { fail .Overflow { function: function.clone() } }
+    let s2 = wide_add(s1, carry) ?? { fail .Overflow { function: function.clone() } }
     (s2, rem2)
 }
 

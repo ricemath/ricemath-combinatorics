@@ -1,0 +1,2 @@
+- Speed up Blood wide division for word-sized dividends. Keep the wide fallback and checked arithmetic. Use Blood fallback expressions for necklace overflow paths. Public signatures stay the same.
+- Add Blood division boundary checks and record repeated timings and a benchmark checksum comparison limit.
