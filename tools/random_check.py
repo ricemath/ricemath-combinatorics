@@ -450,9 +450,7 @@ class StandInCall:
         result_type = self.schema.types[self.func.result]
         output: Any = args[len(self.func.inputs)]
         target = ctypes.cast(output, ctypes.POINTER(result_type)).contents
-        if self.schema.kinds.get(self.func.result) == "uncertain":
-            target.value = value
-        elif self.schema.kinds.get(self.func.result) == "ratio":
+        if self.schema.kinds.get(self.func.result) == "ratio":
             target.numerator, target.denominator = first.numerator, first.denominator
         else:
             target.value = value
