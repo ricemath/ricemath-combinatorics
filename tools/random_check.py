@@ -444,15 +444,16 @@ class StandInCall:
         if self.calls <= self.reject:
             return 1
         ctype = self.func.inputs[0][0]
-        first = args[0] if ctype in self.schema.kinds else getattr(args[0], "value")
+        argument = cast("Any", args[0])
+        first = argument if ctype in self.schema.kinds else argument.value
         value = numeric(first, ctype, self.schema) + self.wrong
         result_type = self.schema.types[self.func.result]
-        target = ctypes.cast(cast(Any, args[len(self.func.inputs)]), ctypes.POINTER(result_type)).contents
+        output = cast("Any", args[len(self.func.inputs)])
+        target = ctypes.cast(output, ctypes.POINTER(result_type)).contents
         if self.schema.kinds.get(self.func.result) == "uncertain":
             target.value = value
         elif self.schema.kinds.get(self.func.result) == "ratio":
-            target.numerator, target.denominator = (getattr(first, "numerator"),
-                                                    getattr(first, "denominator"))
+            target.numerator, target.denominator = first.numerator, first.denominator
         else:
             target.value = value
         return 0
