@@ -23,8 +23,8 @@ priv fn text(v: [u64]) -> str {
 // Decimal conversion uses four base-2^32 words, so every intermediate fits in u64.
 priv fn wide(s: str) -> ricemath_combinatorics.Wide {
     let words: Vec<u64> = Vec.filled<u64>(4u64, 0u64)
-    for c in s.chars() {
-        let digit = number("$c")
+    for c in s.bytes() {
+        let digit = c.to_u64() - 48u64
         loop (i: u64 = 0u64, carry: u64 = digit) {
             if i == 4u64 { break () }
             let t = words[i] * 10u64 + carry
