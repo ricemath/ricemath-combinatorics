@@ -21,3 +21,6 @@ vb/**/obj/
 /docs/bibliography/works.bib
 /docs/pages/bibliography.md
 /docs/sources/mutants-combinatorics/mutants.out/outcomes.json
+# Blood compiler stores
+/blood/.blood/
+/blood/*/.blood/

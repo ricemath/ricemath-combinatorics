@@ -1,0 +1,12 @@
+namespace ricemath_combinatorics
+
+test "invalid input text" {
+    assert Error.InvalidInput { name: "n", reason: "too big" }.message() == "n: too big"
+}
+test "length text" {
+    assert Error.Length { name: "out", expected: 5u64, found: 3u64 }.message() == "out: length 3, expected 5"
+}
+test "overflow text" {
+    assert Error.Overflow { function: "rank" }.message() == "rank: the value does not fit"
+}
+test "write text" { assert Error.Write.message() == "the writer reported an error" }
