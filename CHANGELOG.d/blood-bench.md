@@ -1,0 +1,1 @@
+- Add 24 native Blood benchmarks and an unchanged-library performance baseline. The Blood gate compiles the benchmark package without timing it.
