@@ -1,6 +1,6 @@
-# Blood performance baseline
+# Blood performance report
 
-This developer page records the unchanged Blood library.
+This developer page records the baseline, changes and final integration checks.
 It is not a user page. Timing is not a gate condition.
 
 ## Environment and method
@@ -343,3 +343,66 @@ steps were not run because their sources and interfaces were unchanged.
 The Rust workspace run again had only the four existing `lint_script` temporary
 Git setup failures described above. No test or protected file was changed to
 hide that environment failure. No new compiler code-generation fault was found.
+
+## Integration measurements
+
+These measurements repeat the full comparison on 2027-01-01. They use
+`blood 0.0.25 (store vintage #e480e909)`, Ubuntu 26.04.1 LTS and x86_64.
+Both versions ran on the same processor with default benchmark settings.
+No earlier timing was used as this comparison's baseline. Other work shared
+the processor. The ranges below retain variation between repeated runs.
+
+The work copy is `target/blood-release/work`. Copy the final Blood workspace
+there without compiler stores. Restore `combinatorics/wide.blood` and
+`combinatorics/necklace.blood` from the unchanged predecessor commit
+`3951fb09b0c0a1e2c5fd95d86380d740f1505112` before the first run.
+Keep the final benchmark package, inputs and checksum code in both versions.
+After the two before runs, copy those two optimized files from `blood/` into
+the work copy. All generated measurement artifacts stay in the work copy.
+
+Run from that copy with these limits for every Blood call:
+
+```sh
+ulimit -v 8388608
+export BLOOD_TOOLCHAIN_AUTO=0 BLOOD_OFFLINE=1
+nice -n 10 blood bench bench --save before
+nice -n 10 blood bench bench --save before-repeat
+# Restore the two optimized library files in this work copy.
+nice -n 10 blood bench bench --compare before
+nice -n 10 blood bench bench --save after
+nice -n 10 blood bench bench --save after-repeat
+```
+
+The comparison printed timings and exited 1 with `CHECKSUM_MISMATCH`, as in
+"Calibrated benchmark checksums reject unchanged work" in `COMPILER-BUGS.md`.
+Each independent save exited zero. The table uses the `median_ns` fields from
+those four compiler-generated saves. Units are ns per iteration. Every cell
+shows the smaller and larger median, including differences above 10 percent.
+The comparison command is a diagnostic trial, outside these saved pairs.
+
+| Function | Before range | After range |
+|---|---:|---:|
+| bracelet_count | 18221.70–20716.52 | 1687.74–1827.22 |
+| combination_rank | 721.62–1013.27 | 111.08–131.96 |
+| combination_unrank | 3059.91–3798.12 | 317.31–407.49 |
+| compose | 38.67–49.04 | 46.82–47.00 |
+| cycle_type | 32.54–58.05 | 45.21–49.72 |
+| gray_decode | 3.07–4.78 | 4.65–5.38 |
+| gray_encode | 3.18–5.83 | 2.62–3.11 |
+| inverse | 33.86–34.04 | 23.51–46.22 |
+| inversions | 3.42–4.53 | 2.89–3.17 |
+| is_even | 3.70–7.42 | 7.54–9.97 |
+| least_rotation | 20.35–31.21 | 29.45–36.21 |
+| necklace_count | 14873.82–22957.89 | 1248.81–1424.08 |
+| next_combination | 20.10–24.59 | 27.87–29.66 |
+| next_integer_partition | 17.26–26.56 | 28.16–32.12 |
+| next_necklace | 43.72–85.02 | 49.83–77.04 |
+| next_permutation | 17.01–31.31 | 23.95–37.94 |
+| next_set_partition | 17.96–22.52 | 24.07–25.35 |
+| order | 692.56–1114.70 | 46.30–54.91 |
+| prufer_decode | 73.20–78.76 | 117.42–124.84 |
+| prufer_encode | 75.83–78.68 | 139.23–139.99 |
+| rank | 2.88–2.90 | 2.87–2.88 |
+| set_partition_rank | 303.03–504.08 | 455.68–511.01 |
+| set_partition_unrank | 755.40–897.48 | 530.03–795.95 |
+| unrank | 1582.11–2150.98 | 59.51–64.26 |

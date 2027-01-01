@@ -1,0 +1,1 @@
+- Complete the Blood performance report with fresh paired measurements and final replay checks. Check all 24 benchmark report rows. Public signatures stay the same; the benchmark gate remains compile only.
