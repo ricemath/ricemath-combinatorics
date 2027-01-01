@@ -6,3 +6,5 @@ Checked unchanged Blood sources and created an isolated baseline copy; next run 
 Added a division reconstruction test before implementation; baseline timing and allocation/line profiles are running offline.
 Baseline: bracelet 28636–28897 ns, necklace 20537–21856 ns. All 64 pre-change tests passed. Added only a word-dividend fast path; wide fallback remains.
 Line sampling is unavailable at perf_event_paranoid=4; both allocation profiles completed (40.7K allocations, zero copies). Waiting for word-path replay and paired benchmark results.
+Word fast path: all 64 tests pass and replay still compares 3896 lines. Started importer tests and focused names/pages/generator checks.
+Word-path benchmarks improve counts by over 90%, but compare rejects iteration-dependent checksums even for unchanged cases. Investigate a minimal benchmark reproducer and stable result checksum workaround.
