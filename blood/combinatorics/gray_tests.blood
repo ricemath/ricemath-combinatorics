@@ -1,0 +1,22 @@
+namespace ricemath_combinatorics
+
+test "gray_encode doc example" { assert gray_encode(3u64) == 2u64 }
+test "gray_decode doc example" {
+    assert gray_decode(2u64) == 3u64
+    assert gray_decode(gray_encode(1000u64)) == 1000u64
+}
+test "gray edges" {
+    let max: u64 = 18446744073709551615u64
+    assert gray_encode(0u64) == 0u64
+    assert gray_decode(0u64) == 0u64
+    assert gray_encode(max) == 9223372036854775808u64
+    assert gray_decode(gray_encode(max)) == max
+    assert gray_decode(gray_encode(9223372036854775808u64)) == 9223372036854775808u64
+}
+test "gray neighbours differ in one bit" {
+    for i in 0u64..1000u64 {
+        let d = gray_encode(i) ^ gray_encode(i + 1u64)
+        assert d != 0u64 && (d & (d - 1u64)) == 0u64
+        assert gray_decode(gray_encode(i)) == i
+    }
+}

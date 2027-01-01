@@ -1,0 +1,75 @@
+namespace ricemath_combinatorics
+
+/// Private 128-bit unsigned value of two 64-bit words. Not a function of the library.
+@derive(Copy) priv struct Wide { hi: u64, lo: u64 }
+
+@overflow(wrap) priv fn wadd(a: u64, b: u64) -> u64 { a + b }
+
+@overflow(wrap) priv fn wsub(a: u64, b: u64) -> u64 { a - b }
+
+priv fn wide_from(lo: u64) -> Wide { Wide { hi: 0u64, lo: lo } }
+
+/// Sum with a carry out; `None` when the value does not fit in 128 bits.
+priv fn wide_add(a: Wide, b: Wide) -> Option<Wide> {
+    let lo = wadd(a.lo, b.lo)
+    let carry: u64 = if lo < a.lo { 1u64 } else { 0u64 }
+    let hi1 = wadd(a.hi, b.hi)
+    if hi1 < a.hi { return .None }
+    let hi = wadd(hi1, carry)
+    if hi < hi1 { return .None }
+    .Some(Wide { hi: hi, lo: lo })
+}
+
+/// Difference with a borrow; `None` when `b > a`.
+priv fn wide_sub(a: Wide, b: Wide) -> Option<Wide> {
+    if wide_lt(a, b) { return .None }
+    let lo = wsub(a.lo, b.lo)
+    let borrow: u64 = if a.lo < b.lo { 1u64 } else { 0u64 }
+    let hi = wsub(wsub(a.hi, b.hi), borrow)
+    .Some(Wide { hi: hi, lo: lo })
+}
+
+priv fn wide_lt(a: Wide, b: Wide) -> bool {
+    if a.hi != b.hi { a.hi < b.hi } else { a.lo < b.lo }
+}
+
+/// The full 128-bit product of two 64-bit words.
+priv fn wide_mul64(a: u64, b: u64) -> Wide {
+    let mask: u64 = 4294967295u64
+    let a0 = a & mask
+    let a1 = a >> 32u64
+    let b0 = b & mask
+    let b1 = b >> 32u64
+    let p00 = a0 * b0
+    let p01 = a0 * b1
+    let p10 = a1 * b0
+    let p11 = a1 * b1
+    let mid = (p00 >> 32u64) + (p01 & mask) + (p10 & mask)
+    let lo = (p00 & mask) | ((mid & mask) << 32u64)
+    let hi = p11 + (p01 >> 32u64) + (p10 >> 32u64) + (mid >> 32u64)
+    Wide { hi: hi, lo: lo }
+}
+
+/// Product with a word; `None` when it does not fit in 128 bits.
+priv fn wide_mul_u64(a: Wide, b: u64) -> Option<Wide> {
+    let low = wide_mul64(a.lo, b)
+    let high = wide_mul64(a.hi, b)
+    if high.hi != 0u64 { return .None }
+    wide_add(Wide { hi: high.lo, lo: 0u64 }, low)
+}
+
+/// Quotient and remainder by a non-zero word (bitwise long division).
+priv fn wide_divmod_u64(a: Wide, d: u64) -> (Wide, u64) {
+    assert d != 0u64
+    loop (i: u64 = 0u64, q: Wide = Wide { hi: 0u64, lo: 0u64 }, r: u64 = 0u64) {
+        if i == 128u64 { break (q, r) }
+        let bit: u64 = if i < 64u64 { (a.hi >> (63u64 - i)) & 1u64 } else { (a.lo >> (127u64 - i)) & 1u64 }
+        let top: u64 = r >> 63u64
+        let r2 = (r << 1u64) | bit
+        let ge = top == 1u64 || r2 >= d
+        let r3 = if ge { wsub(r2, d) } else { r2 }
+        let qhi = (q.hi << 1u64) | (q.lo >> 63u64)
+        let qlo = (q.lo << 1u64) | (if ge { 1u64 } else { 0u64 })
+        continue(i + 1u64, Wide { hi: qhi, lo: qlo }, r3)
+    }
+}
