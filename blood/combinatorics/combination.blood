@@ -1,0 +1,140 @@
+namespace ricemath_combinatorics
+
+priv const COMB_RULE: str = "must rise strictly, with each item less than n"
+
+priv fn gcd_u64(a0: u64, b0: u64) -> u64 {
+    loop (a: u64 = a0, b: u64 = b0) {
+        if b == 0u64 { break a }
+        continue(b, a % b)
+    }
+}
+
+/// The binomial number `C(n, k)`. `None` when the value does not fit in 128 bits.
+priv fn binomial(n: u64, k0: u64) -> Option<Wide> {
+    if k0 > n { return .Some(wide_from(0u64)) }
+    let k = if k0 < n - k0 { k0 } else { n - k0 }
+    let base = n - k
+    loop (i: u64 = 1u64, result: Wide = wide_from(1u64)) {
+        if i > k { break .Some(result) }
+        let numerator = base + i
+        let a = gcd_u64(numerator, i)
+        // Cancel the common factor first. The remaining divisor is coprime
+        // to the numerator, so it divides result exactly.
+        let (q, _) = wide_divmod_u64(result, i / a)
+        match wide_mul_u64(q, numerator / a) {
+            .Some(w) => continue(i + 1u64, w)
+            .None => break .None
+        }
+    }
+}
+
+priv fn comb_check(n: u64, items: [u64]) -> bool {
+    loop (i: u64 = 0u64) {
+        if i == items.len() { break true }
+        if items[i] >= n { break false }
+        if i > 0u64 && !(items[i - 1u64] < items[i]) { break false }
+        continue(i + 1u64)
+    }
+}
+
+priv fn comb_binomial(n: u64, k: u64) -> Wide fails { Error } {
+    match binomial(n, k) {
+        .Some(w) => w
+        .None => fail .Overflow { function: "combination" }
+    }
+}
+
+/// Gives the position of a subset in the dictionary order of all subsets of the same size.
+pub fn combination_rank(n: u64, items: [u64]) -> Wide fails { Error } {
+    if !comb_check(n, items) {
+        fail .InvalidInput { name: "items", reason: COMB_RULE }
+    }
+    let k = items.len()
+    let total = comb_binomial(n, k)?
+    let after = loop (i: u64 = 0u64, acc: Wide = wide_from(0u64)) {
+        if i == k { break acc }
+        let b = comb_binomial(n - 1u64 - items[i], k - i)?
+        match wide_add(acc, b) {
+            .Some(w) => continue(i + 1u64, w)
+            .None => fail .Overflow { function: "combination" }
+        }
+    }
+    let t1 = match wide_sub(total, wide_from(1u64)) {
+        .Some(w) => w
+        .None => fail .Overflow { function: "combination" }
+    }
+    match wide_sub(t1, after) {
+        .Some(w) => w
+        .None => fail .Overflow { function: "combination" }
+    }
+}
+
+/// Builds the subset of `0..n` that sits at a given position in dictionary order.
+pub fn combination_unrank(n: u64, rank: Wide, mut out: [u64]) -> () fails { Error } {
+    let k = out.len()
+    if k > n {
+        fail .InvalidInput { name: "out", reason: "must not have more items than n" }
+    }
+    let total = comb_binomial(n, k)?
+    if !wide_lt(rank, total) {
+        fail .InvalidInput { name: "rank", reason: "must be less than the number of subsets" }
+    }
+    loop (i: u64 = 0u64, rest: Wide = rank, value: u64 = 0u64) {
+        if i == k { break () }
+        // The subsets that start with `value + d` follow the sum of the blocks before it. The sum of
+        // the blocks is a difference of two binomials, so a binary search finds the first item.
+        let j = k - i
+        let whole = comb_binomial(n - value, j)?
+        let low = loop (lo: u64 = value, hi: u64 = n - j) {
+            if lo >= hi { break lo }
+            let middle = lo + (hi - lo + 1u64) / 2u64
+            let part = comb_binomial(n - middle, j)?
+            let before = match wide_sub(whole, part) {
+                .Some(w) => w
+                .None => fail .Overflow { function: "combination" }
+            }
+            if !wide_lt(rest, before) {
+                continue(middle, hi)
+            } else {
+                continue(lo, middle - 1u64)
+            }
+        }
+        let part2 = comb_binomial(n - low, j)?
+        let used = match wide_sub(whole, part2) {
+            .Some(w) => w
+            .None => fail .Overflow { function: "combination" }
+        }
+        let rest2 = match wide_sub(rest, used) {
+            .Some(w) => w
+            .None => fail .Overflow { function: "combination" }
+        }
+        out[i] = low
+        continue(i + 1u64, rest2, low + 1u64)
+    }
+}
+
+/// Changes a subset into the next subset of the same size in dictionary order.
+pub fn next_combination(n: u64, mut items: [u64]) -> bool {
+    if !comb_check(n, items) { return false }
+    let k = items.len()
+    let step = loop (i: u64 = k) {
+        if i == 0u64 { break k }
+        if items[i - 1u64] < n - k + (i - 1u64) { break i - 1u64 }
+        continue(i - 1u64)
+    }
+    if step == k {
+        loop (j: u64 = 0u64) {
+            if j == k { break () }
+            items[j] = j
+            continue(j + 1u64)
+        }
+        return false
+    }
+    let start = items[step] + 1u64
+    loop (t: u64 = step) {
+        if t == k { break () }
+        items[t] = start + (t - step)
+        continue(t + 1u64)
+    }
+    true
+}

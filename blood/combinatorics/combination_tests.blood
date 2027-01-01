@@ -1,0 +1,105 @@
+namespace ricemath_combinatorics
+
+priv fn crank_msg(n: u64, p: [u64]) -> str {
+    let w = combination_rank(n, p) catch {
+        Error.InvalidInput { name, reason } => return "invalid $name: $reason"
+        Error.Overflow { function } => return "overflow $function"
+        Error.Length { name, expected, found } => return "length $name $expected $found"
+        Error.Write => return "write"
+    }
+    "ok ${w.hi} ${w.lo}"
+}
+
+priv fn cunrank_msg(n: u64, r: Wide, mut out: [u64]) -> str {
+    combination_unrank(n, r, mut out) catch {
+        Error.InvalidInput { name, reason } => return "invalid $name: $reason"
+        Error.Overflow { function } => return "overflow $function"
+        Error.Length { name, expected, found } => return "length $name $expected $found"
+        Error.Write => return "write"
+    }
+    "ok"
+}
+
+priv const COMB_RULE_TEXT: str = "must rise strictly, with each item less than n"
+
+test "combination_rank doc example" {
+    assert crank_msg(4u64, [2u64, 3u64]) == "ok 0 5"
+}
+test "combination_unrank doc example" {
+    let out: Vec<u64> = Vec.filled<u64>(2u64, 0u64)
+    assert cunrank_msg(4u64, wide_from(5u64), mut out) == "ok"
+    assert out[0] == 2u64 && out[1] == 3u64
+}
+test "next_combination doc example" {
+    let items: Vec<u64> = [0u64, 3u64].to_vec()
+    assert next_combination(4u64, mut items)
+    assert items[0] == 1u64 && items[1] == 2u64
+}
+test "combination_rank input rules" {
+    assert crank_msg(4u64, [1u64, 1u64]) == "invalid items: $COMB_RULE_TEXT"
+    assert crank_msg(4u64, [2u64, 1u64]) == "invalid items: $COMB_RULE_TEXT"
+    assert crank_msg(4u64, [1u64, 4u64]) == "invalid items: $COMB_RULE_TEXT"
+    assert crank_msg(0u64, []) == "ok 0 0"
+    assert crank_msg(1000u64, []) == "ok 0 0"
+}
+test "combination_unrank input rules" {
+    let out: Vec<u64> = Vec.filled<u64>(3u64, 9u64)
+    assert cunrank_msg(2u64, wide_from(0u64), mut out) == "invalid out: must not have more items than n"
+    assert cunrank_msg(4u64, wide_from(4u64), mut out) == "invalid rank: must be less than the number of subsets"
+    assert out[0] == 9u64 && out[1] == 9u64 && out[2] == 9u64
+    let two: Vec<u64> = Vec.filled<u64>(2u64, 9u64)
+    assert cunrank_msg(4u64, wide_from(6u64), mut two) == "invalid rank: must be less than the number of subsets"
+    assert two[0] == 9u64
+}
+test "large sizes overflow and fit" {
+    let items: Vec<u64> = Vec.filled<u64>(100u64, 0u64)
+    for i in 0u64..100u64 { items[i] = 900u64 + i }
+    assert crank_msg(1000u64, items) == "overflow combination"
+    let big: Vec<u64> = Vec.filled<u64>(100u64, 0u64)
+    assert cunrank_msg(1000u64, wide_from(0u64), mut big) == "overflow combination"
+    assert big[0] == 0u64
+    let top: Vec<u64> = Vec.filled<u64>(10u64, 0u64)
+    for i in 0u64..10u64 { top[i] = 990u64 + i }
+    let w = combination_rank(1000u64, top) ?? Wide { hi: 0u64, lo: 0u64 }
+    assert w.hi != 0u64 || w.lo != 0u64
+    let out: Vec<u64> = Vec.filled<u64>(10u64, 0u64)
+    assert cunrank_msg(1000u64, w, mut out) == "ok"
+    for i in 0u64..10u64 { assert out[i] == 990u64 + i }
+}
+test "binomial boundaries" {
+    let max: u64 = 18446744073709551615u64
+    assert (binomial(5u64, 6u64) ?? wide_from(7u64)).lo == 0u64
+    assert (binomial(60u64, 30u64) ?? wide_from(7u64)).lo == 118264581564861424u64
+    assert binomial(200u64, 100u64).is_none()
+    assert (binomial(max, 1u64) ?? wide_from(7u64)).lo == max
+    assert (binomial(max, 0u64) ?? wide_from(7u64)).lo == 1u64
+    assert (binomial(max, max) ?? wide_from(7u64)).lo == 1u64
+}
+test "next visits the ranks in order" {
+    for n in 0u64..=8u64 {
+        for k in 0u64..=n {
+            let items: Vec<u64> = Vec.filled<u64>(k, 0u64)
+            for i in 0u64..k { items[i] = i }
+            let out: Vec<u64> = Vec.filled<u64>(k, 0u64)
+            let last = loop (place: u64 = 0u64) {
+                assert crank_msg(n, items) == "ok 0 $place"
+                assert cunrank_msg(n, wide_from(place), mut out) == "ok"
+                for i in 0u64..k { assert out[i] == items[i] }
+                if !next_combination(n, mut items) { break place }
+                continue(place + 1u64)
+            }
+            assert (binomial(n, k) ?? wide_from(0u64)).lo == last + 1u64
+            for i in 0u64..k { assert items[i] == i }
+        }
+    }
+}
+test "next_combination invalid input changes nothing" {
+    let items: Vec<u64> = [3u64, 1u64].to_vec()
+    assert !next_combination(4u64, mut items)
+    assert items[0] == 3u64 && items[1] == 1u64
+    let hi: Vec<u64> = [1u64, 4u64].to_vec()
+    assert !next_combination(4u64, mut hi)
+    assert hi[1] == 4u64
+    let e: Vec<u64> = Vec.filled<u64>(0u64, 0u64)
+    assert !next_combination(0u64, mut e)
+}

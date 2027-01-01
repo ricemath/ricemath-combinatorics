@@ -1,0 +1,128 @@
+namespace ricemath_combinatorics
+
+priv fn enc_msg(n: u64, edges: [u64], mut work: [u64], mut out: [u64]) -> str {
+    prufer_encode(n, edges, mut work, mut out) catch {
+        Error.InvalidInput { name, reason } => return "invalid $name: $reason"
+        Error.Length { name, expected, found } => return "length $name $expected $found"
+        Error.Overflow { function } => return "overflow $function"
+        Error.Write => return "write"
+    }
+    "ok"
+}
+
+priv fn dec_msg(code: [u64], mut work: [u64], mut out: [u64]) -> str {
+    prufer_decode(code, mut work, mut out) catch {
+        Error.InvalidInput { name, reason } => return "invalid $name: $reason"
+        Error.Length { name, expected, found } => return "length $name $expected $found"
+        Error.Overflow { function } => return "overflow $function"
+        Error.Write => return "write"
+    }
+    "ok"
+}
+
+priv fn filled(n: u64, v: u64) -> Vec<u64> { Vec.filled<u64>(n, v) }
+
+priv fn same_edge_set(a: [u64], b: [u64]) -> bool {
+    // Every edge of a is an edge of b (both have the same length and no repeated edge).
+    loop (i: u64 = 0u64) {
+        if i + 1u64 >= a.len() { break true }
+        let found = loop (j: u64 = 0u64) {
+            if j + 1u64 >= b.len() { break false }
+            if (a[i] == b[j] && a[i + 1u64] == b[j + 1u64]) || (a[i] == b[j + 1u64] && a[i + 1u64] == b[j]) { break true }
+            continue(j + 2u64)
+        }
+        if !found { break false }
+        continue(i + 2u64)
+    }
+}
+
+test "prufer_encode normal case" {
+    // Star with centre 0 and path 0-1-2-3-4 both have known codes.
+    let work = filled(5u64, 0u64)
+    let out = filled(5u64, 99u64)
+    assert enc_msg(5u64, [0u64, 1u64, 0u64, 2u64, 0u64, 3u64, 0u64, 4u64], mut work, mut out) == "ok"
+    assert out[0] == 0u64 && out[1] == 0u64 && out[2] == 0u64 && out[3] == 99u64
+    assert enc_msg(5u64, [0u64, 1u64, 1u64, 2u64, 2u64, 3u64, 3u64, 4u64], mut work, mut out) == "ok"
+    assert out[0] == 1u64 && out[1] == 2u64 && out[2] == 3u64 && out[3] == 99u64
+}
+test "prufer_decode normal case" {
+    let work = filled(5u64, 0u64)
+    let out = filled(8u64, 99u64)
+    assert dec_msg([1u64, 2u64, 3u64], mut work, mut out) == "ok"
+    assert same_edge_set(out, [0u64, 1u64, 1u64, 2u64, 2u64, 3u64, 3u64, 4u64])
+}
+test "n of two has an empty code" {
+    let work = filled(2u64, 0u64)
+    let out = filled(0u64, 0u64)
+    assert enc_msg(2u64, [0u64, 1u64], mut work, mut out) == "ok"
+    let edges = filled(2u64, 99u64)
+    assert dec_msg([], mut work, mut edges) == "ok"
+    assert edges[0] == 0u64 && edges[1] == 1u64
+}
+test "round trips beyond single cases" {
+    for n in 2u64..=12u64 {
+        for seed in 0u64..20u64 {
+            let code = filled(n - 2u64, 0u64)
+            for i in 0u64..(n - 2u64) { code[i] = (seed + i * i + i * seed) % n }
+            let work = filled(n + 1u64, 0u64)
+            let edges = filled(2u64 * (n - 1u64) + 2u64, 99u64)
+            assert dec_msg(code, mut work, mut edges) == "ok"
+            assert edges[2u64 * (n - 1u64)] == 99u64 && edges[2u64 * (n - 1u64) + 1u64] == 99u64
+            let encoded = filled(n, 99u64)
+            assert enc_msg(n, edges[0u64..(2u64 * (n - 1u64))], mut work, mut encoded) == "ok"
+            for i in 0u64..(n - 2u64) { assert encoded[i] == code[i] }
+            assert encoded[n - 2u64] == 99u64 || n == 2u64
+        }
+    }
+}
+test "prufer_encode invalid trees name edges and leave out unchanged" {
+    let work = filled(5u64, 0u64)
+    let out = filled(8u64, 99u64)
+    assert enc_msg(5u64, [0u64, 1u64, 1u64, 2u64, 2u64, 0u64, 3u64, 4u64], mut work, mut out) == "invalid edges: must form a tree without cycles or repeated edges"
+    assert enc_msg(5u64, [0u64, 1u64, 1u64, 0u64, 2u64, 3u64, 3u64, 4u64], mut work, mut out) == "invalid edges: must form a tree without cycles or repeated edges"
+    assert enc_msg(5u64, [0u64, 0u64, 0u64, 1u64, 1u64, 2u64, 2u64, 3u64], mut work, mut out) == "invalid edges: endpoints must be distinct and below n"
+    assert enc_msg(5u64, [0u64, 1u64, 1u64, 2u64, 2u64, 3u64, 3u64, 5u64], mut work, mut out) == "invalid edges: endpoints must be distinct and below n"
+    assert enc_msg(5u64, [0u64, 1u64, 1u64, 2u64, 2u64, 3u64, 3u64, 18446744073709551615u64], mut work, mut out) == "invalid edges: endpoints must be distinct and below n"
+    for i in 0u64..8u64 { assert out[i] == 99u64 }
+}
+test "prufer_encode argument errors in Rust check order" {
+    let work = filled(5u64, 0u64)
+    let out = filled(8u64, 99u64)
+    assert enc_msg(0u64, [], mut work, mut out) == "invalid n: must be at least two"
+    assert enc_msg(1u64, [], mut work, mut out) == "invalid n: must be at least two"
+    assert enc_msg(3u64, [0u64, 1u64, 1u64], mut work, mut out) == "length edges 4 3"
+    assert enc_msg(18446744073709551615u64, [], mut work, mut out) == "invalid n: edge length must fit usize"
+    // edge length is checked before the buffers
+    let none = filled(0u64, 0u64)
+    let none2 = filled(0u64, 0u64)
+    assert enc_msg(3u64, [0u64, 1u64, 1u64], mut none, mut none2) == "length edges 4 3"
+    assert enc_msg(3u64, [0u64, 1u64, 0u64, 2u64], mut none, mut none2) == "length work 3 0"
+    assert enc_msg(3u64, [0u64, 1u64, 0u64, 2u64], mut work, mut none2) == "length out 1 0"
+    for i in 0u64..8u64 { assert out[i] == 99u64 }
+}
+test "prufer_decode errors and check order" {
+    let work = filled(5u64, 0u64)
+    let out = filled(8u64, 99u64)
+    assert dec_msg([3u64], mut work, mut out) == "invalid code: entries must be below code.len() + 2"
+    assert dec_msg([18446744073709551615u64], mut work, mut out) == "invalid code: entries must be below code.len() + 2"
+    for len in 0u64..3u64 {
+        let w = filled(len, 0u64)
+        assert dec_msg([0u64], mut w, mut out) == "length work 3 $len"
+    }
+    for len in 0u64..4u64 {
+        let o = filled(len, 99u64)
+        assert dec_msg([0u64], mut work, mut o) == "length out 4 $len"
+    }
+    // the code entry check comes before the buffer checks
+    let none = filled(0u64, 0u64)
+    let none2 = filled(0u64, 0u64)
+    assert dec_msg([3u64], mut none, mut none2) == "invalid code: entries must be below code.len() + 2"
+    for i in 0u64..8u64 { assert out[i] == 99u64 }
+}
+test "prufer_encode short work buffer" {
+    let out = filled(8u64, 99u64)
+    for len in 0u64..3u64 {
+        let w = filled(len, 0u64)
+        assert enc_msg(3u64, [0u64, 1u64, 0u64, 2u64], mut w, mut out) == "length work 3 $len"
+    }
+}
