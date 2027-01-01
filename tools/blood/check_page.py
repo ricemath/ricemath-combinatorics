@@ -1,10 +1,13 @@
 """Check the Blood example and account for every public Rust function."""
 
 import re
+import runpy
 import sys
 from pathlib import Path
 
-from check_native import sources, tokens
+NATIVE = runpy.run_path(str(Path(__file__).with_name("check_native.py")))
+sources = NATIVE["sources"]
+tokens = NATIVE["tokens"]
 
 
 def public_names(paths: list[Path]) -> set[str]:
