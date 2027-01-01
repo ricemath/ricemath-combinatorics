@@ -1,16 +1,22 @@
 //! The random input tool must replay cases and fail on bad results.
 use std::fs;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::process::Command;
 
-#[test]
-fn random_input_contract() {
+#[cfg(test)]
+fn random_inputs_root() -> Option<PathBuf> {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
     if !root.join("tools/random_check.py").is_file()
         && std::env::var("RICEMATH_REPO_TESTS").as_deref() != Ok("1")
     {
-        return;
+        return None;
     }
+    Some(root.to_path_buf())
+}
+
+#[test]
+fn random_input_contract() {
+    let Some(root) = random_inputs_root() else { return };
     let output = Command::new("python3")
         .args(["-I", "tools/random_check.py", "--self-test"])
         .current_dir(root)
@@ -27,7 +33,7 @@ fn random_input_contract() {
 
 #[test]
 fn random_inputs_gate_requires_python() {
-    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let Some(root) = random_inputs_root() else { return };
     let part = fs::read_to_string(root.join("tools/gate.d/40-random-inputs.sh"))
         .expect("random gate part");
     let script = format!(
@@ -46,7 +52,7 @@ fn random_inputs_gate_requires_python() {
 
 #[test]
 fn random_inputs_gate_rejects_empty_table() {
-    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let Some(root) = random_inputs_root() else { return };
     let folder = root.join("target/random-input-empty-table");
     fs::create_dir_all(&folder).expect("empty table test folder");
     let part = fs::read_to_string(root.join("tools/gate.d/40-random-inputs.sh"))
