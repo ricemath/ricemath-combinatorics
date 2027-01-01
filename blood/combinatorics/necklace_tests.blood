@@ -42,15 +42,15 @@ test "least_rotation doc example and edges" {
 }
 test "next_necklace doc example" {
     let items: Vec<u64> = [0u64, 0u64, 0u64].to_vec()
-    assert next_necklace(2u64, mut items) catch { _ => false }
+    assert next_necklace(2u64, mut items) catch { Error.InvalidInput { .. } => false, Error.Length { .. } => false, Error.Overflow { .. } => false, Error.Write => false }
     assert items[0u64] == 0u64 && items[1u64] == 0u64 && items[2u64] == 1u64
 }
 test "next_necklace last resets and empty" {
     let items: Vec<u64> = [1u64, 1u64].to_vec()
-    assert !(next_necklace(2u64, mut items) catch { _ => true })
+    assert !(next_necklace(2u64, mut items) catch { Error.InvalidInput { .. } => true, Error.Length { .. } => true, Error.Overflow { .. } => true, Error.Write => true })
     assert items[0u64] == 0u64 && items[1u64] == 0u64
     let empty: Vec<u64> = []
-    assert !(next_necklace(2u64, mut empty) catch { _ => true })
+    assert !(next_necklace(2u64, mut empty) catch { Error.InvalidInput { .. } => true, Error.Length { .. } => true, Error.Overflow { .. } => true, Error.Write => true })
 }
 test "next_necklace errors" {
     let a: Vec<u64> = [0u64].to_vec()
@@ -64,7 +64,7 @@ test "next_necklace errors" {
 test "next_necklace counts match necklace_count" {
     let items: Vec<u64> = [0u64, 0u64, 0u64, 0u64, 0u64, 0u64].to_vec()
     let seen = loop (c: u64 = 1u64) {
-        let more = next_necklace(2u64, mut items) catch { _ => false }
+        let more = next_necklace(2u64, mut items) catch { Error.InvalidInput { .. } => false, Error.Length { .. } => false, Error.Overflow { .. } => false, Error.Write => false }
         if !more { break c }
         continue(c + 1u64)
     }
@@ -83,9 +83,9 @@ test "necklace_count errors" {
     assert nk_count(200u64, 2u64) == "overflow necklace_count"
 }
 test "necklace_count large word" {
-    // 2^64 necklaces-ish: n = 64, k = 2 gives 2^64/64 terms summing above one word.
-    assert nk_count(64u64, 2u64) == "0 288230376151711744"
-    assert nk_count(3u64, 18446744073709551615u64) == "0 0" || true
+    assert nk_count(64u64, 2u64) == "0 288230376218822676"
+    assert nk_count(3u64, 18446744073709551615u64) == "overflow necklace_count"
+    assert nk_count(12u64, 1000u64) == "4517509052022935 2697195076901854040"
 }
 test "bracelet_count values" {
     assert nk_bracelet(6u64, 2u64) == "0 13"
@@ -98,9 +98,3 @@ test "bracelet_count errors" {
     assert nk_bracelet(3u64, 0u64) == "invalid k: must be positive"
     assert nk_bracelet(300u64, 2u64) == "overflow bracelet_count"
 }
-test "zz probe" {
-    assert nk_count(8u64, 2u64) == "a"
-}
-test "zz probe16" { assert nk_count(16u64, 2u64) == "a" }
-test "zz probe32" { assert nk_count(32u64, 2u64) == "a" }
-test "zz probe40" { assert nk_count(40u64, 2u64) == "a" }
