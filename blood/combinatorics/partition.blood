@@ -1,0 +1,139 @@
+namespace ricemath_combinatorics
+
+priv const PART_LIMIT: u64 = 25u64
+priv const PART_WIDTH: u64 = 26u64
+priv const GROWTH_RULE: str = "must be a restricted growth string with at most 25 items"
+
+priv fn valid_growth(growth: [u64]) -> bool {
+    if growth.len() > PART_LIMIT { return false }
+    let blocks = 0u64
+    for value in growth {
+        if value > blocks { return false }
+        if value + 1u64 > blocks { blocks = value + 1u64 }
+    }
+    true
+}
+
+// C(r,b) = b C(r-1,b) + C(r-1,b+1). The required entries fit for n <= 25.
+priv fn partition_counts(n: u64) -> Vec<Wide> {
+    let table = Vec.filled<Wide>(PART_WIDTH * PART_WIDTH, wide_from(0u64))
+    for b in 0u64..PART_WIDTH { table[b] = wide_from(1u64) }
+    for r in 1u64..n + 1u64 {
+        for b in 0u64..n - r + 1u64 {
+            let old = table[(r - 1u64) * PART_WIDTH + b]
+            let new = table[(r - 1u64) * PART_WIDTH + b + 1u64]
+            let product = match wide_mul_u64(old, b) {
+                .Some(w) => w
+                .None => { assert false; wide_from(0u64) }
+            }
+            table[r * PART_WIDTH + b] = match wide_add(product, new) {
+                .Some(w) => w
+                .None => { assert false; wide_from(0u64) }
+            }
+        }
+    }
+    table
+}
+
+/// Rank a restricted growth string in dictionary order. The empty string has rank zero.
+/// Fails with InvalidInput(growth) for an invalid string or more than 25 items.
+/// Example: set_partition_rank([0,1,0]) gives Wide { hi: 0, lo: 2 }.
+pub fn set_partition_rank(growth: [u64]) -> Wide fails { Error } {
+    if !valid_growth(growth) { fail .InvalidInput { name: "growth", reason: GROWTH_RULE } }
+    let table = partition_counts(growth.len())
+    let rank = wide_from(0u64)
+    let blocks = 0u64
+    for i in 0u64..growth.len() {
+        let value = growth[i]
+        let count = table[(growth.len() - i - 1u64) * PART_WIDTH + blocks]
+        let product = match wide_mul_u64(count, value) {
+            .Some(w) => w
+            .None => { assert false; wide_from(0u64) }
+        }
+        rank = match wide_add(rank, product) {
+            .Some(w) => w
+            .None => { assert false; wide_from(0u64) }
+        }
+        if value + 1u64 > blocks { blocks = value + 1u64 }
+    }
+    rank
+}
+
+/// Write the restricted growth string at rank. An empty output accepts zero.
+/// Fails with InvalidInput(out) above 25 items, then InvalidInput(rank) outside the range.
+/// Errors leave out unchanged. Example: rank 2 in three slots writes [0,1,0].
+pub fn set_partition_unrank(rank: Wide, mut out: [u64]) -> () fails { Error } {
+    let n = out.len()
+    if n > PART_LIMIT { fail .InvalidInput { name: "out", reason: "must have at most 25 items" } }
+    let table = partition_counts(n)
+    if !wide_lt(rank, table[n * PART_WIDTH]) {
+        fail .InvalidInput { name: "rank", reason: "must be less than the number of set partitions for out.len()" }
+    }
+    let rest = rank
+    let blocks = 0u64
+    for i in 0u64..n {
+        let block = table[(n - i - 1u64) * PART_WIDTH + blocks]
+        let value = loop (v: u64 = 0u64) {
+            if v == blocks || wide_lt(rest, block) { break v }
+            rest = match wide_sub(rest, block) {
+                .Some(w) => w
+                .None => { assert false; wide_from(0u64) }
+            }
+            continue(v + 1u64)
+        }
+        out[i] = value
+        if value + 1u64 > blocks { blocks = value + 1u64 }
+    }
+}
+
+/// Step to the next restricted growth string. Reset to zeros at the last string.
+/// Returns false without change for invalid inputs. Empty input returns false.
+/// Example: [0,0,1] becomes [0,1,0] and returns true.
+pub fn next_set_partition(mut growth: [u64]) -> bool {
+    if !valid_growth(growth) { return false }
+    let blocks = 0u64
+    let step = growth.len()
+    for i in 0u64..growth.len() {
+        let value = growth[i]
+        if value < blocks { step = i }
+        if value + 1u64 > blocks { blocks = value + 1u64 }
+    }
+    if step == growth.len() {
+        for i in 0u64..growth.len() { growth[i] = 0u64 }
+        return false
+    }
+    growth[step] = growth[step] + 1u64
+    for i in step + 1u64..growth.len() { growth[i] = 0u64 }
+    true
+}
+
+/// Step an integer partition in descending order, using its active prefix.
+/// Fails with Length(parts) for a short buffer, or InvalidInput(parts) for zero or rising parts.
+/// Errors and None leave parts unchanged. Items past the new prefix stay unchanged.
+/// Example: [4,0,0,0] with len 1 becomes [3,1,0,0] and returns Some(2).
+pub fn next_integer_partition(mut parts: [u64], len: u64) -> Option<u64> fails { Error } {
+    if len > parts.len() { fail .Length { name: "parts", expected: len, found: parts.len() } }
+    for i in 0u64..len {
+        if parts[i] == 0u64 || (i > 0u64 && parts[i - 1u64] < parts[i]) {
+            fail .InvalidInput { name: "parts", reason: "active parts must be positive and nonincreasing" }
+        }
+    }
+    let pivot = loop (i: u64 = len) {
+        if i == 0u64 { return .None }
+        if parts[i - 1u64] > 1u64 { break i - 1u64 }
+        continue(i - 1u64)
+    }
+    let value = parts[pivot] - 1u64
+    let rest = len - pivot
+    let full = rest / value
+    let tail = rest % value
+    let max: u64 = 18446744073709551615u64
+    let base = pivot + 1u64
+    let count = if full > max - base { max } else { base + full }
+    let needed = if tail != 0u64 && count < max { count + 1u64 } else { count }
+    if needed > parts.len() { fail .Length { name: "parts", expected: needed, found: parts.len() } }
+    for i in pivot..needed {
+        parts[i] = if i + 1u64 == needed && tail != 0u64 { tail } else { value }
+    }
+    .Some(needed)
+}
