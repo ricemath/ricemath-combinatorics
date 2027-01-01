@@ -4,7 +4,8 @@ priv fn crank_msg(n: u64, p: [u64]) -> str {
     let w = combination_rank(n, p) catch {
         Error.InvalidInput { name, reason } => return "invalid $name: $reason"
         Error.Overflow { function } => return "overflow $function"
-        _ => return "other"
+        Error.Length { name, expected, found } => return "length $name $expected $found"
+        Error.Write => return "write"
     }
     "ok ${w.hi} ${w.lo}"
 }
@@ -13,7 +14,8 @@ priv fn cunrank_msg(n: u64, r: Wide, mut out: [u64]) -> str {
     combination_unrank(n, r, mut out) catch {
         Error.InvalidInput { name, reason } => return "invalid $name: $reason"
         Error.Overflow { function } => return "overflow $function"
-        _ => return "other"
+        Error.Length { name, expected, found } => return "length $name $expected $found"
+        Error.Write => return "write"
     }
     "ok"
 }

@@ -3,7 +3,9 @@ namespace ricemath_combinatorics
 priv fn rank_msg(p: [u64]) -> str {
     let w = rank(p) catch {
         Error.InvalidInput { name, reason } => return "invalid $name: $reason"
-        _ => return "other"
+        Error.Length { name, expected, found } => return "length $name $expected $found"
+        Error.Overflow { function } => return "overflow $function"
+        Error.Write => return "write"
     }
     "ok ${w.hi} ${w.lo}"
 }
@@ -11,7 +13,9 @@ priv fn rank_msg(p: [u64]) -> str {
 priv fn unrank_msg(r: Wide, mut out: [u64]) -> str {
     unrank(r, mut out) catch {
         Error.InvalidInput { name, reason } => return "invalid $name: $reason"
-        _ => return "other"
+        Error.Length { name, expected, found } => return "length $name $expected $found"
+        Error.Overflow { function } => return "overflow $function"
+        Error.Write => return "write"
     }
     "ok"
 }
