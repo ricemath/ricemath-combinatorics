@@ -39,10 +39,12 @@ fn check_rejects_new_functions_and_open_cells() {
     let root = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("number-forms-check");
     let _ = fs::remove_dir_all(&root);
     fs::create_dir_all(root.join("src")).unwrap();
+    fs::create_dir_all(root.join("docs/number-forms")).unwrap();
+    fs::create_dir_all(root.join("src/generated")).unwrap();
     fs::create_dir_all(root.join("tools")).unwrap();
     fs::copy(here.join("tools/gen_number_forms.py"), root.join("tools/gen_number_forms.py")).unwrap();
     let source = root.join("src/a.rs");
-    fs::write(&source, "/// half example\npub fn half(x: f64) -> Result<f64, Error> {}\n\npub fn half_u() {}\n").unwrap();
+    fs::write(&source, "/// Example: `half(2.0)`\npub fn half(x: f64) -> Result<f64, Error> {}\n\npub fn half_u() {}\n").unwrap();
     let run = |args: &[&str]| {
         Command::new("python3")
             .arg("-I")
@@ -52,13 +54,16 @@ fn check_rejects_new_functions_and_open_cells() {
             .unwrap()
     };
     assert!(run(&["--write", "a"]).status.success());
-    assert!(run(&["--check", "--complete"]).status.success());
+    assert!(run(&["--join"]).status.success());
+    let clean = run(&["--check", "--complete"]);
+    assert!(clean.status.success(), "{}{}", String::from_utf8_lossy(&clean.stdout), String::from_utf8_lossy(&clean.stderr));
     let text = fs::read_to_string(&source).unwrap();
     fs::write(&source, format!("{text}\npub fn twice(x: f64) -> f64 {{}}\n")).unwrap();
     let stale = run(&["--check", "--complete"]);
     assert!(!stale.status.success());
     assert!(String::from_utf8_lossy(&stale.stdout).contains("a.tsv: is old"));
     assert!(run(&["--write", "a"]).status.success());
+    assert!(run(&["--join"]).status.success());
     let incomplete = run(&["--check", "--complete"]);
     assert!(!incomplete.status.success());
     assert!(String::from_utf8_lossy(&incomplete.stdout).contains("twice: replace the `?`"));
