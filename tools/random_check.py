@@ -16,12 +16,10 @@ import secrets
 import struct
 import sys
 import tempfile
+from types import SimpleNamespace
+from unittest.mock import patch
 from dataclasses import dataclass
 from pathlib import Path
-from typing import TYPE_CHECKING
-
-if TYPE_CHECKING:
-    from collections.abc import Callable
 
 ROOT = Path(__file__).resolve().parents[1]
 PREFIX = "rm_combinatorics_"
@@ -62,9 +60,9 @@ class Schema:
 
 def parse_header(text: str) -> Schema:
     """Read declarations; never guess the layout of an unsupported structure."""
-    text = re.sub(r"/\*.*?\*/|//[^\n]*", "", text, flags=re.S)
+    text = re.sub(r"/\*.*?\*/|//[^\n]*", "", text, flags=re.DOTALL)
     types, kinds = dict(TYPES), {}
-    for tag, body, alias in re.findall(r"typedef\s+struct\s+(\w+)\s*{(.*?)}\s*(\w+);", text, re.S):
+    for tag, body, alias in re.findall(r"typedef\s+struct\s+(\w+)\s*{(.*?)}\s*(\w+);", text, re.DOTALL):
         fields = re.findall(r"(\w+)\s+(\w+)\s*;", body)
         names = [name for _, name in fields]
         kind = "ratio" if names in (["numerator", "denominator"], ["num", "den"]) else ""
@@ -261,71 +259,97 @@ def compare(func: Function, actual: object, expected: object, schema: Schema,
     return math.isfinite(value) and difference <= limit, difference, limit
 
 
-def failure(seed: int, func: Function, values: list, actual: object, expected: object,
-            difference: float, limit: float, schema: Schema) -> None:
+@dataclass
+class Check:
+    """One run and its comparison context."""
+
+    library: object
+    schema: Schema
+    root: Path
+    seed: int
+    count: int
+    table: io.StringIO
+    ranges: dict
+    forms: dict
+    failures: int = 0
+    cases: int = 0
+
+
+def failure(check: Check, func: Function, values: list, actual: object,
+            comparison: tuple) -> None:
     """Print decimal values and exact input/result bits for a repeatable finding."""
+    expected, difference, limit = comparison
+    schema = check.schema
     inputs = ",".join(f"{numeric(v, t, schema):.17g}({cell(v, t, schema)})"
                       for (t, _), v in zip(func.inputs, values, strict=True))
-    print(f"seed {seed} {func.name} inputs={inputs} actual={actual!s} "
-          f"({cell(actual, func.result, schema)}) expected={expected!s} "
-          f"difference={difference:.17g} limit={limit:.17g}")
+    print(f"seed {check.seed} {func.name} inputs={inputs} actual="
+          f"{numeric(actual, func.result, schema):.17g} ({cell(actual, func.result, schema)}) "
+          f"expected={expected!s} difference={difference:.17g} limit={limit:.17g}")
 
 
-def run(library: object, schema: Schema, root: Path, seed: int, count: int,
-        table: io.StringIO) -> int:
+def case(check: Check, func: Function, rng: random.Random, functions: dict) -> int:
+    """Return 1 for a case, 0 for exhausted retries, or -1 for missing inputs."""
+    for _attempt in range(MAX_REDRAWS + 1):
+        values = draw(func, rng, check.ranges, check.forms, check.root)
+        if values is None:
+            return -1
+        base = re.sub(r"_(f32|u|ratio|i64)$", "", func.name)
+        plain = functions.get(base) if base != func.name else None
+        if base != func.name and plain is None:
+            message = f"{func.name}: plain function is missing"
+            raise ValueError(message)
+        if plain:
+            values, reference = form_inputs(func, plain, values, rng, check.schema)
+            status, expected = invoke(check.library, plain, reference, check.schema)
+            if status:
+                continue
+        status, actual = invoke(check.library, func, values, check.schema)
+        if status:
+            continue
+        check.cases += 1
+        check.table.write("\t".join([func.name, *(cell(v, t, check.schema) for (t, _), v
+                          in zip(func.inputs, values, strict=True)),
+                          cell(actual, func.result, check.schema)]) + "\n")
+        if plain:
+            ok, difference, limit = compare(func, actual, expected, check.schema, check.forms)
+            if not ok:
+                check.failures += 1
+                failure(check, func, values, actual, (expected, difference, limit))
+        return 1
+    check.failures += 1
+    print(f"seed {check.seed} {func.name}: no valid case after {MAX_REDRAWS} redraws")
+    return 0
+
+
+def run(check: Check) -> int:
     """Draw all eligible cases and compare each form with its plain function."""
-    print(f"random check: seed {seed}")
-    table.write(f"# seed {seed}\n")
-    rng = random.Random(seed)  # noqa: S311 -- Repeatable test inputs, not security tokens.
-    ranges, forms, findings = inventory(schema, root)
+    print(f"random check: seed {check.seed}")
+    check.table.write(f"# seed {check.seed}\n")
+    rng = random.Random(check.seed)  # noqa: S311 -- Repeatable inputs, not security tokens.
+    check.ranges, check.forms, findings = inventory(check.schema, check.root)
     print(f"open findings: {len(findings)}")
-    functions = {func.name: func for func in schema.functions}
-    failures, cases, drawn, missing = 0, 0, 0, []
-    for func in schema.functions:
+    functions = {func.name: func for func in check.schema.functions}
+    drawn, missing = 0, []
+    for func in check.schema.functions:
         if func.name in findings:
             continue
         valid_cases = 0
-        for _ in range(count):
-            for _attempt in range(MAX_REDRAWS + 1):
-                values = draw(func, rng, ranges, forms, root)
-                if values is None:
-                    break
-                base = re.sub(r"_(f32|u|ratio|i64)$", "", func.name)
-                plain = functions.get(base) if base != func.name else None
-                if plain:
-                    values, reference = form_inputs(func, plain, values, rng, schema)
-                    status, expected = invoke(library, plain, reference, schema)
-                    if status:
-                        continue
-                status, actual = invoke(library, func, values, schema)
-                if status:
-                    continue
-                valid_cases += 1
-                cases += 1
-                table.write("\t".join([func.name, *(cell(v, t, schema) for (t, _), v
-                            in zip(func.inputs, values, strict=True)),
-                            cell(actual, func.result, schema)]) + "\n")
-                if plain:
-                    ok, difference, limit = compare(func, actual, expected, schema, forms)
-                    if not ok:
-                        failures += 1
-                        failure(seed, func, values, actual, expected, difference, limit, schema)
-                break
-            else:
-                failures += 1
-                print(f"seed {seed} {func.name}: no valid case after {MAX_REDRAWS} redraws")
-            if values is None:
+        for _ in range(check.count):
+            outcome = case(check, func, rng, functions)
+            if outcome == -1:
                 missing.append(func.name)
                 break
+            valid_cases += outcome
         drawn += bool(valid_cases)
     print(f"no inputs: {len(missing)}" + (" " + ", ".join(missing) if missing else ""))
-    if not cases:
-        failures += 1
+    if not check.cases:
+        check.failures += 1
         print("random check: table has no case")
-    if failures:
-        print(f"random check: {failures} failures; repeat with RICEMATH_RANDOM_SEED={seed}")
+    if check.failures:
+        print(f"random check: {check.failures} failures; "
+              f"repeat with RICEMATH_RANDOM_SEED={check.seed}")
         return 1
-    print(f"random check: {cases} cases, {drawn} functions, 0 failures")
+    print(f"random check: {check.cases} cases, {drawn} functions, 0 failures")
     return 0
 
 
@@ -340,6 +364,13 @@ def library_path(root: Path) -> Path:
     return root / "target/release" / name
 
 
+def positive_count(count: int) -> None:
+    """Reject a run with no requested cases."""
+    if count < 1:
+        message = "count must be positive"
+        raise ValueError(message)
+
+
 def main(argv: list[str] | None = None) -> int:
     """Run the command; infrastructure errors fail with a repeat seed too."""
     parser = argparse.ArgumentParser(description=__doc__)
@@ -349,15 +380,14 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     if args.self_test:
         return self_test()
-    seed = int(os.environ["RICEMATH_RANDOM_SEED"]) if "RICEMATH_RANDOM_SEED" in os.environ else secrets.randbits(63)
+    seed = (int(os.environ["RICEMATH_RANDOM_SEED"]) if "RICEMATH_RANDOM_SEED" in os.environ
+            else secrets.randbits(63))
     try:
-        if args.count < 1:
-            message = "count must be positive"
-            raise ValueError(message)
+        positive_count(args.count)
         schema = parse_header((ROOT / "capi/include/ricemath_combinatorics.h").read_text())
         library = ctypes.CDLL(str(library_path(ROOT)))
         table = io.StringIO()
-        result = run(library, schema, ROOT, seed, args.count, table)
+        result = run(Check(library, schema, ROOT, seed, args.count, table, {}, {}))
         if args.table:
             args.table.write_text(table.getvalue())
     except (OSError, ValueError, AttributeError, OverflowError) as error:
