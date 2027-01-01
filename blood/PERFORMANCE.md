@@ -1,6 +1,6 @@
-# Blood performance baseline
+# Blood performance report
 
-This developer page records the unchanged Blood library.
+This developer page records the baseline, changes and final integration checks.
 It is not a user page. Timing is not a gate condition.
 
 ## Environment and method
@@ -343,3 +343,185 @@ steps were not run because their sources and interfaces were unchanged.
 The Rust workspace run again had only the four existing `lint_script` temporary
 Git setup failures described above. No test or protected file was changed to
 hide that environment failure. No new compiler code-generation fault was found.
+
+## Integration measurements
+
+These measurements repeat the full comparison on 2027-01-01. They use
+`blood 0.0.25 (store vintage #e480e909)`, Ubuntu 26.04.1 LTS and x86_64.
+Both versions ran on the same processor with default benchmark settings.
+No earlier timing was used as this comparison's baseline. Other work shared
+the processor. The ranges below retain variation between repeated runs.
+
+The work copy is `target/blood-release/work`. Copy the final Blood workspace
+there without compiler stores. Restore `combinatorics/wide.blood` and
+`combinatorics/necklace.blood` from the unchanged predecessor commit
+`3951fb09b0c0a1e2c5fd95d86380d740f1505112` before the first run.
+Keep the final benchmark package, inputs and checksum code in both versions.
+After the two before runs, copy those two optimized files from `blood/` into
+the work copy. All generated measurement artifacts stay in the work copy.
+
+Run from that copy with these limits for every Blood call:
+
+```sh
+ulimit -v 8388608
+export BLOOD_TOOLCHAIN_AUTO=0 BLOOD_OFFLINE=1
+nice -n 10 blood bench bench --save before
+nice -n 10 blood bench bench --save before-repeat
+# Restore the two optimized library files in this work copy.
+nice -n 10 blood bench bench --compare before
+nice -n 10 blood bench bench --save after
+nice -n 10 blood bench bench --save after-repeat
+```
+
+The comparison printed timings and exited 1 with `CHECKSUM_MISMATCH`, as in
+"Calibrated benchmark checksums reject unchanged work" in `COMPILER-BUGS.md`.
+Each independent save exited zero. The table uses the `median_ns` fields from
+those four compiler-generated saves. Units are ns per iteration. Every cell
+shows the smaller and larger median, including differences above 10 percent.
+The comparison command is a diagnostic trial, outside these saved pairs.
+
+| Function | Before range | After range |
+|---|---:|---:|
+| bracelet_count | 18221.70–20716.52 | 1687.74–1827.22 |
+| combination_rank | 721.62–1013.27 | 111.08–131.96 |
+| combination_unrank | 3059.91–3798.12 | 317.31–407.49 |
+| compose | 38.67–49.04 | 46.82–47.00 |
+| cycle_type | 32.54–58.05 | 45.21–49.72 |
+| gray_decode | 3.07–4.78 | 4.65–5.38 |
+| gray_encode | 3.18–5.83 | 2.62–3.11 |
+| inverse | 33.86–34.04 | 23.51–46.22 |
+| inversions | 3.42–4.53 | 2.89–3.17 |
+| is_even | 3.70–7.42 | 7.54–9.97 |
+| least_rotation | 20.35–31.21 | 29.45–36.21 |
+| necklace_count | 14873.82–22957.89 | 1248.81–1424.08 |
+| next_combination | 20.10–24.59 | 27.87–29.66 |
+| next_integer_partition | 17.26–26.56 | 28.16–32.12 |
+| next_necklace | 43.72–85.02 | 49.83–77.04 |
+| next_permutation | 17.01–31.31 | 23.95–37.94 |
+| next_set_partition | 17.96–22.52 | 24.07–25.35 |
+| order | 692.56–1114.70 | 46.30–54.91 |
+| prufer_decode | 73.20–78.76 | 117.42–124.84 |
+| prufer_encode | 75.83–78.68 | 139.23–139.99 |
+| rank | 2.88–2.90 | 2.87–2.88 |
+| set_partition_rank | 303.03–504.08 | 455.68–511.01 |
+| set_partition_unrank | 755.40–897.48 | 530.03–795.95 |
+| unrank | 1582.11–2150.98 | 59.51–64.26 |
+
+The word-dividend fast path remains faster across these ranges. The conservative
+before/after ratios are 10.0–12.3 for bracelet count, 10.4–18.4 for necklace count,
+5.5–9.1 for combination rank, 7.5–12.0 for combination unrank, 12.6–24.1 for order
+and 24.6–36.1 for permutation unrank. These are ratios of range endpoints,
+not confidence intervals. No separate gain is assigned to the necklace fallback
+expressions. That clarity change preserves the same error path.
+
+Several unchanged callers measured slower, including `prufer_decode`,
+`prufer_encode`, `is_even`, `next_combination`, `next_integer_partition` and
+`next_set_partition`. Their implementations did not change. Other unchanged
+functions have overlapping ranges. These shared-processor runs cannot identify
+the cause. No slowdown was deliberately accepted for clearer code. No source
+change is added for a difference below measurement noise. The earlier trial
+and profiling limits above remain applicable. No computing function or module
+was omitted because of the size limit. There are still 24 benchmark entries.
+
+## Final integration verification
+
+The isolated Blood step passed with Blood 0.0.25. It compiled the workspace and
+benchmark member, executed 64 live tests, found zero Blood lint findings and
+compared all 3896 replay lines. It rejected all seven corrupt replay tables.
+The original 24 functions and `Error` remain in the replay. Tests and compared
+lines did not decrease. The example output and public-name checks passed.
+The benchmark test now checks that every selected function has a complete,
+positive, ordered before/after range in the integration table.
+
+Native boundary mutation tests rejected foreign declarations, manifest `ffi`,
+foreign library builds and library paths. The missing-compiler case failed with
+`MISSING TOOL: blood`. The gate still only compiles benchmarks. It runs no
+benchmark, timing comparison or timing limit. No gate change was needed.
+No public signature changed, so no caller or user-page signature edit is needed.
+No new compiler fault section was added. The two existing sections remain
+"Sequential for loops overflow the checker stack" and
+"Calibrated benchmark checksums reject unchanged work".
+
+The Rust workspace command `cargo test --workspace --offline -j 2 --no-fail-fast`
+completed with one failed target: `tests/lint_script.rs`. Its four failures are
+`clean_branch_names_no_language`, `finding_exits_1_and_names_the_language`,
+`missing_tool_is_an_error` and
+`new_file_that_is_not_in_git_lints_only_its_language`. A focused rerun reproduced
+all four. The temporary Git setup cannot find `bin/bounded_shim.py` from the
+launcher wrapper. The fifth test passed. All other workspace targets passed.
+The tests and launcher tooling were not changed to hide this environment limit.
+
+The focused generator, function-list, spec, bibliography, notices, page,
+exact-number, fixture, Rust formatting, Clippy and lint-standard checks passed.
+The basics check first failed because the generated bibliography page was
+absent. It passed after `python3 -I tools/bibliography.py --write`.
+The random-input checker self-test passed. The complete gate and coverage runs
+are reserved for separate review. These results do not claim `GATE GREEN`.
+
+### Separate review and unrun steps
+
+The full `tools/gate.sh` run and coverage jobs were not run. Session rules
+reserve them for merge tests. The review must use Blood 0.0.25, exit zero and
+end with `GATE GREEN`. This remains unverified here.
+
+The following gate steps were not run in full. They build, package or execute
+unchanged language implementations, test target variants, or need artifacts
+from those steps. They are left to separate review. The C header generator,
+C page checker, MEX generator and random-input self-test did run as focused
+checks, even where their full parent step is listed below.
+
+- `C lint v1`.
+- `C header is generated, smoke test and documented example`.
+- `parts list and pkg-config file of the C package`.
+- `Fortran binding: strict compile, fixture replay and documented example`.
+- `COBOL binding: strict compile, fixture replay and documented example`.
+- `Java 22 binding: strict compile, fixture replay and API docs`.
+- `Java jar with the C library: replay from the jar with no library property`.
+- `C# binding (net10.0): build with no package source, format check, fixture replay`.
+- `C# package: pack for this platform, check the metadata, replay from the package`.
+- `WebAssembly package: build the module, check the types, replay the fixtures under Node`.
+- `Python package: bundle the C library and test the wheel offline`.
+- `R package: build against the C library and replay the fixtures with testthat`.
+- `package test: unpack the crate package and test it with no python3, node or git`.
+- `validation report is made again and matches docs/validation-report.json`.
+- `cargo test --no-default-features (no_std mode on the host)`.
+- `cargo doc, warnings are errors`.
+- `no_std build for a microcontroller target (thumbv7em-none-eabihf)`.
+- `Excel: functions.json matches the JSDoc`.
+- `Excel: eslint (typescript-eslint strict) and prettier --check`.
+- `Excel: manifest check`.
+- `Excel: custom functions under Node over the wasm module`.
+- `Excel: add-in build`.
+- `Go: build, standard library only (go/)`.
+- `Go: gofumpt -l and goimports -l print nothing`.
+- `Go: tests with the race detector, benchmarks once`.
+- `Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x`.
+- `Ada: required tools (a missing tool fails the gate with its name)`.
+- `Ada: build, warnings are errors`.
+- `Ada: gnatformat --check`.
+- `Ada: gnatprove level 2, silver`.
+- `Ada: AUnit tests (Float and Long_Float)`.
+- `Perl: perl -c (perl/)`.
+- `Perl: perltidy -st shows no change`.
+- `Perl: tests under prove`.
+- `XLL: capi static library (windows-gnu)`.
+- `XLL: cross build with -Werror`.
+- `XLL: clang-tidy and cppcheck`.
+- `XLL: UDF harness under wine`.
+- `MATLAB: generated files match the C header`.
+- `MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)`.
+- `MATLAB: MEX gateway C lint`.
+- `MATLAB: mkoctfile --mex build and Octave tests`.
+- `Kotlin package tests`.
+- `PHP package tests`.
+- `Swift package tests`.
+- `Visual Basic package tests`.
+- `Random C inputs and number forms`.
+- `Assistant catalogue: missing entries, examples and search`.
+
+The combined optimization and integration change remains below 3000 changed
+lines, 3000 added lines and 30 files. It has nine tracked changed files,
+including the required session notes and two new files. No joined file is
+tracked. The only production source changes are the predecessor's wide
+division fast path and necklace fallback expressions. Rust, fixtures, replay
+inputs, public signatures and other languages remain unchanged.
