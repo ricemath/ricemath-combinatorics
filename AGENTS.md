@@ -78,3 +78,5 @@ git), and put the lines that your branch added into your own part. In src/MODULE
 Each public function with real numbers has forms `name` (`f64`), `name_f32`, `name_u` (measured numbers) and `name_ratio` (integers and exact ratios). Run `python3 -I tools/gen_number_forms.py --write MODULE` to write `name_f32` and `name_ratio` to `src/generated/` and the list to `docs/number-forms/MODULE.tsv`. Edit only the `formula`, `example` and `reason` columns of that list. Never edit a generated file. When you change a public function, run `--write` for its module, then `--join` when `docs/number-forms.tsv` exists.
 In the files of tools/exact_scope.txt an exact number is a fraction of two integers, never rounded decimal text; `tools/check_exact_numbers.py` stops the gate on each other decimal literal.
 A task that adds a source file with new functions adds its path to tools/exact_scope.txt.
+
+Run `python3 -I tools/random_check.py --self-test` for the random C input tool; see `docs/random-input-check.md` for seed replay and tables.
