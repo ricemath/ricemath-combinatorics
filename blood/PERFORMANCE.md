@@ -314,3 +314,32 @@ fixture value. After the fast path, 64 tests passed and replay compared 3896
 lines. After the fallback-expression change, 64 tests passed and replay again
 compared 3896 lines. Existing overflow, large-count and invalid-input checks
 were preserved. No Rust source, expected result or table input was changed.
+
+A further control restored only the two library files from the unchanged base
+in the same disposable copy, then reapplied the changes. It ran
+`blood bench bench --save control-before`,
+`blood bench bench --save control-after` and
+`blood bench bench --compare before`, each with `nice -n 10` and the same limits.
+The control count medians were 37306 then 1294.1 ns for bracelets and 13044 then
+780.8 ns for necklaces. The final comparison measured 1534.3 and 1374.7 ns,
+respectively, before the same checksum refusal. Across all final-code timing
+runs, bracelets span 1030.7–1534.3 ns and necklaces span 780.8–1374.7 ns.
+Across all unchanged controls they span 28636–37306 ns and 13044–21856 ns.
+The division gain survives these wider ranges. Set partition rank measured
+290.2 then 306.1 ns in the control, but 612.1 ns in the final comparison.
+Its final-code range is 306.1–612.1 ns. This supports reporting the variation
+rather than assigning the earlier slowdown to the source change.
+
+The fresh final native workspace executed all 64 tests without cached cases.
+Workspace and benchmark compilation passed. Blood lint found zero findings.
+The replay compared 3896 lines and rejected all seven corruption cases.
+The example compiled and its output matched the user page. Native boundary,
+public-name, benchmark coverage and their mutation checks passed. The page,
+language list, spec, number-form, C, PHP and MEX generator checks passed.
+Rust formatting, Clippy, source bibliography and lint checks passed.
+The full gate and coverage were not run: this session permits focused checks
+only and reserves those runs for merge tests. Other language runtime gate
+steps were not run because their sources and interfaces were unchanged.
+The Rust workspace run again had only the four existing `lint_script` temporary
+Git setup failures described above. No test or protected file was changed to
+hide that environment failure. No new compiler code-generation fault was found.
