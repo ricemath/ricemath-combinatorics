@@ -120,7 +120,7 @@ def case_faults(root: Path) -> list[str]:
     """Each implemented port needs its own inventory with at least three inputs."""
     ports = set()
     aliases = {"rank": "permutation_rank", "unrank": "permutation_unrank"}
-    for module in ("gray", "permutation", "combination", "tree", "necklace", "partition"):
+    for module in ("gray", "permutation", "combination", "tree", "necklace", "partition", "arithmetic"):
         path = root / "combinatorics" / f"{module}.blood"
         if path.is_file():
             ports.update(
