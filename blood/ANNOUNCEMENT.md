@@ -38,7 +38,7 @@ A native Blood package for exact combinatorics: 24 computing functions for permu
 
 `ricemath_combinatorics` numbers, lists and counts small combinatorial objects. It covers permutations, subsets, partitions, necklaces, bracelets and trees. It uses exact whole numbers. The package is written in Blood. Its manifest declares `caps: []`, and it calls no C or Rust library.
 
-The port has 24 public computing functions. The repository check compares each public Rust function with the Blood implementation. The `_ratio`, `_i64`, `_u` and `_propagate` number forms are not ported because they need shared number types as a Blood package. No other public Rust function is absent. The package is tested with Blood 0.0.25. Blood is pre-alpha, and this package is young.
+The port has 24 public computing functions. The repository tests compare the result bits for each public Rust function with the Blood implementation. The `_ratio`, `_i64`, `_u` and `_propagate` number forms are not ported because they need shared number types as a Blood package. No other public Rust function is absent. The package is tested with Blood 0.0.25. Blood is pre-alpha, and this package is young.
 
 The package is licensed under the MIT licence or Apache Licence 2.0, at your option. Add it from the Git source with this command:
 
@@ -57,7 +57,7 @@ For a compiler fault, see `blood/COMPILER-BUGS.md`. For a package fault, use the
 - Unported number forms: the `Not in this language:` line in `blood/README.md`.
 - Blood 0.0.25 test version: `blood/README.md` and `blood/PERFORMANCE.md`.
 - Blood pre-alpha status: `blood/README.md`.
-- Package age: `blood/README.md` identifies version 0.1.0 as its first native Blood package.
+- Package age: `blood/README.md` identifies version 0.1.0 in its release notes.
 - MIT or Apache-2.0 licence: `blood/README.md`.
 - Install command: `blood/README.md`; the pinned commit exists in the local Git object database. The only listed tag is `py-v0.1.0`.
 - Compiler fault route: `blood/README.md` and `blood/COMPILER-BUGS.md`.
