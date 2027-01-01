@@ -1,0 +1,1 @@
+- Add the benchmark page. Record why the exact-integer API has no double-precision batch candidates, with a SIMD decision for each function.
