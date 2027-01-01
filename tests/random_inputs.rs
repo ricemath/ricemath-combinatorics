@@ -38,20 +38,56 @@ fn random_inputs_gate_requires_python() {
     let Some(root) = random_inputs_root() else {
         return;
     };
-    let part = fs::read_to_string(root.join("tools/gate.d/40-random-inputs.sh"))
-        .expect("random gate part");
+    for path in [
+        "tools/gate.d/40-random-inputs.sh",
+        "tools/gate.d/41-random-reference.sh",
+    ] {
+        let part = fs::read_to_string(root.join(path)).expect("random gate part");
+        let script = format!(
+            "require_tools() {{ command -v \"$1\" >/dev/null || {{ printf 'MISSING TOOL: %s\\n' \"$1\" >&2; return 1; }}; }}\n{part}"
+        );
+        let output = Command::new("/bin/bash")
+            .args(["-c", &script])
+            .env_clear()
+            .env("PATH", "/nonexistent-random-tools")
+            .current_dir(&root)
+            .output()
+            .expect("random gate preflight");
+        assert_eq!(output.status.code(), Some(1));
+        assert!(String::from_utf8_lossy(&output.stderr).contains("MISSING TOOL: python3"));
+    }
+}
+
+#[test]
+fn reference_gate_uses_available_helpers_and_checks_complete_coverage() {
+    let Some(root) = random_inputs_root() else {
+        return;
+    };
+    let part = fs::read_to_string(root.join("tools/gate.d/41-random-reference.sh"))
+        .expect("reference gate part");
     let script = format!(
-        "require_tools() {{ command -v \"$1\" >/dev/null || {{ printf 'MISSING TOOL: %s\\n' \"$1\" >&2; return 1; }}; }}\n{part}"
+        r#"set -eu
+require_tools() {{ test "$*" = python3; }}
+step() {{ :; }}
+python3() {{
+  test "$*" = '-I tools/random_check.py --reference --complete'
+  printf 'reference command reached\n'
+}}
+(
+{part}
+)"#
     );
     let output = Command::new("/bin/bash")
         .args(["-c", &script])
-        .env_clear()
-        .env("PATH", "/nonexistent-random-tools")
         .current_dir(root)
         .output()
-        .expect("random gate preflight");
-    assert_eq!(output.status.code(), Some(1));
-    assert!(String::from_utf8_lossy(&output.stderr).contains("MISSING TOOL: python3"));
+        .expect("reference gate integration");
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    assert_eq!(output.stdout, b"reference command reached\n");
 }
 
 #[test]
