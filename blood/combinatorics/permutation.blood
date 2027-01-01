@@ -1,0 +1,109 @@
+namespace ricemath_combinatorics
+
+/// The longest permutation that `rank` and `unrank` accept: `34!` is less than `2^128`.
+pub const MAX_LEN: u64 = 34u64
+
+priv const RULE: str = "must hold each of 0..n one time, with n at most 34"
+
+priv fn wide_ge(a: Wide, b: Wide) -> bool { !wide_lt(a, b) }
+
+/// Gives the position of a permutation in the dictionary order of all permutations.
+pub fn rank(permutation: [u64]) -> Wide fails { Error } {
+    let n = permutation.len()
+    if n > MAX_LEN {
+        fail .InvalidInput { name: "permutation", reason: RULE }
+    }
+    loop (i: u64 = 0u64, used: u64 = 0u64, result: Wide = wide_from(0u64)) {
+        if i == n { break result }
+        let value = permutation[i]
+        if value >= n { fail .InvalidInput { name: "permutation", reason: RULE } }
+        if ((used >> value) & 1u64) == 1u64 { fail .InvalidInput { name: "permutation", reason: RULE } }
+        let below = loop (v: u64 = 0u64, c: u64 = 0u64) {
+            if v >= value { break c }
+            continue(v + 1u64, if ((used >> v) & 1u64) == 0u64 { c + 1u64 } else { c })
+        }
+        let scaled = match wide_mul_u64(result, n - i) {
+            .Some(w) => w
+            .None => fail .Overflow { function: "permutation" }
+        }
+        let next = match wide_add(scaled, wide_from(below)) {
+            .Some(w) => w
+            .None => fail .Overflow { function: "permutation" }
+        }
+        continue(i + 1u64, used | (1u64 << value), next)
+    }
+}
+
+/// Builds the permutation of `0..n` that sits at a given position in dictionary order.
+pub fn unrank(rank: Wide, out: mut [u64]) -> () fails { Error } {
+    let n = out.len()
+    if n > MAX_LEN {
+        fail .InvalidInput { name: "out", reason: "must have at most 34 items" }
+    }
+    let block0 = loop (k: u64 = 1u64, p: Wide = wide_from(1u64)) {
+        if k > n { break p }
+        let q = match wide_mul_u64(p, k) {
+            .Some(w) => w
+            .None => fail .Overflow { function: "permutation" }
+        }
+        continue(k + 1u64, q)
+    }
+    if wide_ge(rank, block0) {
+        fail .InvalidInput { name: "rank", reason: "must be less than the number of permutations" }
+    }
+    loop (i: u64 = 0u64, used: u64 = 0u64, rest: Wide = rank, block: Wide = block0) {
+        if i == n { break () }
+        let (b, _) = wide_divmod_u64(block, n - i)
+        // rest / block and rest % block by repeated subtraction: the quotient is below n.
+        let (skip, r) = loop (s: u64 = 0u64, x: Wide = rest) {
+            if wide_lt(x, b) { break (s, x) }
+            let y = match wide_sub(x, b) {
+                .Some(w) => w
+                .None => fail .Overflow { function: "permutation" }
+            }
+            continue(s + 1u64, y)
+        }
+        let value = loop (v: u64 = 0u64, left: u64 = skip) {
+            if ((used >> v) & 1u64) == 0u64 {
+                if left == 0u64 { break v }
+                continue(v + 1u64, left - 1u64)
+            }
+            continue(v + 1u64, left)
+        }
+        out[i] = value
+        continue(i + 1u64, used | (1u64 << value), r, b)
+    }
+}
+
+/// Rearranges a slice into the next arrangement in dictionary order.
+pub fn next_permutation<T: std.Ord>(items: mut [T]) -> bool {
+    let len = items.len()
+    let rise = loop (i: u64 = len) {
+        if i < 2u64 { break len }
+        if items[i - 2u64] < items[i - 1u64] { break i - 2u64 }
+        continue(i - 1u64)
+    }
+    if rise == len {
+        perm_reverse(items, 0u64, len)
+        return false
+    }
+    let j = loop (k: u64 = len) {
+        if items[k - 1u64] > items[rise] { break k - 1u64 }
+        continue(k - 1u64)
+    }
+    perm_swap(items, rise, j)
+    perm_reverse(items, rise + 1u64, len)
+    true
+}
+
+priv fn perm_swap<T: std.Ord>(items: mut [T], a: u64, b: u64) -> () {
+    std.mem.swap_at(items, a, b)
+}
+
+priv fn perm_reverse<T: std.Ord>(items: mut [T], from: u64, to: u64) -> () {
+    loop (lo: u64 = from, hi: u64 = to) {
+        if hi <= lo + 1u64 { break () }
+        perm_swap(items, lo, hi - 1u64)
+        continue(lo + 1u64, hi - 1u64)
+    }
+}
