@@ -19,7 +19,7 @@ import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 from types import SimpleNamespace
-from typing import Any, cast
+from typing import Any
 from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -444,11 +444,11 @@ class StandInCall:
         if self.calls <= self.reject:
             return 1
         ctype = self.func.inputs[0][0]
-        argument = cast("Any", args[0])
+        argument: Any = args[0]
         first = argument if ctype in self.schema.kinds else argument.value
         value = numeric(first, ctype, self.schema) + self.wrong
         result_type = self.schema.types[self.func.result]
-        output = cast("Any", args[len(self.func.inputs)])
+        output: Any = args[len(self.func.inputs)]
         target = ctypes.cast(output, ctypes.POINTER(result_type)).contents
         if self.schema.kinds.get(self.func.result) == "uncertain":
             target.value = value
