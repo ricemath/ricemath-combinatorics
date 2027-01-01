@@ -8,6 +8,8 @@ import { join } from 'node:path';
 const repo = new URL('../../', import.meta.url).pathname;
 const root = mkdtempSync(join(tmpdir(), 'blood-native-'));
 mkdirSync(join(root, 'tools', 'blood'), { recursive: true });
+mkdirSync(join(root, 'tools', 'gate.d'), { recursive: true });
+cpSync(join(repo, 'tools/gate.d/75-blood.sh'), join(root, 'tools/gate.d/75-blood.sh'));
 cpSync(join(repo, 'tools/blood/check_native.py'), join(root, 'tools/blood/check_native.py'));
 cpSync(join(repo, 'Cargo.toml'), join(root, 'Cargo.toml'));
 cpSync(join(repo, 'blood'), join(root, 'blood'), {
@@ -26,11 +28,13 @@ const mutate = (path, edit) => {
   assert.equal(result.status, 1, `${path}: mutation passed: ${result.stdout} ${result.stderr}`);
   assert.ok(result.stdout.includes(path), result.stdout);
 };
-for (const path of ['blood/combinatorics/package.blood', 'blood/check/package.blood']) {
+for (const path of ['blood/combinatorics/package.blood', 'blood/check/package.blood', 'blood/example/package.blood']) {
   mutate(path, s => s.replace('Package {', 'Package { ffi: []'));
 }
 for (const declaration of ['extern fn bad()', 'extern service Bad {}']) {
-  mutate('blood/check/main.blood', s => `${s}\n${declaration}\n`);
+  for (const path of ['blood/check/main.blood', 'blood/example/main.blood']) {
+    mutate(path, s => `${s}\n${declaration}\n`);
+  }
 }
 for (const name of 'exp exp2 expm1 ln log1p log2 log10 pow sin cos sin_cos tan asin acos atan atan2 sinh cosh tanh cbrt hypot erf erfc'.split(' ')) {
   mutate('blood/combinatorics/gray.blood', s => `${s}\npriv fn bad() { std.f64.${name}(1) }\n`);
@@ -106,3 +110,10 @@ for (const line of readFileSync(join(repo, 'tests/fixtures/values.tsv'), 'utf8')
     `${name}: missing fixture input ${args}`);
 }
 process.stdout.write('Blood three-module function and fixture input coverage: ok\n');
+
+for (const command of ['cargo build -p ricemath-combinatorics-capi',
+  'cc example.c -lricemath_combinatorics', 'export LD_LIBRARY_PATH=target/release',
+  'blood build example.main target/release/library.a']) {
+  mutate('tools/gate.d/75-blood.sh', s => `${s}\n${command}\n`);
+}
+process.stdout.write('Blood gate rejects foreign library builds and paths: ok\n');

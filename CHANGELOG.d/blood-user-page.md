@@ -1,0 +1,1 @@
+- Add the Blood user page, native example, and checks of page parity and public function coverage.
