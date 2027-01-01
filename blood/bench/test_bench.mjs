@@ -29,3 +29,14 @@ assert.match(gate, /blood check bench/);
 assert.doesNotMatch(gate, /blood (?:bench|profile)/);
 assert.doesNotMatch(read('PERFORMANCE.md'), /<!-- user-page -->/);
 console.log(`Blood benchmark coverage: ${benches.length} returning entries; compile only`);
+// Given the final report, when paired evidence is read, then all benchmark ranges are complete.
+const report = read('PERFORMANCE.md');
+const integration = report.split('## Integration measurements\n')[1];
+assert.ok(integration, 'missing final integration measurements');
+const rows = [...integration.matchAll(/^\| (\w+) \| ([\d.]+)–([\d.]+) \| ([\d.]+)–([\d.]+) \|$/gm)];
+assert.deepEqual(rows.map(m => m[1]).sort(), benches.sort());
+for (const [, name, beforeLow, beforeHigh, afterLow, afterHigh] of rows) {
+  assert.ok(Number(beforeLow) > 0 && Number(beforeLow) <= Number(beforeHigh), `${name}: before range`);
+  assert.ok(Number(afterLow) > 0 && Number(afterLow) <= Number(afterHigh), `${name}: after range`);
+}
+console.log('Blood integration report: 24 complete before/after ranges');
